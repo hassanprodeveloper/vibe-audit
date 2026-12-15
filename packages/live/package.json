@@ -1,6 +1,7 @@
 {
   "name": "@vibe-audit/live",
   "version": "0.0.0",
+  "description": "Opt-in read-only database introspection for vibe-audit, detecting drift between the live Postgres schema and the repository.",
   "type": "module",
   "exports": {
     ".": {

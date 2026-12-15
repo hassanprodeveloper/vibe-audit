@@ -1,6 +1,7 @@
 {
   "name": "@vibe-audit/report",
   "version": "0.0.0",
+  "description": "Report renderers for vibe-audit findings: pretty terminal output, Markdown and SARIF.",
   "type": "module",
   "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.mjs" } },
   "scripts": { "build": "tsdown src/index.ts --format esm --no-clean --dts" },

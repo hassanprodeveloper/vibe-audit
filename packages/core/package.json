@@ -1,6 +1,7 @@
 {
   "name": "@vibe-audit/core",
   "version": "0.0.0",
+  "description": "Scanner engine and rule catalog for vibe-audit: project file loading, AST and SQL analysis, config, baseline and finding model.",
   "type": "module",
   "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.mjs" } },
   "scripts": { "build": "tsdown src/index.ts --format esm --no-clean --dts" },
