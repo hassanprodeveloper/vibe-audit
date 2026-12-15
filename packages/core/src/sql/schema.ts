@@ -36,10 +36,22 @@ export interface PolicyDef {
   command: string;
   /** True when the USING expression calls auth.uid(). */
   usingScopedToUser: boolean;
+  /** True when the WITH CHECK expression calls auth.uid(). */
+  withCheckScopedToUser: boolean;
   /** Column names referenced by the WITH CHECK expression. */
   withCheckColumns: string[];
   file: string;
   line: number;
+}
+
+export interface TriggerDef {
+  name: string;
+  /** `schema.table` */
+  table: string;
+  before: boolean;
+  events: ("insert" | "update" | "delete")[];
+  /** `schema.name` of the trigger function. */
+  function: string;
 }
 
 export interface Schema {
@@ -50,8 +62,7 @@ export interface Schema {
   policies: PolicyDef[];
   /** Column-level UPDATE privileges revoked from a role: `schema.table` -> role -> columns. */
   revokedColumnUpdates: { table: string; role: string; columns: string[] }[];
-  /** Tables (`schema.table`) with a BEFORE UPDATE trigger. */
-  beforeUpdateTriggers: string[];
+  triggers: TriggerDef[];
 }
 
 function columnRefs(node: unknown): string[] {
@@ -175,7 +186,7 @@ export async function buildSchema(root: string): Promise<Schema> {
   }))
     .filter((n) => n.endsWith(".sql"))
     .sort();
-  const schema: Schema = { functions: [], defaultAcl: [], tables: [], policies: [], revokedColumnUpdates: [], beforeUpdateTriggers: [] };
+  const schema: Schema = { functions: [], defaultAcl: [], tables: [], policies: [], revokedColumnUpdates: [], triggers: [] };
 
   for (const name of names) {
     const sql = await readFile(join(dir, name), "utf8");
@@ -184,9 +195,15 @@ export async function buildSchema(root: string): Promise<Schema> {
       const trigger = stmt.CreateTrigStmt as Node | undefined;
       if (trigger) {
         const rel = trigger.relation as { schemaname?: string; relname: string };
-        const isBefore = (Number(trigger.timing) & 2) !== 0;
-        const isUpdate = (Number(trigger.events) & 16) !== 0;
-        if (isBefore && isUpdate) schema.beforeUpdateTriggers.push(`${rel.schemaname ?? "public"}.${rel.relname}`);
+        const fn = (trigger.funcname as unknown[]).map(str);
+        const mask = Number(trigger.events);
+        schema.triggers.push({
+          name: String(trigger.trigname),
+          table: `${rel.schemaname ?? "public"}.${rel.relname}`,
+          before: (Number(trigger.timing) & 2) !== 0,
+          events: (["insert", "update", "delete"] as const).filter((_, i) => (mask & [4, 16, 8][i]!) !== 0),
+          function: `${fn.length > 1 ? fn[0] : "public"}.${fn[fn.length - 1]}`,
+        });
         continue;
       }
       const grant = stmt.GrantStmt as Node | undefined;
@@ -206,6 +223,34 @@ export async function buildSchema(root: string): Promise<Schema> {
           const gone = new Set(((drop.objects as Node[]) ?? []).flatMap((t) => matchFunctions(schema, t)));
           schema.functions = schema.functions.filter((f) => !gone.has(f));
         }
+        if (drop.removeType === "OBJECT_POLICY") {
+          for (const target of (drop.objects as { List: { items: unknown[] } }[]) ?? []) {
+            const parts = target.List.items.map(str);
+            const policy = parts[parts.length - 1];
+            const table = parts.slice(0, -1);
+            const key = table.length > 1 ? table.join(".") : `public.${table[0]}`;
+            schema.policies = schema.policies.filter((p) => !(p.table === key && p.name === policy));
+          }
+        }
+        if (drop.removeType === "OBJECT_TRIGGER") {
+          for (const target of (drop.objects as { List: { items: unknown[] } }[]) ?? []) {
+            const parts = target.List.items.map(str);
+            const trig = parts[parts.length - 1];
+            const table = parts.slice(0, -1);
+            const key = table.length > 1 ? table.join(".") : `public.${table[0]}`;
+            schema.triggers = schema.triggers.filter((t) => !(t.table === key && t.name === trig));
+          }
+        }
+        continue;
+      }
+      const alter = stmt.AlterTableStmt as Node | undefined;
+      if (alter) {
+        const rel = alter.relation as { schemaname?: string; relname: string };
+        const table = schema.tables.find((t) => t.schema === (rel.schemaname ?? "public") && t.name === rel.relname);
+        for (const { AlterTableCmd: cmd } of (alter.cmds as { AlterTableCmd: Node }[]) ?? []) {
+          if (cmd.subtype === "AT_AddColumn" && table) table.columns.push(String((cmd.def as { ColumnDef: Node }).ColumnDef.colname));
+          if (cmd.subtype === "AT_DropColumn" && table) table.columns = table.columns.filter((c) => c !== cmd.name);
+        }
         continue;
       }
       const createTable = stmt.CreateStmt as Node | undefined;
@@ -223,11 +268,14 @@ export async function buildSchema(root: string): Promise<Schema> {
       const createPolicy = stmt.CreatePolicyStmt as Node | undefined;
       if (createPolicy) {
         const table = createPolicy.table as { schemaname?: string; relname: string };
+        const key = `${table.schemaname ?? "public"}.${table.relname}`;
+        schema.policies = schema.policies.filter((p) => !(p.table === key && p.name === String(createPolicy.policy_name)));
         schema.policies.push({
-          table: `${table.schemaname ?? "public"}.${table.relname}`,
+          table: key,
           name: String(createPolicy.policy_name),
           command: String(createPolicy.cmd_name ?? "all"),
           usingScopedToUser: mentionsAuthUid(createPolicy.qual),
+          withCheckScopedToUser: mentionsAuthUid(createPolicy.with_check),
           withCheckColumns: columnRefs(createPolicy.with_check),
           file: `supabase/migrations/${name}`,
           line: lineOf(sql, stmt_location),
