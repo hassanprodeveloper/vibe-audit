@@ -1,5 +1,6 @@
 import type { Finding } from "../types.js";
 import type { Schema } from "../sql/schema.js";
+import { supa001 } from "./supa001.js";
 import { supa008 } from "./supa008.js";
 import { supa009 } from "./supa009.js";
 
@@ -7,4 +8,4 @@ import { supa009 } from "./supa009.js";
 export type SchemaRule = (schema: Schema) => Finding[];
 
 /** Register new schema rules here, one line each. */
-export const schemaRules: SchemaRule[] = [supa008, supa009];
+export const schemaRules: SchemaRule[] = [supa001, supa008, supa009];
