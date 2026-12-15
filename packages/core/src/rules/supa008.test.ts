@@ -95,4 +95,21 @@ describe("SUPA-008: credit RPC callable by anyone", () => {
       expect(findings[0]?.message).toContain("auth.uid()");
     });
   });
+
+  describe("anonymous ownership changes", () => {
+    const run = (name: string) => scanFor(fixture(`supa-008-anon-ownership/${name}`), "SUPA-008");
+
+    it("flags a SECURITY DEFINER function anon can call that reassigns ownership", async () => {
+      const findings = await run("vulnerable");
+
+      expect(findings).toHaveLength(1);
+      expect(findings[0]).toMatchObject({ severity: "high", line: 3 });
+      expect(findings[0]?.message).toContain("anon");
+      expect(findings[0]?.message).toContain("owner_id");
+    });
+
+    it.each(["safe-owner-check", "safe-anon-revoked"])("does not flag %s", async (name) => {
+      expect(await run(name)).toEqual([]);
+    });
+  });
 });
