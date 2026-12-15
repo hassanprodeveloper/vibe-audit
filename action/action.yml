@@ -1,0 +1,125 @@
+name: "Vibe Audit"
+description: "Scan an AI-built SaaS repository for billing and entitlement integrity defects, upload SARIF to code scanning and gate the build by severity."
+author: "vibe-audit"
+branding:
+  icon: "shield"
+  color: "red"
+
+inputs:
+  path:
+    description: "Project directory to scan, relative to the workspace."
+    required: false
+    default: "."
+  fail-on:
+    description: "Lowest severity that fails the job: critical, high, medium, low or none."
+    required: false
+    default: "high"
+  baseline:
+    description: "Path to a baseline JSON file (from `scan --write-baseline`). Findings recorded in it do not fail the job."
+    required: false
+    default: ""
+  config:
+    description: "Path to a vibe-audit.config.json file. Defaults to the one in the scanned directory, if present."
+    required: false
+    default: ""
+  version:
+    description: "Version of @vibe-audit/cli to run with npx. Pin it for reproducible builds."
+    required: false
+    default: "0.0.0"
+  upload-sarif:
+    description: "Upload SARIF to GitHub code scanning (needs `security-events: write`)."
+    required: false
+    default: "true"
+  pr-comment:
+    description: "Post or update a summary comment on pull requests (needs `pull-requests: write`)."
+    required: false
+    default: "false"
+  category:
+    description: "Code scanning category, so several uploads in one workflow do not overwrite each other."
+    required: false
+    default: "vibe-audit"
+  github-token:
+    description: "Token used for the pull request comment."
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  sarif-file:
+    description: "Path of the generated SARIF file."
+    value: ${{ steps.scan.outputs.sarif-file }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Scan and write SARIF
+      id: scan
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        SCAN_PATH: ${{ inputs.path }}
+        CONFIG: ${{ inputs.config }}
+        BASELINE: ${{ inputs.baseline }}
+      run: |
+        set -euo pipefail
+        args=("$SCAN_PATH" --fail-on none)
+        if [ -n "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
+        if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
+        sarif="$RUNNER_TEMP/vibe-audit.sarif"
+        npx -y @vibe-audit/cli@"$VERSION" scan "${args[@]}" --format sarif --output "$sarif"
+        echo "sarif-file=$sarif" >> "$GITHUB_OUTPUT"
+
+    - name: Upload SARIF to code scanning
+      if: ${{ inputs.upload-sarif == 'true' && !cancelled() }}
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ steps.scan.outputs.sarif-file }}
+        category: ${{ inputs.category }}
+
+    - name: Write job summary
+      id: summary
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        SCAN_PATH: ${{ inputs.path }}
+        CONFIG: ${{ inputs.config }}
+        BASELINE: ${{ inputs.baseline }}
+      run: |
+        set -euo pipefail
+        args=("$SCAN_PATH" --fail-on none)
+        if [ -n "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
+        if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
+        summary="$RUNNER_TEMP/vibe-audit-summary.md"
+        npx -y @vibe-audit/cli@"$VERSION" scan "${args[@]}" --format markdown --output "$summary"
+        cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+        echo "summary-file=$summary" >> "$GITHUB_OUTPUT"
+
+    - name: Comment on the pull request
+      if: ${{ inputs.pr-comment == 'true' && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        SUMMARY_FILE: ${{ steps.summary.outputs.summary-file }}
+      run: |
+        set -euo pipefail
+        gh pr comment "$PR_NUMBER" --body-file "$SUMMARY_FILE" --edit-last --create-if-none
+
+    - name: Fail on findings at or above the threshold
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        SCAN_PATH: ${{ inputs.path }}
+        CONFIG: ${{ inputs.config }}
+        BASELINE: ${{ inputs.baseline }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        set -euo pipefail
+        args=("$SCAN_PATH" --fail-on "$FAIL_ON")
+        if [ -n "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
+        if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
+        npx -y @vibe-audit/cli@"$VERSION" scan "${args[@]}"
