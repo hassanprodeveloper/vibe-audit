@@ -17,4 +17,8 @@ describe("SUPA-008: credit RPC callable by anyone", () => {
       line: 6,
     });
   });
+
+  it("does not flag the function once EXECUTE is revoked from public, anon and authenticated", async () => {
+    expect(await scan(fixture("supa-008/safe"))).toEqual([]);
+  });
 });

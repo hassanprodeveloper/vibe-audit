@@ -7,6 +7,8 @@ export interface FunctionDef {
   name: string;
   securityDefiner: boolean;
   body: string;
+  /** Roles EXECUTE has been revoked from (lowercase: public, anon, authenticated, ...). */
+  revokedFrom: Set<string>;
   file: string;
   line: number;
 }
@@ -28,6 +30,21 @@ function lineOf(sql: string, location: number): number {
   return sql.slice(0, i).split("\n").length;
 }
 
+function applyFunctionRevoke(schema: Schema, grant: Node): void {
+  if (grant.is_grant === true || grant.objtype !== "OBJECT_FUNCTION") return;
+  const roles = ((grant.grantees as { RoleSpec: Node }[]) ?? []).map((g) =>
+    g.RoleSpec.roletype === "ROLESPEC_PUBLIC" ? "public" : String(g.RoleSpec.rolename).toLowerCase(),
+  );
+  for (const target of (grant.objects as { ObjectWithArgs: Node }[]) ?? []) {
+    const names = (target.ObjectWithArgs.objname as unknown[]).map(str);
+    const name = names[names.length - 1];
+    const sch = names.length > 1 ? names[0] : "public";
+    for (const fn of schema.functions) {
+      if (fn.name === name && fn.schema === sch) roles.forEach((r) => fn.revokedFrom.add(r));
+    }
+  }
+}
+
 export async function buildSchema(root: string): Promise<Schema> {
   await loadModule();
   const dir = join(root, "supabase", "migrations");
@@ -38,6 +55,11 @@ export async function buildSchema(root: string): Promise<Schema> {
     const sql = await readFile(join(dir, name), "utf8");
     const { stmts } = (await parse(sql)) as { stmts: { stmt: Node; stmt_location?: number }[] };
     for (const { stmt, stmt_location = 0 } of stmts) {
+      const grant = stmt.GrantStmt as Node | undefined;
+      if (grant) {
+        applyFunctionRevoke(schema, grant);
+        continue;
+      }
       const create = stmt.CreateFunctionStmt as Node | undefined;
       if (!create) continue;
       const funcname = (create.funcname as unknown[]).map(str);
@@ -49,6 +71,7 @@ export async function buildSchema(root: string): Promise<Schema> {
         name: funcname[funcname.length - 1]!,
         securityDefiner: (opt("security") as { Boolean?: { boolval?: boolean } })?.Boolean?.boolval === true,
         body,
+        revokedFrom: new Set(),
         file: `supabase/migrations/${name}`,
         line: lineOf(sql, stmt_location),
       });
