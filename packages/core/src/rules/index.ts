@@ -9,9 +9,27 @@ import { supa011 } from "./supa011.js";
 import { supa012 } from "./supa012.js";
 import { supa008, supa008Ownership } from "./supa008.js";
 import { supa009 } from "./supa009.js";
+import type { CodeRule } from "./code-helpers.js";
+import { pay001 } from "./pay001.js";
+import { pay003 } from "./pay003.js";
+import { pay009 } from "./pay009.js";
+import { edge001 } from "./edge001.js";
+import { edge003 } from "./edge003.js";
+import { supa007 } from "./supa007.js";
+import { llm001 } from "./llm001.js";
+import { llm002 } from "./llm002.js";
+import { llm003 } from "./llm003.js";
+import { pay006 } from "./pay006.js";
+import { race001 } from "./race001.js";
+import { race003 } from "./race003.js";
+import { race005 } from "./race005.js";
+import { pay008 } from "./pay008.js";
 
 /** A rule that reads the replayed database schema and, optionally, application source files. */
 export type SchemaRule = (schema: Schema, sourceFiles: SourceFile[]) => Finding[];
 
 /** Register new schema rules here, one line each. */
 export const schemaRules: SchemaRule[] = [supa001, supa002, supa003, supa005, supa008, supa008Ownership, supa009, supa011, supa012];
+
+/** Rules that work from code facts (handlers, calls, ordering). Register new ones here, one line each. */
+export const codeRules: CodeRule[] = [pay001, pay003, pay009, edge001, edge003, supa007, llm001, llm002, llm003, pay006, race001, race003, race005, pay008];

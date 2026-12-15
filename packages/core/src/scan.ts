@@ -1,6 +1,7 @@
+import { analyzeProject } from "./ast/index.js";
 import { buildSchema } from "./sql/schema.js";
 import { sanitizeMigrations } from "./sql/diagnostics.js";
-import { schemaRules } from "./rules/index.js";
+import { codeRules, schemaRules } from "./rules/index.js";
 import { collectSourceFiles, type SourceFile } from "./source-files.js";
 import { sortFindings } from "./order.js";
 import { getRuleMetadata, referencesFor } from "./rules/metadata.js";
@@ -20,9 +21,15 @@ function enrich(f: Finding): Finding {
 /** Scans a project and returns findings plus tool diagnostics (for example unparsable SQL statements). */
 export async function scanWithDiagnostics(root: string, options: ScanOptions = {}): Promise<ScanResult> {
   const { root: scanRoot, diagnostics } = await sanitizeMigrations(root);
-  const schema = await buildSchema(scanRoot);
-  const sourceFiles = options.sourceFiles ?? (await collectSourceFiles(root));
-  const findings = sortFindings(schemaRules.flatMap((rule) => rule(schema, sourceFiles))).map(enrich);
+  const [schema, facts, sourceFiles] = await Promise.all([
+    buildSchema(scanRoot),
+    analyzeProject(root),
+    options.sourceFiles ?? collectSourceFiles(root),
+  ]);
+  const findings = sortFindings([
+    ...schemaRules.flatMap((rule) => rule(schema, sourceFiles)),
+    ...codeRules.flatMap((rule) => rule(facts)),
+  ]).map(enrich);
   return { findings, diagnostics };
 }
 

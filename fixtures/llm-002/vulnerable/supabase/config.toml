@@ -1,0 +1,2 @@
+[functions.anon-chat]
+verify_jwt = false

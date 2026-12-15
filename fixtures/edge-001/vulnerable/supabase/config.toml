@@ -1,0 +1,4 @@
+project_id = "synthetic"
+
+[functions.populate-gallery]
+verify_jwt = false

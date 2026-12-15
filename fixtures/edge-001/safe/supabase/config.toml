@@ -1,0 +1,11 @@
+[functions.get-user-data]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.nightly-cron]
+verify_jwt = false
+
+[functions.default-block]
+# no verify_jwt line: falls back to the platform default

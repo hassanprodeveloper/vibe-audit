@@ -4,5 +4,5 @@
   "type": "module",
   "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.mjs" } },
   "scripts": { "build": "tsdown src/index.ts --format esm --no-clean --dts" },
-  "dependencies": { "libpg-query": "^18.3.0" }
+  "dependencies": { "libpg-query": "^18.3.0", "ts-morph": "^28.0.0" }
 }
