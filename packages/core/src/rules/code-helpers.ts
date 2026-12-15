@@ -164,6 +164,7 @@ export function hasRateLimit(h: HandlerFacts): boolean {
 }
 
 const QUOTA = /credit|quota|budget|usage|reserve|deduct|consume|spend|debit|balance|entitle/i;
+export const QUOTA_TABLE_RE = /credit|usage|quota|balance|wallet|customers?$/i;
 const QUOTA_TABLE = /credit|usage|quota|balance|wallet/i;
 
 /** Per-user quota or credit check that happens before the provider call. */
