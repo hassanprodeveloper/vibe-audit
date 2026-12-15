@@ -137,7 +137,7 @@ const rows: Row[] = [
     "A service-role JWT or secret embedded in SQL migrations (pg_cron or pg_net jobs) or in .env backup files.",
     "Committed service-role keys bypass every access rule.",
     ["A02:2025"], ["CWE-798", "CWE-540"], ["SP 800-53 IA-5(7)"]],
-  ["SEC-004", "Secret-bearing .env committed", 2, "high", false,
+  ["SEC-004", "Secret-bearing .env committed", 2, "high", true,
     "A committed .env that holds secrets. It must not fire when the file holds only the public Supabase URL and publishable or anon key.",
     "Committed environment files leak credentials to everyone with repository access.",
     ["A02:2025"], ["CWE-540", "CWE-798"], ["SSDF PS.1.1", "SSDF PW.9.1"]],

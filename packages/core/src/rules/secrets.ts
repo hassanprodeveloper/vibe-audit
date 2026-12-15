@@ -52,3 +52,55 @@ export function findSecrets(text: string): SecretHit[] {
   }
   return hits.sort((a, b) => a.line - b.line);
 }
+
+// ---------------------------------------------------------------------------------------------
+// env files
+
+export interface EnvEntry {
+  name: string;
+  value: string;
+  line: number;
+}
+
+/** Parses `KEY=value` lines (optional `export`, quotes and trailing comments on unquoted values). */
+export function parseEnv(text: string): EnvEntry[] {
+  const entries: EnvEntry[] = [];
+  text.split(/\r?\n/).forEach((raw, i) => {
+    const m = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/.exec(raw);
+    if (!m) return;
+    let value = (m[2] as string).trim();
+    const quoted = /^(["'])(.*)\1/.exec(value);
+    value = quoted ? (quoted[2] as string) : value.replace(/\s+#.*$/, "");
+    entries.push({ name: m[1] as string, value, line: i + 1 });
+  });
+  return entries;
+}
+
+const SECRET_NAME = /SECRET|SERVICE_?ROLE|PRIVATE_?KEY|PASSWORD|PASSWD|API_?KEY|ACCESS_?KEY|AUTH_?TOKEN|ACCESS_?TOKEN|DATABASE_URL|DB_URL|POSTGRES_URL|CONNECTION_STRING/i;
+const PUBLIC_NAME = /PUBLISHABLE|ANON|^(NEXT_PUBLIC|VITE|PUBLIC|EXPO_PUBLIC|NUXT_PUBLIC)_/i;
+const EMPTY_OR_PLACEHOLDER = /^$|^<.*>$|^\$\{.*\}$|your|example|placeholder|changeme|dummy|replace|^x+$|^\*+$|^todo$/i;
+
+export interface EnvSecret {
+  name: string;
+  line: number;
+  /** High when the value matches a known secret format, medium when only the variable name says "secret". */
+  confidence: "high" | "medium";
+}
+
+/**
+ * Secret-bearing entries of an env file. Public values (Supabase URL, publishable key, anon JWT) never match;
+ * a JWT-shaped value is decoded and counts only when its role is service_role.
+ */
+export function envSecrets(text: string): EnvSecret[] {
+  const out: EnvSecret[] = [];
+  for (const { name, value, line } of parseEnv(text)) {
+    if (EMPTY_OR_PLACEHOLDER.test(value)) continue;
+    if (/^eyJ[\w-]+\.eyJ[\w-]+\.[\w-]*$/.test(value)) {
+      if (isServiceRoleJwt(value)) out.push({ name, line, confidence: "high" });
+      continue;
+    }
+    if (findSecrets(value).length > 0) out.push({ name, line, confidence: "high" });
+    else if (SECRET_NAME.test(name) && !PUBLIC_NAME.test(name)) out.push({ name, line, confidence: "medium" });
+  }
+  return out;
+}
