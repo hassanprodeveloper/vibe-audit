@@ -2,9 +2,14 @@ import type { Finding } from "../types.js";
 import type { Schema } from "../sql/schema.js";
 import { supa008 } from "./supa008.js";
 import { supa009 } from "./supa009.js";
+import type { CodeRule } from "./code-helpers.js";
+import { pay001 } from "./pay001.js";
 
 /** A rule that only needs the replayed database schema. */
 export type SchemaRule = (schema: Schema) => Finding[];
 
 /** Register new schema rules here, one line each. */
 export const schemaRules: SchemaRule[] = [supa008, supa009];
+
+/** Rules that work from code facts (handlers, calls, ordering). Register new ones here, one line each. */
+export const codeRules: CodeRule[] = [pay001];
