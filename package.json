@@ -1,0 +1,20 @@
+{
+  "name": "vibe-audit-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "vitest run",
+    "typecheck": "tsc -b"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsdown": "^0.23.10",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

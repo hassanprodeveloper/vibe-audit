@@ -1,0 +1,8 @@
+{
+  "name": "@vibe-audit/cli",
+  "version": "0.0.0",
+  "type": "module",
+  "bin": { "vibe-audit": "./dist/index.mjs" },
+  "scripts": { "build": "tsdown src/index.ts --format esm" },
+  "dependencies": { "@vibe-audit/core": "workspace:*", "commander": "^15.1.0" }
+}
