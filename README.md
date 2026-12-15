@@ -159,6 +159,10 @@ Each rule has a page under [`docs/rules/`](docs/rules/) with what it detects, wh
 | [SEC-005](docs/rules/SEC-005.md) | Secrets in built output | 2 | Critical | Planned |
 | [SUPA-005](docs/rules/SUPA-005.md) | SECURITY DEFINER without pinned search_path | 2 | High | Planned |
 | [SUPA-012](docs/rules/SUPA-012.md) | Public SELECT on money or PII table | 2 | High | Planned |
+| [DRIFT-001](docs/rules/DRIFT-001.md) | Policy differs between migrations and the live database | 1 | High | Implemented |
+| [DRIFT-002](docs/rules/DRIFT-002.md) | RLS enabled in migrations but disabled live | 1 | Critical | Implemented |
+| [DRIFT-003](docs/rules/DRIFT-003.md) | Function privileges differ between migrations and the live database | 1 | High | Implemented |
+| [DRIFT-004](docs/rules/DRIFT-004.md) | Table or function live but absent from migrations | 1 | Medium | Implemented |
 | [NEXT-002](docs/rules/NEXT-002.md) | Auth only in middleware | 2 | High | Planned |
 | [NEXT-003](docs/rules/NEXT-003.md) | Mass assignment with a service-role client | 2 | High | Planned |
 | [NEXT-001](docs/rules/NEXT-001.md) | Next.js version vulnerable to CVE-2025-29927 | 3 | High | Planned |
@@ -170,6 +174,11 @@ Each rule has a page under [`docs/rules/`](docs/rules/) with what it detects, wh
 | [PAY-007](docs/rules/PAY-007.md) | Hardcoded or client-exposed webhook secret | 3 | Critical | Planned |
 | [PAY-010](docs/rules/PAY-010.md) | Webhook secret or environment chosen by request data | 3 | Medium | Planned |
 | [SUPPRESSION-001](docs/rules/SUPPRESSION-001.md) | Suppression without a reason | tool | Medium | Implemented |
+
+## Live database and exploit harness
+
+- `vibe-audit scan --db-url <postgres url>` (or `VIBE_AUDIT_DB_URL`) reads the deployed schema read-only, runs the schema rules on it and reports drift from your migrations. See [docs/live-mode.md](docs/live-mode.md).
+- `vibe-audit exploit webhook|race|idor` reproduces findings against targets you own. Opt-in, never part of the Action. Read [docs/exploit-harness.md](docs/exploit-harness.md) first.
 
 ## Development
 

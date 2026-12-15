@@ -3,18 +3,23 @@ import { existsSync, statSync } from "node:fs";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import {
-  applyBaseline, applyConfig, applySuppressions, createBaseline, parseBaseline, parseConfig, scanWithDiagnostics,
+  applyBaseline, applyConfig, applySuppressions, createBaseline, parseBaseline, parseConfig, scanWithDiagnostics, sortFindings,
   type Config, type Finding, type Severity,
 } from "@vibe-audit/core";
 import {
   TOOL_VERSION, buildReport, compareReports, parseReport, renderComparisonMarkdown, renderJson, renderMarkdown, renderPretty, renderSarif,
 } from "@vibe-audit/report";
+import { scanLive, redact, type Queryable } from "@vibe-audit/live";
 import { SEVERITY_RANK } from "./severity.js";
 
 export interface Io {
   stdout: (text: string) => void;
   stderr: (text: string) => void;
   cwd: string;
+  /** Environment variables; defaults to `process.env`. */
+  env?: Record<string, string | undefined>;
+  /** Test seam: an open database used instead of connecting to `--db-url`. */
+  liveDb?: Queryable;
 }
 
 const FORMATS = ["pretty", "json", "sarif", "markdown"] as const;
@@ -67,7 +72,7 @@ async function readSources(root: string): Promise<Map<string, string>> {
   return sources;
 }
 
-async function scanCommand(path: string, opts: { format: string; failOn: string; config?: string; baseline?: string; writeBaseline?: string; output?: string; gitleaksReport?: string; allRules?: boolean }, io: Io): Promise<number> {
+async function scanCommand(path: string, opts: { format: string; failOn: string; config?: string; baseline?: string; writeBaseline?: string; output?: string; gitleaksReport?: string; allRules?: boolean; dbUrl?: string; allowPrivilegedRole?: boolean }, io: Io): Promise<number> {
   if (!(FORMATS as readonly string[]).includes(opts.format)) throw new ToolError(`unknown --format "${opts.format}" (use ${FORMATS.join(", ")})`);
   if (!(FAIL_ON as readonly string[]).includes(opts.failOn)) throw new ToolError(`unknown --fail-on "${opts.failOn}" (use ${FAIL_ON.join(", ")})`);
   const format = opts.format as Format;
@@ -85,6 +90,16 @@ async function scanCommand(path: string, opts: { format: string; failOn: string;
   } catch (error) {
     if (gitleaksReport) throw new ToolError(`invalid gitleaks report ${opts.gitleaksReport}: ${(error as Error).message}`);
     throw error;
+  }
+  const dbUrl = opts.dbUrl ?? (io.env ?? process.env).VIBE_AUDIT_DB_URL;
+  if (dbUrl) {
+    try {
+      const live = await scanLive({ root, url: dbUrl, allowPrivilegedRole: opts.allowPrivilegedRole === true, ...(io.liveDb ? { db: io.liveDb } : {}) });
+      scanned.findings = sortFindings([...scanned.findings, ...live.findings]);
+      scanned.diagnostics.push(...live.diagnostics);
+    } catch (error) {
+      throw new ToolError(redact(error instanceof Error ? error.message : String(error), dbUrl));
+    }
   }
   const sources = await readSources(root);
   const configured = applyConfig(scanned.findings, config, { allRules: opts.allRules === true });
@@ -178,6 +193,8 @@ export async function run(argv: string[], io: Io): Promise<number> {
     .option("--all-rules", "also run Tier 3 rules that are off by default (config can still disable a rule)")
     .option("--gitleaks-report <file>", "ingest a gitleaks JSON or SARIF report as SEC-001 findings (gitleaks is not run)")
     .option("-o, --output <file>", "write the report to a file instead of stdout")
+    .option("--db-url <url>", "also introspect a live Postgres database, read-only, and report drift (env: VIBE_AUDIT_DB_URL)")
+    .option("--allow-privileged-role", "let --db-url connect as a superuser, BYPASSRLS or write-capable role")
     .action(async (path: string, opts) => {
       code = await scanCommand(path, opts, io);
     });
@@ -192,6 +209,18 @@ export async function run(argv: string[], io: Io): Promise<number> {
     .option("-o, --output <file>", "write the report to a file instead of stdout")
     .action(async (input: string | undefined, opts) => {
       code = await reportCommand(input, opts, io);
+    });
+
+  program
+    .command("exploit")
+    .description("Opt-in exploit reproduction against targets you own: webhook, race, idor (see docs/exploit-harness.md)")
+    .argument("[args...]")
+    .allowUnknownOption()
+    .helpOption(false)
+    .action(async (args: string[]) => {
+      // Loaded on demand so `scan` never touches the harness.
+      const { runExploit } = await import("@vibe-audit/exploit");
+      code = await runExploit(args, { stdout: io.stdout, stderr: io.stderr, ...(io.env ? { env: io.env } : {}) });
     });
 
   try {

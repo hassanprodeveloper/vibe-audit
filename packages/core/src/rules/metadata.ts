@@ -203,6 +203,23 @@ const rows: Row[] = [
     "An inline vibe-audit-ignore comment with no reason. It does not suppress anything.",
     "Silent suppressions hide real findings from reviewers.",
     [], []],
+  // 7.8 Drift between migrations and the live database (slice 9, `scan --db-url`)
+  ["DRIFT-001", "Policy differs between migrations and the live database", 1, "high", true,
+    "A row level security policy exists in the live database but not in the committed migrations, or exists in migrations but is missing live.",
+    "The deployed access rules are not the ones in the repository, so reviews and CI checks of the migrations say nothing about what is actually exposed.",
+    ["A02:2025", "A01:2025"], ["CWE-16", "CWE-284"], ["SP 800-53 CM-3", "SP 800-53 CM-6"]],
+  ["DRIFT-002", "RLS enabled in migrations but disabled live", 1, "critical", true,
+    "A table has row level security enabled in the committed migrations but disabled in the live database.",
+    "The repository looks safe while the deployed table is open to every caller of the public API.",
+    ["A01:2025", "A02:2025"], ["CWE-862", "CWE-16"], ["SP 800-53 AC-3", "SP 800-53 CM-6"]],
+  ["DRIFT-003", "Function privileges differ between migrations and the live database", 1, "high", true,
+    "A function exists both in migrations and live, but its EXECUTE grants, SECURITY DEFINER flag or search_path differ.",
+    "A function that migrations revoked from anon and authenticated can still be callable in production.",
+    ["A01:2025", "A02:2025", "API5:2023"], ["CWE-862", "CWE-16"], ["SP 800-53 AC-3", "SP 800-53 CM-6"]],
+  ["DRIFT-004", "Table or function live but absent from migrations", 1, "medium", true,
+    "A table or function in an exposed schema exists in the live database but in no committed migration, so its security posture is unreviewed.",
+    "Objects created by hand in a dashboard or SQL editor are never reviewed, versioned or recreated by CI.",
+    ["A02:2025", "A01:2025"], ["CWE-16"], ["SP 800-53 CM-2", "SP 800-53 CM-3"]],
 ];
 
 /** Tier 3 rules are off by default, except cheap and precise ones listed here. */

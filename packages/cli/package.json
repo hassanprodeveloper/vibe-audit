@@ -10,7 +10,12 @@
   },
   "dependencies": {
     "@vibe-audit/core": "workspace:*",
+    "@vibe-audit/live": "workspace:*",
+    "@vibe-audit/exploit": "workspace:*",
     "commander": "^15.1.0",
     "@vibe-audit/report": "workspace:*"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0"
   }
 }

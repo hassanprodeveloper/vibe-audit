@@ -1,0 +1,26 @@
+{
+  "name": "@vibe-audit/live",
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "build": "tsdown src/index.ts --format esm --no-clean --dts"
+  },
+  "dependencies": {
+    "@vibe-audit/core": "workspace:*",
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0",
+    "@types/pg": "^8.11.0"
+  },
+  "files": [
+    "dist",
+    "vendor"
+  ]
+}

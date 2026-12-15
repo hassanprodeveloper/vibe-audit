@@ -7,6 +7,8 @@ export interface Finding {
   confidence: Confidence;
   /** Path relative to the scanned root, with forward slashes. */
   file: string;
+  /** Where the facts came from. Absent means the project's source files and migrations. */
+  source?: "live";
   /** 1-based line of the offending statement. */
   line: number;
   message: string;
