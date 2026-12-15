@@ -2,11 +2,7 @@ import type { ProjectFile } from "../project-files.js";
 import type { Finding } from "../types.js";
 import { isEnvFile, type ProjectRule } from "./project-rule.js";
 import { findSecrets, parseEnv } from "./secrets.js";
-
-const CODE = /\.(tsx?|jsx?|mjs|cjs|mts|cts)$/;
-const USE_CLIENT = /^\s*(\/\/[^\n]*\n|\/\*[\s\S]*?\*\/\s*)*["']use client["']/;
-const SERVER_ONLY = /(^|\/)(supabase\/functions|api|scripts)\/|\.server\.[jt]sx?$|\.functions\.[jt]sx?$|(^|\/)(route|server|middleware|proxy)\.[jt]sx?$|\.(test|spec)\.[jt]sx?$|(^|\/)[\w.-]*\.config\.[jt]s$/;
-const SERVER_CODE = /createServerFn|server:\s*\{\s*(handlers|middleware)|["']use server["']/;
+import { CODE, USE_CLIENT, isClientModule } from "./client-module.js";
 
 /** Env var prefixes that frameworks inline into the browser bundle. */
 const PUBLIC_PREFIX = /^(NEXT_PUBLIC|VITE|EXPO_PUBLIC|NUXT_PUBLIC|REACT_APP|GATSBY|PUBLIC)_/;
@@ -15,13 +11,6 @@ const PUBLIC_BY_DESIGN = /PUBLISHABLE|ANON/i;
 const PROP_SECRET_NAME = /SECRET|SERVICE_?ROLE|PRIVATE|PASSWORD|TOKEN|API_?KEY|DATABASE_URL/i;
 
 const lineOf = (text: string, index: number): number => text.slice(0, index).split("\n").length;
-
-function isClientModule(file: ProjectFile, isNext: boolean): boolean {
-  if (!CODE.test(file.path) || SERVER_ONLY.test(file.path) || SERVER_CODE.test(file.text)) return false;
-  if (USE_CLIENT.test(file.text)) return true;
-  if (isNext) return /(^|\/)pages\/(?!api\/)/.test(file.path) && !/(^|\/)pages\/_/.test(file.path);
-  return /^src\//.test(file.path);
-}
 
 function resolveImport(byPath: Map<string, ProjectFile>, from: string, spec: string): ProjectFile | undefined {
   const bases = spec.startsWith(".")

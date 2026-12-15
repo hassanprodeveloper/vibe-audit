@@ -170,7 +170,7 @@ const rows: Row[] = [
     "A Next.js version older than 15.2.3, 14.2.25, 13.5.9 or 12.3.5.",
     "The middleware authorization bypass applies to those versions.",
     ["A06:2025"], ["CWE-285"]],
-  ["AUTH-001", "Admin gating only in client code", 2, "high", false,
+  ["AUTH-001", "Admin gating only in client code", 2, "high", true,
     "Admin or role gating only in client code, with admin data reachable through RLS or RPC. Reported with medium confidence.",
     "Users can reach admin data by skipping the UI.",
     ["A01:2025", "API5:2023"], ["CWE-602", "CWE-862"]],

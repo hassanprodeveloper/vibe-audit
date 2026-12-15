@@ -1,0 +1,1 @@
+{"name":"auth-001-must-not-fire","devDependencies":{"lovable-tagger":"1.0.0"},"dependencies":{"@supabase/supabase-js":"2.0.0"}}

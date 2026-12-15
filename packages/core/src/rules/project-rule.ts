@@ -1,4 +1,5 @@
 import type { CodeFacts } from "../ast/facts.js";
+import type { Schema } from "../sql/schema.js";
 import type { ProjectFile } from "../project-files.js";
 import type { Finding } from "../types.js";
 
@@ -7,6 +8,8 @@ export interface ProjectContext {
   root: string;
   files: ProjectFile[];
   facts: CodeFacts;
+  /** Final-state database schema replayed from migrations. */
+  schema: Schema;
   /** True when the root `.gitignore` ignores the path. */
   isGitIgnored: (path: string) => boolean;
 }

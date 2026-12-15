@@ -32,7 +32,7 @@ export async function scanWithDiagnostics(root: string, options: ScanOptions = {
     options.sourceFiles ?? collectSourceFiles(root),
     collectProjectFiles(root),
   ]);
-  const project = { root, files: projectFiles, facts, isGitIgnored: gitIgnoreMatcher(projectFiles.find((f) => f.path === ".gitignore")?.text) };
+  const project = { root, files: projectFiles, facts, schema, isGitIgnored: gitIgnoreMatcher(projectFiles.find((f) => f.path === ".gitignore")?.text) };
   const leaks = options.gitleaksReport ? gitleaksFindings(await readFile(options.gitleaksReport, "utf8"), root) : [];
   const builtIn = [
     ...schemaRules.flatMap((rule) => rule(schema, sourceFiles)),
