@@ -13,6 +13,8 @@ export interface RuleMetadata {
   whyItMatters: string;
   /** True when a rule with this ID is registered and produces findings today. */
   implemented: boolean;
+  /** False for noisy Tier 3 rules: their findings are dropped unless config enables the rule or `allRules` is set. */
+  defaultEnabled: boolean;
   /**
    * Standards mapping from research/02 section 5 where the crosswalk lists the rule. For rules the
    * crosswalk does not list, the mapping is the maintainers' nearest fit, not an official crosswalk.
@@ -89,7 +91,7 @@ const rows: Row[] = [
     "No CHECK (balance >= 0) on balance or credit columns.",
     "Nothing in the database stops a balance from going negative.",
     ["ASVS V2.3.2"], ["CWE-20"], ["SP 800-53 SI-10 (analogy)"]],
-  ["RACE-002", "Deduction after the paid call", 3, "low", false,
+  ["RACE-002", "Deduction after the paid call", 3, "low", true,
     "Credit deduction after the paid LLM call, or skipped on failure paths.",
     "Failures can give away paid calls for free. Evidence for this pattern is weak, so the rule is off by default.",
     ["API4:2023", "API6:2023", "LLM10:2025"], ["CWE-841", "CWE-770"]],
@@ -122,24 +124,24 @@ const rows: Row[] = [
     "No rate limit on an LLM route; severity is higher for anonymous or provider-key-bearing routes.",
     "Unthrottled callers can exhaust the budget quickly.",
     ["API4:2023", "API6:2023", "LLM10:2025"], ["CWE-770", "CWE-799", "CWE-400"], ["SP 800-53 SC-5", "SP 800-228 REC-API-15-1"]],
-  ["LLM-004", "Client-chosen model or parameters", 3, "low", false,
+  ["LLM-004", "Client-chosen model or parameters", 3, "low", true,
     "The model or parameters from the client are passed through to the provider.",
     "Clients can select expensive models. Evidence is weak, so the rule is off by default.",
     ["API4:2023", "LLM10:2025"], ["CWE-602", "CWE-20", "CWE-770"], ["SP 800-53 SI-10", "SP 800-228 REC-API-13"]],
   // 7.5 Secrets and exposure
-  ["SEC-001", "Stripe or Supabase secret in source or history", 2, "critical", false,
+  ["SEC-001", "Stripe or Supabase secret in source or history", 2, "critical", true,
     "Stripe or Supabase secrets (sk_live_, rk_live_, sk_org_live_, sb_secret_, whsec_, service_role JWTs) in source or git history.",
     "A leaked secret key gives full access to the account it belongs to.",
     ["A02:2025", "API8:2023"], ["CWE-798", "CWE-540"], ["SP 800-53 IA-5(7)", "SSDF PS.1.1"]],
-  ["SEC-006", "Service-role secret in SQL migrations or backup env files", 2, "critical", false,
+  ["SEC-006", "Service-role secret in SQL migrations or backup env files", 2, "critical", true,
     "A service-role JWT or secret embedded in SQL migrations (pg_cron or pg_net jobs) or in .env backup files.",
     "Committed service-role keys bypass every access rule.",
     ["A02:2025"], ["CWE-798", "CWE-540"], ["SP 800-53 IA-5(7)"]],
-  ["SEC-004", "Secret-bearing .env committed", 2, "high", false,
+  ["SEC-004", "Secret-bearing .env committed", 2, "high", true,
     "A committed .env that holds secrets. It must not fire when the file holds only the public Supabase URL and publishable or anon key.",
     "Committed environment files leak credentials to everyone with repository access.",
     ["A02:2025"], ["CWE-540", "CWE-798"], ["SSDF PS.1.1", "SSDF PW.9.1"]],
-  ["SEC-002", "Secret reaches the client bundle", 2, "critical", false,
+  ["SEC-002", "Secret reaches the client bundle", 2, "critical", true,
     "Hardcoded literals, NEXT_PUBLIC_ or VITE_ secrets, or secrets passed as RSC props reaching client code.",
     "Anything in the client bundle is public.",
     ["A02:2025"], ["CWE-798", "CWE-522", "CWE-200"], ["SP 800-53 IA-5(7)", "SP 800-53 AC-6"]],
@@ -156,43 +158,43 @@ const rows: Row[] = [
     "Public SELECT (USING (true), TO anon) on a table with money or PII columns.",
     "Anonymous callers can read sensitive data.",
     ["A01:2025", "API3:2023"], ["CWE-200", "CWE-862"], ["SP 800-53 AC-3"]],
-  ["NEXT-002", "Auth only in middleware", 2, "high", false,
+  ["NEXT-002", "Auth only in middleware", 2, "high", true,
     "Auth enforced only in middleware or proxy.ts while route handlers and Server Actions have no check of their own.",
     "Middleware matchers do not cover Server Actions, so unauthenticated calls reach them.",
     ["A01:2025", "API5:2023"], ["CWE-862"], ["SP 800-53 AC-3"]],
-  ["NEXT-003", "Mass assignment with a service-role client", 2, "high", false,
+  ["NEXT-003", "Mass assignment with a service-role client", 2, "high", true,
     ".update(body) or .insert(body) with a service-role client in a route handler.",
     "Callers can set any column, including privileged ones.",
     ["A01:2025", "API3:2023"], ["CWE-915", "CWE-602"]],
-  ["NEXT-001", "Next.js version vulnerable to CVE-2025-29927", 3, "high", false,
+  ["NEXT-001", "Next.js version vulnerable to CVE-2025-29927", 3, "high", true,
     "A Next.js version older than 15.2.3, 14.2.25, 13.5.9 or 12.3.5.",
     "The middleware authorization bypass applies to those versions.",
     ["A06:2025"], ["CWE-285"]],
-  ["AUTH-001", "Admin gating only in client code", 2, "high", false,
+  ["AUTH-001", "Admin gating only in client code", 2, "high", true,
     "Admin or role gating only in client code, with admin data reachable through RLS or RPC. Reported with medium confidence.",
     "Users can reach admin data by skipping the UI.",
     ["A01:2025", "API5:2023"], ["CWE-602", "CWE-862"]],
-  ["AUTH-002", "Client-side credential comparison", 2, "high", false,
+  ["AUTH-002", "Client-side credential comparison", 2, "high", true,
     "A client-side credential comparison or a localStorage auth flag.",
     "Anyone can edit the flag or read the credential in the bundle.",
     ["A07:2025"], ["CWE-602", "CWE-798"]],
-  ["INPUT-001", "No server-side validation", 3, "low", false,
+  ["INPUT-001", "No server-side validation", 3, "low", true,
     "Request JSON written straight to the database. Off by default because it is noisy.",
     "Unvalidated input can break invariants.",
     ["A06:2025"], ["CWE-20"], ["SSDF PW.5.1"]],
-  ["PAY-004", "Stripe create without idempotencyKey", 3, "low", false,
+  ["PAY-004", "Stripe create without idempotencyKey", 3, "low", true,
     "Stripe POST creates without an idempotencyKey. Fires on almost every project and means little, so it is off by default.",
     "Retries can create duplicate objects.",
     ["ASVS V2.3.3 (nearest fit)"], ["CWE-362 (analogy)"]],
-  ["PAY-002", "Body parsed before verification", 3, "low", false,
+  ["PAY-002", "Body parsed before verification", 3, "low", true,
     "The webhook body is parsed before the signature is verified (raw body lost).",
     "Verification fails closed, so this is a correctness issue more than a loss risk.",
     ["A08:2025"], ["CWE-345", "CWE-347"], ["SP 800-228 REC-API-13"]],
-  ["PAY-007", "Hardcoded or client-exposed webhook secret", 3, "critical", false,
+  ["PAY-007", "Hardcoded or client-exposed webhook secret", 3, "critical", true,
     "A hardcoded or client-exposed whsec_ value. Covered in practice by SEC-001.",
     "Whoever has the secret can forge webhooks.",
     ["A02:2025"], ["CWE-798"], ["SP 800-53 IA-5(7)"]],
-  ["PAY-010", "Webhook secret or environment chosen by request data", 3, "medium", false,
+  ["PAY-010", "Webhook secret or environment chosen by request data", 3, "medium", true,
     "The webhook secret or Stripe environment is selected from request data, such as a sandbox/live query parameter.",
     "An attacker can steer verification toward a secret they control.",
     ["A08:2025"], ["CWE-345"]],
@@ -203,9 +205,12 @@ const rows: Row[] = [
     [], []],
 ];
 
+/** Tier 3 rules are off by default, except cheap and precise ones listed here. */
+const TIER_3_DEFAULT_ON = new Set(["NEXT-001"]);
+
 export const ruleMetadata: readonly RuleMetadata[] = rows.map(
   ([id, title, tier, severity, implemented, description, whyItMatters, owasp, cwe, nist = []]) => ({
-    id, title, tier, severity, implemented, description, whyItMatters, standards: { owasp, cwe, nist },
+    id, title, tier, severity, implemented, defaultEnabled: tier !== 3 || TIER_3_DEFAULT_ON.has(id), description, whyItMatters, standards: { owasp, cwe, nist },
   }),
 );
 

@@ -1,7 +1,8 @@
 import { parse, loadModule } from "libpg-query";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { columnRefs, exprFacts, mentionsAuthUid, str, type Node } from "./ast.js";
+import { listMigrations } from "./migrations.js";
 import { applyAcl, defaultAcl, hasPrivilege, sameAcl, type Acl, type DefaultAclChange } from "./acl.js";
 
 export interface FunctionDef {
@@ -106,6 +107,8 @@ export interface Schema {
   hasSupabaseConfig: boolean;
   /** Column-level UPDATE privileges revoked from a role: `schema.table` -> role -> columns. */
   revokedColumnUpdates: { table: string; role: string; columns: string[] }[];
+  /** Column-level grants (`GRANT UPDATE (a, b) ON t TO role`), per privilege. */
+  columnGrants: { table: string; role: string; privilege: string; columns: string[] }[];
   triggers: TriggerDef[];
 }
 
@@ -129,6 +132,19 @@ function lineOf(sql: string, location: number): number {
   let i = location;
   while (i < sql.length && /\s/.test(sql[i]!)) i++;
   return sql.slice(0, i).split("\n").length;
+}
+
+function applyColumnGrant(schema: Schema, grant: Node): void {
+  if (grant.is_grant !== true || grant.objtype !== "OBJECT_TABLE") return;
+  for (const priv of (grant.privileges as { AccessPriv: Node }[]) ?? []) {
+    const columns = ((priv.AccessPriv.cols as unknown[]) ?? []).map(str);
+    if (columns.length === 0) continue;
+    for (const target of (grant.objects as { RangeVar: { schemaname?: string; relname: string } }[]) ?? []) {
+      for (const role of roleNames(grant)) {
+        schema.columnGrants.push({ table: `${target.RangeVar.schemaname ?? "public"}.${target.RangeVar.relname}`, role, privilege: String(priv.AccessPriv.priv_name), columns });
+      }
+    }
+  }
 }
 
 function applyColumnRevoke(schema: Schema, grant: Node): void {
@@ -248,13 +264,7 @@ const qualified = (parts: string[]): string => (parts.length > 1 ? parts.join(".
 
 export async function buildSchema(root: string): Promise<Schema> {
   await loadModule();
-  const dir = join(root, "supabase", "migrations");
-  const names = (await readdir(dir).catch((error: NodeJS.ErrnoException) => {
-    if (error.code === "ENOENT") return [];
-    throw error;
-  }))
-    .filter((n) => n.endsWith(".sql"))
-    .sort();
+  const names = (await listMigrations(root)).map((m) => m.file);
   const config = await readFile(join(root, "supabase", "config.toml"), "utf8").catch(() => "");
   const schema: Schema = {
     functions: [],
@@ -263,15 +273,15 @@ export async function buildSchema(root: string): Promise<Schema> {
     views: [],
     policies: [],
     revokedColumnUpdates: [],
+    columnGrants: [],
     triggers: [],
     exposedSchemas: parseSchemas(config),
     migrationCount: names.length,
     hasSupabaseConfig: config !== "",
   };
 
-  for (const name of names) {
-    const file = `supabase/migrations/${name}`;
-    const sql = await readFile(join(dir, name), "utf8");
+  for (const file of names) {
+    const sql = await readFile(join(root, file), "utf8");
     const { stmts } = (await parse(sql)) as { stmts: { stmt: Node; stmt_location?: number; stmt_len?: number }[] };
     for (const [index, { stmt, stmt_location = 0, stmt_len }] of stmts.entries()) {
       const end = stmt_len === undefined ? sql.length : stmt_location + stmt_len;
@@ -294,6 +304,7 @@ export async function buildSchema(root: string): Promise<Schema> {
       const grant = stmt.GrantStmt as Node | undefined;
       if (grant) {
         applyColumnRevoke(schema, grant);
+        applyColumnGrant(schema, grant);
         applyFunctionGrant(schema, grant);
         applyTableGrant(schema, grant);
         continue;

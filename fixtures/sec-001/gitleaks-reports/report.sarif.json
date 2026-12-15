@@ -1,0 +1,24 @@
+{
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": { "driver": { "name": "gitleaks", "rules": [{ "id": "stripe-access-token" }] } },
+      "results": [
+        {
+          "ruleId": "stripe-access-token",
+          "message": { "text": "stripe-access-token has detected secret for file src/billing.ts." },
+          "locations": [
+            { "physicalLocation": { "artifactLocation": { "uri": "src/billing.ts" }, "region": { "startLine": 12, "snippet": { "text": "sk_live_XXXXXXXXXXXXXXXXXXXXXXXX" } } } }
+          ]
+        },
+        {
+          "ruleId": "private-key",
+          "message": { "text": "private-key has detected secret for file keys/id.pem." },
+          "locations": [
+            { "physicalLocation": { "artifactLocation": { "uri": "keys/id.pem" }, "region": { "startLine": 1, "snippet": { "text": "REDACTED" } } } }
+          ]
+        }
+      ]
+    }
+  ]
+}

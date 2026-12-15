@@ -1,0 +1,7 @@
+lockfileVersion: '9.0'
+importers:
+  .:
+    dependencies:
+      next:
+        specifier: ^14.2.0
+        version: 14.2.30(react-dom@19.0.0)(react@19.0.0)

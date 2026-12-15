@@ -3,7 +3,7 @@
  * (ADR 0001), so the parser can be swapped without touching rules.
  */
 
-export type Profile = "lovable" | "bolt" | "next" | "unknown";
+export type Profile = "lovable" | "lovable-tanstack" | "bolt" | "next" | "unknown";
 
 export type HandlerKind =
   | "next-route"
@@ -132,6 +132,8 @@ export interface SqlFile {
 export interface CodeFacts {
   root: string;
   profile: Profile;
+  /** True when the project uses Supabase (client, `supabase/` directory or an `@supabase/*` dependency). */
+  hasSupabase: boolean;
   handlers: HandlerFacts[];
   clientFiles: ClientFileFacts[];
   /** `verify_jwt` per Edge Function from supabase/config.toml (only functions with an explicit value). */

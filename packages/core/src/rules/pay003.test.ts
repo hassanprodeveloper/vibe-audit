@@ -40,3 +40,13 @@ describe("PAY-003: credit grant without event-level dedupe", () => {
     expect(finding?.fix?.code).toContain("23505");
   });
 });
+
+describe("PAY-003: shapes from research/11", () => {
+  it("accepts Lovable's managed unique-insert on the session id with a 23505 check, reached through a helper", async () => {
+    expect(await pay003("pay-003/lovable-managed")).toEqual([]);
+  });
+
+  it("accepts an idempotent upsert on a Stripe object id for subscription state, even with a credit allowance column", async () => {
+    expect(await pay003("pay-003/object-id-upsert")).toEqual([]);
+  });
+});

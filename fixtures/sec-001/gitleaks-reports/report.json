@@ -1,0 +1,40 @@
+[
+  {
+    "RuleID": "stripe-access-token",
+    "Description": "Stripe Access Token",
+    "StartLine": 12,
+    "EndLine": 12,
+    "File": "src/billing.ts",
+    "Commit": "0123456789abcdef0123456789abcdef01234567",
+    "Secret": "sk_live_XXXXXXXXXXXXXXXXXXXXXXXX",
+    "Match": "const key = \"sk_live_XXXXXXXXXXXXXXXXXXXXXXXX\"",
+    "Fingerprint": "0123456789abcdef0123456789abcdef01234567:src/billing.ts:stripe-access-token:12"
+  },
+  {
+    "RuleID": "generic-api-key",
+    "Description": "Generic API Key",
+    "StartLine": 3,
+    "File": "config/settings.ts",
+    "Secret": "k9Xq2mZ7vB4nL8cD1fG5hJ",
+    "Match": "api_key = \"k9Xq2mZ7vB4nL8cD1fG5hJ\"",
+    "Fingerprint": "config/settings.ts:generic-api-key:3"
+  },
+  {
+    "RuleID": "supabase-service-key",
+    "Description": "Supabase service key",
+    "StartLine": 7,
+    "File": "supabase/migrations/20250101_cron.sql",
+    "Secret": "sb_secret_XXXXXXXXXXXXXXXXXXXXXXXX",
+    "Match": "sb_secret_XXXXXXXXXXXXXXXXXXXXXXXX",
+    "Fingerprint": "supabase/migrations/20250101_cron.sql:supabase-service-key:7"
+  },
+  {
+    "RuleID": "aws-access-token",
+    "Description": "AWS Access Key",
+    "StartLine": 1,
+    "File": "src/aws.ts",
+    "Secret": "AKIAXXXXXXXXXXXXXXXX",
+    "Match": "AKIAXXXXXXXXXXXXXXXX",
+    "Fingerprint": "src/aws.ts:aws-access-token:1"
+  }
+]

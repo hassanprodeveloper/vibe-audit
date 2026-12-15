@@ -1,0 +1,7 @@
+{
+  "name": "next-001-vulnerable-range",
+  "dependencies": {
+    "next": "^13.4.0",
+    "react": "19.0.0"
+  }
+}

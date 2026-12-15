@@ -43,4 +43,13 @@ describe("applyConfig", () => {
     const out = applyConfig([f("A", "a.sql", "critical"), f("B", "b.sql", "high")], { rules: { A: { severity: "low" } } });
     expect(out.map((x) => x.ruleId)).toEqual(["B", "A"]);
   });
+
+  it("keeps Tier 3 rules off unless the config enables them or allRules is set", () => {
+    const findings = [f("PAY-002", "a.ts"), f("INPUT-001", "a.ts"), f("NEXT-001", "package.json"), f("SUPA-008", "a.sql")];
+
+    expect(applyConfig(findings, {}).map((x) => x.ruleId).sort()).toEqual(["NEXT-001", "SUPA-008"]);
+    expect(applyConfig(findings, { rules: { "PAY-002": { enabled: true } } }).map((x) => x.ruleId).sort()).toEqual(["NEXT-001", "PAY-002", "SUPA-008"]);
+    expect(applyConfig(findings, {}, { allRules: true })).toHaveLength(4);
+    expect(applyConfig(findings, { rules: { "PAY-002": { enabled: false } } }, { allRules: true }).map((x) => x.ruleId)).not.toContain("PAY-002");
+  });
 });

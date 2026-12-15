@@ -1,7 +1,8 @@
-import { mkdtemp, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse, loadModule, scan as tokenize } from "libpg-query";
+import { listMigrations } from "./migrations.js";
 import type { Diagnostic } from "../types.js";
 
 export interface Sanitized {
@@ -27,15 +28,14 @@ async function parses(sql: string): Promise<string | undefined> {
  */
 export async function sanitizeMigrations(root: string): Promise<Sanitized> {
   await loadModule();
-  const dir = join(root, "supabase", "migrations");
-  const names = (await readdir(dir).catch(() => [])).filter((n) => n.endsWith(".sql")).sort();
+  const names = (await listMigrations(root)).map((m) => m.file);
   const diagnostics: Diagnostic[] = [];
   const rewritten = new Map<string, string>();
 
   for (const name of names) {
-    const sql = await readFile(join(dir, name), "utf8");
+    const sql = await readFile(join(root, name), "utf8");
     if ((await parses(sql)) === undefined) continue;
-    const file = `supabase/migrations/${name}`;
+    const file = name;
     const { tokens } = await tokenize(sql);
     let out = sql;
     let start = 0;
@@ -58,9 +58,16 @@ export async function sanitizeMigrations(root: string): Promise<Sanitized> {
 
   if (rewritten.size === 0) return { root, diagnostics };
   const tmp = await mkdtemp(join(tmpdir(), "vibe-audit-"));
-  await mkdir(join(tmp, "supabase", "migrations"), { recursive: true });
+  for (const extra of ["supabase/config.toml", "package.json"]) {
+    const text = await readFile(join(root, extra), "utf8").catch(() => undefined);
+    if (text !== undefined) {
+      await mkdir(join(tmp, extra, ".."), { recursive: true });
+      await writeFile(join(tmp, extra), text);
+    }
+  }
   for (const name of names) {
-    await writeFile(join(tmp, "supabase", "migrations", name), rewritten.get(name) ?? (await readFile(join(dir, name), "utf8")));
+    await mkdir(join(tmp, name, ".."), { recursive: true });
+    await writeFile(join(tmp, name), rewritten.get(name) ?? (await readFile(join(root, name), "utf8")));
   }
   return { root: tmp, diagnostics };
 }

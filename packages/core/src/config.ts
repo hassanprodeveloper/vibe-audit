@@ -1,5 +1,6 @@
 import { sortFindings } from "./order.js";
 import type { Finding, Severity } from "./types.js";
+import { getRuleMetadata } from "./rules/metadata.js";
 
 export type Profile = "lovable" | "bolt" | "next" | "cursor";
 
@@ -65,11 +66,23 @@ export function globToRegExp(glob: string): RegExp {
   return new RegExp(`^${re}$`);
 }
 
-/** Applies rule switches, severity overrides and ignore globs. Pure; works for every rule. */
-export function applyConfig(findings: readonly Finding[], config: Config): Finding[] {
+export interface ApplyConfigOptions {
+  /** Enable rules that are off by default (Tier 3). An explicit `enabled: false` in config still wins. */
+  allRules?: boolean;
+}
+
+/** A rule runs when config enables it, or it is on by default (or `allRules` is set) and config does not disable it. */
+function ruleEnabled(ruleId: string, config: Config, options: ApplyConfigOptions): boolean {
+  const configured = config.rules?.[ruleId]?.enabled;
+  if (configured !== undefined) return configured;
+  return options.allRules === true || (getRuleMetadata(ruleId)?.defaultEnabled ?? true);
+}
+
+/** Applies rule switches (honouring `defaultEnabled`), severity overrides and ignore globs. Pure; works for every rule. */
+export function applyConfig(findings: readonly Finding[], config: Config, options: ApplyConfigOptions = {}): Finding[] {
   const ignored = (config.ignore ?? []).map(globToRegExp);
   const out = findings
-    .filter((f) => config.rules?.[f.ruleId]?.enabled !== false && !ignored.some((re) => re.test(f.file)))
+    .filter((f) => ruleEnabled(f.ruleId, config, options) && !ignored.some((re) => re.test(f.file)))
     .map((f) => {
       const severity = config.rules?.[f.ruleId]?.severity;
       return severity ? { ...f, severity } : f;

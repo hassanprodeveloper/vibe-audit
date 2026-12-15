@@ -14,6 +14,8 @@ export interface ProjectFiles {
   sqlFiles: SqlFile[];
   packageJson: Record<string, unknown> | undefined;
   configToml: string | undefined;
+  /** Contents of `.lovable/project.json` when present. */
+  lovableProject: string | undefined;
 }
 
 async function walk(root: string, dir: string, out: string[]): Promise<void> {
@@ -44,7 +46,7 @@ export async function loadProject(root: string): Promise<ProjectFiles> {
   );
 
   const sqlFiles: SqlFile[] = [];
-  for (const f of all.filter((p) => /(^|\/)supabase\/migrations\/[^/]+\.sql$/.test(p))) {
+  for (const f of all.filter((p) => /(^|\/)(supabase|drizzle)\/migrations\/[^/]+\.sql$/.test(p))) {
     sqlFiles.push({ file: f, text: await readFile(join(root, f), "utf8") });
   }
 
@@ -55,7 +57,7 @@ export async function loadProject(root: string): Promise<ProjectFiles> {
   } catch {
     packageJson = undefined;
   }
-  return { code, all, sqlFiles, packageJson, configToml: await readOptional(join(root, "supabase/config.toml")) };
+  return { code, all, sqlFiles, packageJson, configToml: await readOptional(join(root, "supabase/config.toml")), lovableProject: await readOptional(join(root, ".lovable/project.json")) };
 }
 
 function hasDependency(pkg: Record<string, unknown> | undefined, name: string): boolean {
@@ -66,10 +68,21 @@ function hasDependency(pkg: Record<string, unknown> | undefined, name: string): 
 export function detectProfile(files: ProjectFiles): Profile {
   const { all, packageJson } = files;
   if (all.some((f) => f.startsWith(".bolt/"))) return "bolt";
+  // research/11 item 8: the helper package first, then the Lovable project template, then the TanStack entry files.
+  if (
+    hasDependency(packageJson, "@lovable.dev/vite-tanstack-config") ||
+    /tanstack_start_ts/.test(files.lovableProject ?? "") ||
+    (all.includes("src/start.ts") && all.includes("src/server.ts"))
+  ) return "lovable-tanstack";
   if (hasDependency(packageJson, "lovable-tagger") || hasDependency(packageJson, "@tanstack/react-start")) return "lovable";
   if (hasDependency(packageJson, "next")) return "next";
   if (all.some((f) => f.startsWith("supabase/functions/") || f === "supabase/config.toml")) return "lovable";
   return "unknown";
+}
+
+export function usesSupabase(files: ProjectFiles): boolean {
+  const deps = ["dependencies", "devDependencies"].flatMap((k) => Object.keys((files.packageJson?.[k] as Record<string, unknown> | undefined) ?? {}));
+  return deps.some((d) => d.startsWith("@supabase/")) || files.all.some((f) => f.startsWith("supabase/") || f.includes("integrations/supabase/"));
 }
 
 /**

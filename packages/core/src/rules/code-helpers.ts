@@ -30,13 +30,46 @@ export interface Verification {
   kind: "constructEvent" | "hmac" | "none";
   /** True when an HMAC is computed but compared without a timing-safe primitive. */
   weakCompare: boolean;
+  /** True when a primitive exists but only runs when the webhook secret is set (`if (secret) { verify }`, `secret ?? ""`). */
+  failOpen?: boolean;
 }
 
-/** Verification primitive: constructEvent(Async), or hand-rolled HMAC with a timing-safe compare. */
+const WEBHOOK_SECRET_ENV = /WEBHOOK_?SECRET|WHSEC|SIGNING_?SECRET/i;
+const ENV_READ = String.raw`(?:process\.env\.(\w+)|process\.env\[["'](\w+)["']\]|Deno\.env\.get\(\s*["'](\w+)["']\s*\)|import\.meta\.env\.(\w+))`;
+
+/**
+ * Webhook secret read from the environment that is not rejected when unset: either used as a guard
+ * (`if (secret) { verify }`, no `if (!secret) return`) or defaulted to an empty string (`?? ""`).
+ */
+export function failOpenSecret(text: string): boolean {
+  const names = new Set<string>();
+  const direct: string[] = [];
+  for (const m of text.matchAll(new RegExp(String.raw`(?:const|let|var)\s+(\w+)\s*=\s*${ENV_READ}\s*(?:(\?\?|\|\|)\s*(["'\x60])\7)?`, "g"))) {
+    const env = m[2] ?? m[3] ?? m[4] ?? m[5];
+    if (!env || !WEBHOOK_SECRET_ENV.test(env)) continue;
+    const name = m[1] as string;
+    names.add(name);
+    const closed = new RegExp(String.raw`if\s*\(\s*!\s*${name}\b|${name}\s*\?\?\s*(?:throw|\(\s*\(\)\s*=>\s*\{\s*throw)|\|\|\s*(?:throw|\()`).test(text);
+    if (m[6] !== undefined && !closed) return true;
+    if (closed) names.delete(name);
+  }
+  for (const m of text.matchAll(new RegExp(String.raw`if\s*\(\s*${ENV_READ}\s*\)`, "g"))) {
+    const env = m[1] ?? m[2] ?? m[3] ?? m[4];
+    if (env && WEBHOOK_SECRET_ENV.test(env)) direct.push(env);
+  }
+  if (direct.length > 0) return true;
+  for (const name of names) {
+    if (new RegExp(String.raw`if\s*\(\s*${name}\s*(?:&&[^)]*)?\)|\b${name}\s*\?\s*[^:]+:`).test(text)) return true;
+  }
+  return false;
+}
+
+/** Verification primitive: constructEvent(Async), or hand-rolled HMAC with a timing-safe compare. A fail-open guard voids it. */
 export function verification(h: HandlerFacts): Verification {
-  if (callNamed(h, /^constructEvent(Async)?$/)) return { kind: "constructEvent", weakCompare: false };
   const hmac = HMAC.test(h.text);
-  if (hmac && TIMING_SAFE.test(h.text)) return { kind: "hmac", weakCompare: false };
+  const primitive: Verification["kind"] = callNamed(h, /^constructEvent(Async)?$/) ? "constructEvent" : hmac && TIMING_SAFE.test(h.text) ? "hmac" : "none";
+  if ((primitive !== "none" || hmac) && failOpenSecret(h.text)) return { kind: "none", weakCompare: false, failOpen: true };
+  if (primitive !== "none") return { kind: primitive, weakCompare: false };
   return { kind: "none", weakCompare: hmac };
 }
 

@@ -84,6 +84,19 @@ function importsOf(sf: SourceFile): Map<string, ImportBinding> {
       map.set((named.getAliasNode() ?? named.getNameNode()).getText(), { spec, orig: named.getName() });
     }
   }
+  // Dynamic one-hop imports: `const { fn } = await import("@/lib/x")` and `const mod = await import("@/lib/x")`.
+  for (const decl of sf.getDescendantsOfKind(SyntaxKind.VariableDeclaration)) {
+    const init = decl.getInitializer();
+    const call = init && Node.isAwaitExpression(init) ? init.getExpression() : init;
+    if (!call || !Node.isCallExpression(call) || call.getExpression().getKind() !== SyntaxKind.ImportKeyword) continue;
+    const spec = literalText(call.getArguments()[0]);
+    if (!spec) continue;
+    const name = decl.getNameNode();
+    if (Node.isIdentifier(name)) map.set(name.getText(), { spec, orig: "*" });
+    else if (Node.isObjectBindingPattern(name)) {
+      for (const el of name.getElements()) map.set(el.getNameNode().getText(), { spec, orig: (el.getPropertyNameNode() ?? el.getNameNode()).getText() });
+    }
+  }
   importCache.set(sf, map);
   return map;
 }
@@ -308,6 +321,7 @@ function dbShape(call: Node): DbShape | undefined {
   return { table: literalText(links[fromIdx]!.args[0])!, op: links[opIdx]!.name as DbOperation, opLink: links[opIdx]!, after: links.slice(opIdx + 1) };
 }
 
+const ENV_STATEMENT = /process\.env|Deno\.env|import\.meta\.env/;
 const ENV_CALL = /(^|\.)env\.get$/;
 
 class HandlerWalker {
@@ -376,6 +390,8 @@ class HandlerWalker {
         const text = literalText(d.getInitializer());
         if (text !== undefined) this.strings.add(text);
       }
+      // Module-level env reads (`const secret = Deno.env.get("X") ?? ""`) are part of what the handler runs with.
+      if (ENV_STATEMENT.test(st.getText())) this.texts.push(cap(st.getText()));
     }
   }
 

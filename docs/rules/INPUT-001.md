@@ -1,6 +1,6 @@
 # INPUT-001: No server-side validation
 
-- **Status:** planned, not implemented yet
+- **Status:** implemented
 - **Tier:** Tier 3 (off by default)
 - **Default severity:** Low
 
@@ -22,7 +22,7 @@ Nearest-fit mapping by the maintainers, based on `research/02`. No standard name
 
 ## Examples and fix
 
-Not available yet: this rule is in the catalog (PRD section 7) but has no implementation or fixtures.
+Vulnerable and safe examples live in [`fixtures/input-001`](../../fixtures/input-001). Findings include a concrete suggested fix.
 
 ## Configuration
 

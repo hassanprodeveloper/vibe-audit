@@ -1,6 +1,6 @@
 # NEXT-001: Next.js version vulnerable to CVE-2025-29927
 
-- **Status:** planned, not implemented yet
+- **Status:** implemented
 - **Tier:** Tier 3 (off by default)
 - **Default severity:** High
 
@@ -21,7 +21,7 @@ Nearest-fit mapping by the maintainers, based on `research/02`. No standard name
 
 ## Examples and fix
 
-Not available yet: this rule is in the catalog (PRD section 7) but has no implementation or fixtures.
+Vulnerable and safe examples live in [`fixtures/next-001`](../../fixtures/next-001). Findings include a concrete suggested fix.
 
 ## Configuration
 

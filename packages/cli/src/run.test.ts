@@ -201,3 +201,38 @@ describe("report", () => {
     expect((await cli("report", "--before", bad)).code).toBe(2);
   });
 });
+
+describe("--gitleaks-report", () => {
+  const project = fixture("sec-001/gitleaks-project");
+  const report = (name: string): string => fixture(`sec-001/gitleaks-reports/${name}`);
+
+  it("ingests a gitleaks JSON report as redacted SEC-001 findings", async () => {
+    const r = await cli("scan", project, "--gitleaks-report", report("report.json"), "--format", "json");
+
+    const findings = JSON.parse(r.stdout).findings;
+    expect(r.code).toBe(1);
+    expect(findings.map((f: { ruleId: string }) => f.ruleId)).toEqual(["SEC-001", "SEC-001", "SEC-001"]);
+    expect(r.stdout).not.toMatch(/XXXXXXXX/);
+  });
+
+  it("exits 2 for a missing or invalid report", async () => {
+    expect((await cli("scan", project, "--gitleaks-report", report("nope.json"))).code).toBe(2);
+    expect((await cli("scan", project, "--gitleaks-report", join(project, "package.json"))).code).toBe(2);
+  });
+});
+
+describe("Tier 3 rules (defaultEnabled)", () => {
+  const ids = async (...args: string[]) => JSON.parse((await cli("scan", fixture("input-001/vulnerable"), "--format", "json", ...args)).stdout).findings.map((f: { ruleId: string }) => f.ruleId);
+
+  it("hides Tier 3 findings by default and shows them with --all-rules", async () => {
+    expect(await ids()).not.toContain("INPUT-001");
+    expect(await ids("--all-rules")).toContain("INPUT-001");
+  });
+
+  it("shows a Tier 3 rule that the config enables", async () => {
+    const dir = await project("input-001/vulnerable");
+    await writeFile(join(dir, "vibe-audit.config.json"), JSON.stringify({ rules: { "INPUT-001": { enabled: true } } }));
+    const r = await cli("scan", dir, "--format", "json");
+    expect(JSON.parse(r.stdout).findings.map((f: { ruleId: string }) => f.ruleId)).toContain("INPUT-001");
+  });
+});
