@@ -1,4 +1,4 @@
-import type { Severity } from "../types.js";
+import type { FindingCalibration, Severity } from "../types.js";
 
 /**
  * Severity calibration and counterevidence per rule.
@@ -355,4 +355,10 @@ export const calibration: Record<string, RuleCalibration> = {
 
 export function getCalibration(id: string): RuleCalibration | undefined {
   return calibration[id];
+}
+
+/** The calibration text a finding carries, without the anchor (which always equals the rule's default severity). */
+export function calibrationFor(id: string): FindingCalibration | undefined {
+  const c = calibration[id];
+  return c ? { rationale: c.rationale, counterevidence: c.counterevidence, raiseWhen: c.raiseWhen, lowerWhen: c.lowerWhen } : undefined;
 }

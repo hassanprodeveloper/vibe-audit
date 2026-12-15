@@ -17,6 +17,20 @@ export interface Finding {
   whyItMatters?: string;
   /** Standards and documentation links (OWASP, CWE). Filled from rule metadata when absent. */
   references?: string[];
+  /** Severity calibration and the strongest case against the finding. Filled from rule metadata when absent. */
+  calibration?: FindingCalibration;
+}
+
+/** Static, per-rule text that helps a reviewer judge whether a finding is real and how severe. */
+export interface FindingCalibration {
+  /** Why the default severity matches its anchor. */
+  rationale: string;
+  /** The strongest case that this finding is a false positive or overstated. */
+  counterevidence: string;
+  /** Facts that would justify a higher severity. */
+  raiseWhen: string;
+  /** Facts that would justify a lower severity, or dismissing the finding. */
+  lowerWhen: string;
 }
 
 /** A problem with the tool run itself (not a defect in the scanned project). */

@@ -8,6 +8,7 @@ import { sortFindings } from "./order.js";
 import { gitleaksFindings } from "./gitleaks.js";
 import { readFile } from "node:fs/promises";
 import { getRuleMetadata, referencesFor } from "./rules/metadata.js";
+import { calibrationFor } from "./rules/calibration.js";
 import type { Finding, ScanResult } from "./types.js";
 
 export interface ScanOptions {
@@ -17,10 +18,15 @@ export interface ScanOptions {
   gitleaksReport?: string | undefined;
 }
 
+const calibrationField = (f: Finding): Pick<Finding, "calibration"> => {
+  const c = f.calibration ?? calibrationFor(f.ruleId);
+  return c ? { calibration: c } : {};
+};
+
 function enrich(f: Finding): Finding {
   const meta = getRuleMetadata(f.ruleId);
   if (!meta) return f;
-  return { ...f, whyItMatters: f.whyItMatters ?? meta.whyItMatters, references: f.references ?? referencesFor(f.ruleId) };
+  return { ...f, whyItMatters: f.whyItMatters ?? meta.whyItMatters, references: f.references ?? referencesFor(f.ruleId), ...calibrationField(f) };
 }
 
 /** Scans a project and returns findings plus tool diagnostics (for example unparsable SQL statements). */
