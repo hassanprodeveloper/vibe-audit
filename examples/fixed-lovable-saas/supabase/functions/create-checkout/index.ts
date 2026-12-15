@@ -27,6 +27,6 @@ Deno.serve(async (req) => {
     }],
     metadata: { credits: String(pack.credits) },
     success_url: "https://example.com/checkout/success",
-  });
+  }, { idempotencyKey: `checkout:${user.id}:${packageId}:${crypto.randomUUID()}` });
   return Response.json({ url: session.url });
 });
