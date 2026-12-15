@@ -4,6 +4,8 @@
 
 `vibe-sentinel` statically scans Supabase-backed SaaS projects (the layouts Lovable, Bolt and Next.js produce) for defects that let users take credits, plans, roles or data they are not entitled to. Every finding has file and line evidence, a severity, a confidence level and a concrete fix.
 
+Website: https://hassanprodeveloper.github.io/vibe-sentinel/
+
 > Status: early. The scanner, output formats, config, baseline and GitHub Action are implemented, and so are the rules marked Implemented in the [rules table](#rules). Rules marked Planned are in the catalog but report nothing yet. Tier 3 rules are implemented but off by default; run them with `--all-rules` (NEXT-001 is a Tier 3 rule that is on by default). The package is not published to npm yet, and the project name is not final.
 
 ## What it does and does not claim
