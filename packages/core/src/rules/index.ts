@@ -7,6 +7,7 @@ import { pay001 } from "./pay001.js";
 import { pay003 } from "./pay003.js";
 import { pay009 } from "./pay009.js";
 import { edge001 } from "./edge001.js";
+import { edge003 } from "./edge003.js";
 
 /** A rule that only needs the replayed database schema. */
 export type SchemaRule = (schema: Schema) => Finding[];
@@ -15,4 +16,4 @@ export type SchemaRule = (schema: Schema) => Finding[];
 export const schemaRules: SchemaRule[] = [supa008, supa009];
 
 /** Rules that work from code facts (handlers, calls, ordering). Register new ones here, one line each. */
-export const codeRules: CodeRule[] = [pay001, pay003, pay009, edge001];
+export const codeRules: CodeRule[] = [pay001, pay003, pay009, edge001, edge003];
