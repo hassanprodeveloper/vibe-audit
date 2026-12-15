@@ -56,3 +56,31 @@ describe("introspect: policies", () => {
     expect(liveFindings(schema).map((f) => f.ruleId)).toContain("SUPA-003");
   });
 });
+
+describe("introspect: functions", () => {
+  const fn = (name: string, extra = "") => `
+    create function public.${name}(uid uuid, amount integer) returns void language plpgsql security definer ${extra} as $$
+    begin update public.profiles set credits = credits + amount where id = uid; end $$;`;
+
+  it("reads SECURITY DEFINER, search_path pinning and the real EXECUTE ACL, so SUPA-008 and SUPA-005 fire live", async () => {
+    const db = await testDb(`
+      create table public.profiles (id uuid primary key, credits int);
+      alter table public.profiles enable row level security;
+      ${fn("add_credits")}
+      ${fn("add_credits_locked", "set search_path = ''")}
+      revoke execute on function public.add_credits_locked(uuid, integer) from public, anon, authenticated;
+    `);
+    const schema = await introspect(db, privileged);
+    const open = schema.functions.find((f) => f.name === "add_credits")!;
+    expect(open).toMatchObject({ schema: "public", argTypes: ["uuid", "integer"], argNames: ["uid", "amount"], securityDefiner: true, searchPathPinned: false });
+    expect([...open.acl.anon]).toEqual(["execute"]);
+    const locked = schema.functions.find((f) => f.name === "add_credits_locked")!;
+    expect(locked.searchPathPinned).toBe(true);
+    expect(locked.acl.anon.size + locked.acl.authenticated.size + locked.acl.public.size).toBe(0);
+
+    const findings = liveFindings(schema).map((f) => [f.ruleId, f.message.includes("add_credits_locked")]);
+    expect(findings).toContainEqual(["SUPA-008", false]);
+    expect(findings).toContainEqual(["SUPA-005", false]);
+    expect(findings.filter(([, locked]) => locked)).toEqual([]);
+  });
+});

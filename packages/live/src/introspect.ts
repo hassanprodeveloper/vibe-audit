@@ -1,4 +1,4 @@
-import { columnRefs, exprFacts, mentionsAuthUid, parseExpression, type Acl, type PolicyDef, type Schema, type TableDef } from "@vibe-audit/core";
+import { columnRefs, exprFacts, mentionsAuthUid, parseExpression, type Acl, type FunctionDef, type PolicyDef, type Schema, type TableDef } from "@vibe-audit/core";
 import type { Queryable } from "./queryable.js";
 
 export interface IntrospectOptions {
@@ -97,8 +97,41 @@ export async function introspect(db: Queryable, _options: IntrospectOptions = {}
     });
   }
 
+  const FN_FROM = `from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where p.prokind = 'f' and ${NOT_SYSTEM}
+        and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')`;
+  const fnRows = (
+    await db.query<{ oid: number; schema: string; name: string; argTypes: string[]; argNames: string[] | null; definer: boolean; pinned: boolean; body: string }>(`
+      select p.oid::int as oid, n.nspname::text as schema, p.proname::text as name,
+             array(select format_type(t, null) from unnest(p.proargtypes::oid[]) with ordinality as u(t, i) order by i) as "argTypes",
+             p.proargnames as "argNames", p.prosecdef as definer,
+             exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%') as pinned, p.prosrc as body
+      ${FN_FROM} order by 2, 3, 1`)
+  ).rows;
+  const fnAcl = (
+    await db.query<AclRow & { oid: number }>(`
+      select p.oid::int as oid, '' as rel, coalesce(r.rolname, '') as role, x.privilege_type as privilege
+      from pg_proc p join pg_namespace n on n.oid = p.pronamespace,
+           lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) x
+           left join pg_roles r on r.oid = x.grantee
+      where p.prokind = 'f' and ${NOT_SYSTEM}`)
+  ).rows;
+  const functions: FunctionDef[] = fnRows.map((f) => ({
+    schema: f.schema,
+    name: f.name,
+    argTypes: f.argTypes,
+    argNames: f.argNames ?? [],
+    securityDefiner: f.definer,
+    searchPathPinned: f.pinned,
+    body: f.body,
+    acl: toAcl(fnAcl.filter((a) => a.oid === f.oid), "function"),
+    recreatedAfterRevoke: false,
+    file: `live:${f.schema}.${f.name}(${f.argTypes.join(", ")})`,
+    line: 1,
+  }));
+
   return {
-    functions: [], defaultAcl: [], tables, views: [], policies, revokedColumnUpdates: [], triggers: [],
+    functions, defaultAcl: [], tables, views: [], policies, revokedColumnUpdates: [], triggers: [],
     exposedSchemas: ["public"], migrationCount: 0, hasSupabaseConfig: false,
   };
 }
