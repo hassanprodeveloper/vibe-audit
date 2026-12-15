@@ -27,4 +27,33 @@ describe("SUPA-008: credit RPC callable by anyone", () => {
   it("does not flag the function once EXECUTE is revoked from public, anon and authenticated", async () => {
     expect(await scanFor(fixture("supa-008/safe"), "SUPA-008")).toEqual([]);
   });
+
+  describe("final-state replay", () => {
+    it("does not flag a function revoked in a later migration", async () => {
+      expect(await scanFor(fixture("supa-008-replay/safe-revoked-later"), "SUPA-008")).toEqual([]);
+    });
+
+    it("flags a function re-created with CREATE OR REPLACE after the REVOKE, at the re-creation", async () => {
+      const findings = await scanFor(fixture("supa-008-replay/replace-after-revoke"), "SUPA-008");
+
+      expect(findings).toHaveLength(1);
+      expect(findings[0]).toMatchObject({
+        file: "supabase/migrations/20250103000000_refactor.sql",
+        line: 6,
+        confidence: "medium",
+      });
+      expect(findings[0]?.message).toContain("re-created");
+    });
+
+    it("does not flag a function that a later migration drops", async () => {
+      expect(await scanFor(fixture("supa-008-replay/drop-after-create"), "SUPA-008")).toEqual([]);
+    });
+
+    it("flags a function whose EXECUTE is granted again to authenticated after the REVOKE", async () => {
+      const findings = await scanFor(fixture("supa-008-replay/regrant-after-revoke"), "SUPA-008");
+
+      expect(findings).toHaveLength(1);
+      expect(findings[0]?.fix?.code).toBe("revoke execute on function public.add_credits(uuid, integer) from public, anon, authenticated;");
+    });
+  });
 });

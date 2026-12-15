@@ -1,19 +1,26 @@
 import { parse, loadModule } from "libpg-query";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { applyAcl, defaultAcl, hasPrivilege, sameAcl, type Acl, type DefaultAclChange } from "./acl.js";
 
 export interface FunctionDef {
   schema: string;
   name: string;
   /** Parameter types as written in SQL (for example `uuid`, `integer`). */
   argTypes: string[];
+  argNames: string[];
   securityDefiner: boolean;
   body: string;
-  /** Roles EXECUTE has been revoked from (lowercase: public, anon, authenticated, ...). */
-  revokedFrom: Set<string>;
+  /** Who can EXECUTE it in the final state: PUBLIC, or an explicit grant to the role. */
+  acl: Acl;
+  /** True when this definition replaced an earlier one whose privileges had been restricted. */
+  recreatedAfterRevoke: boolean;
   file: string;
   line: number;
 }
+
+/** Final-state helper: can the Supabase `anon` or `authenticated` role call this function? */
+export const canExecute = (fn: FunctionDef, role: "anon" | "authenticated"): boolean => hasPrivilege(fn.acl, role, "execute");
 
 export interface TableDef {
   schema: string;
@@ -37,6 +44,8 @@ export interface PolicyDef {
 
 export interface Schema {
   functions: FunctionDef[];
+  /** `ALTER DEFAULT PRIVILEGES` seen so far, applied to objects created later. */
+  defaultAcl: DefaultAclChange[];
   tables: TableDef[];
   policies: PolicyDef[];
   /** Column-level UPDATE privileges revoked from a role: `schema.table` -> role -> columns. */
@@ -107,19 +116,54 @@ function applyColumnRevoke(schema: Schema, grant: Node): void {
   }
 }
 
-function applyFunctionRevoke(schema: Schema, grant: Node): void {
-  if (grant.is_grant === true || grant.objtype !== "OBJECT_FUNCTION") return;
-  const roles = ((grant.grantees as { RoleSpec: Node }[]) ?? []).map((g) =>
+function roleNames(grant: Node): string[] {
+  return ((grant.grantees as { RoleSpec: Node }[]) ?? []).map((g) =>
     g.RoleSpec.roletype === "ROLESPEC_PUBLIC" ? "public" : String(g.RoleSpec.rolename).toLowerCase(),
   );
-  for (const target of (grant.objects as { ObjectWithArgs: Node }[]) ?? []) {
-    const names = (target.ObjectWithArgs.objname as unknown[]).map(str);
-    const name = names[names.length - 1];
-    const sch = names.length > 1 ? names[0] : "public";
-    for (const fn of schema.functions) {
-      if (fn.name === name && fn.schema === sch) roles.forEach((r) => fn.revokedFrom.add(r));
+}
+
+const privilegeNames = (grant: Node): string[] => {
+  const privs = ((grant.privileges as { AccessPriv: Node }[]) ?? []).map((p) => String(p.AccessPriv.priv_name ?? "all").toLowerCase());
+  return privs.length > 0 ? privs : ["all"];
+};
+
+function typeOf(t: unknown): string {
+  const names = ((t as { TypeName: { names: unknown[] } }).TypeName.names ?? []).map(str);
+  const last = names[names.length - 1]!;
+  return TYPE_ALIASES[last] ?? last;
+}
+
+/** Functions a `GRANT/REVOKE/DROP ... FUNCTION` statement refers to (all overloads when no argument list is given). */
+function matchFunctions(schema: Schema, target: Node, inSchema?: string): FunctionDef[] {
+  if (inSchema !== undefined) return schema.functions.filter((f) => f.schema === inSchema);
+  const owa = target.ObjectWithArgs as Node;
+  const names = (owa.objname as unknown[]).map(str);
+  const name = names[names.length - 1];
+  const sch = names.length > 1 ? names[0] : "public";
+  const args = ((owa.objargs as unknown[]) ?? []).map(typeOf);
+  return schema.functions.filter(
+    (f) => f.name === name && f.schema === sch && (owa.args_unspecified === true || args.join(",") === f.argTypes.join(",")),
+  );
+}
+
+function applyFunctionGrant(schema: Schema, grant: Node): void {
+  if (grant.objtype !== "OBJECT_FUNCTION") return;
+  const allInSchema = grant.targtype === "ACL_TARGET_ALL_IN_SCHEMA";
+  for (const target of (grant.objects as Node[]) ?? []) {
+    for (const fn of matchFunctions(schema, target, allInSchema ? str(target) : undefined)) {
+      applyAcl(fn.acl, "function", grant.is_grant === true, roleNames(grant), privilegeNames(grant));
     }
   }
+}
+
+function applyDefaultPrivileges(schema: Schema, stmt: Node): void {
+  const action = stmt.action as Node;
+  const kind = action.objtype === "OBJECT_FUNCTION" ? "function" : action.objtype === "OBJECT_TABLE" ? "table" : undefined;
+  if (!kind) return;
+  const schemas = ((stmt.options as { DefElem: Node }[]) ?? [])
+    .filter((o) => o.DefElem.defname === "schemas")
+    .flatMap((o) => ((o.DefElem.arg as { List: { items: unknown[] } }).List.items).map(str));
+  schema.defaultAcl.push({ kind, schemas, grant: action.is_grant === true, roles: roleNames(action), privileges: privilegeNames(action) });
 }
 
 export async function buildSchema(root: string): Promise<Schema> {
@@ -131,7 +175,7 @@ export async function buildSchema(root: string): Promise<Schema> {
   }))
     .filter((n) => n.endsWith(".sql"))
     .sort();
-  const schema: Schema = { functions: [], tables: [], policies: [], revokedColumnUpdates: [], beforeUpdateTriggers: [] };
+  const schema: Schema = { functions: [], defaultAcl: [], tables: [], policies: [], revokedColumnUpdates: [], beforeUpdateTriggers: [] };
 
   for (const name of names) {
     const sql = await readFile(join(dir, name), "utf8");
@@ -148,7 +192,20 @@ export async function buildSchema(root: string): Promise<Schema> {
       const grant = stmt.GrantStmt as Node | undefined;
       if (grant) {
         applyColumnRevoke(schema, grant);
-        applyFunctionRevoke(schema, grant);
+        applyFunctionGrant(schema, grant);
+        continue;
+      }
+      const defaults = stmt.AlterDefaultPrivilegesStmt as Node | undefined;
+      if (defaults) {
+        applyDefaultPrivileges(schema, defaults);
+        continue;
+      }
+      const drop = stmt.DropStmt as Node | undefined;
+      if (drop) {
+        if (drop.removeType === "OBJECT_FUNCTION") {
+          const gone = new Set(((drop.objects as Node[]) ?? []).flatMap((t) => matchFunctions(schema, t)));
+          schema.functions = schema.functions.filter((f) => !gone.has(f));
+        }
         continue;
       }
       const createTable = stmt.CreateStmt as Node | undefined;
@@ -183,13 +240,21 @@ export async function buildSchema(root: string): Promise<Schema> {
       const options = (create.options as { DefElem: Node }[]) ?? [];
       const opt = (n: string) => options.find((o) => o.DefElem.defname === n)?.DefElem.arg as Node | undefined;
       const body = ((opt("as") as { List?: { items: unknown[] } })?.List?.items ?? []).map(str).join("\n");
+      const schemaName = funcname.length > 1 ? funcname[0]! : "public";
+      const argTypes = ((create.parameters as Node[]) ?? []).map(typeName);
+      const fnName = funcname[funcname.length - 1]!;
+      const fresh = defaultAcl("function", schemaName, schema.defaultAcl);
+      const previous = schema.functions.find((f) => f.schema === schemaName && f.name === fnName && f.argTypes.join(",") === argTypes.join(","));
+      schema.functions = schema.functions.filter((f) => f !== previous);
       schema.functions.push({
-        schema: funcname.length > 1 ? funcname[0]! : "public",
-        name: funcname[funcname.length - 1]!,
-        argTypes: ((create.parameters as Node[]) ?? []).map(typeName),
+        schema: schemaName,
+        name: fnName,
+        argTypes,
+        argNames: ((create.parameters as Node[]) ?? []).map((p) => String((p.FunctionParameter as Node).name ?? "")),
         securityDefiner: (opt("security") as { Boolean?: { boolval?: boolean } })?.Boolean?.boolval === true,
         body,
-        revokedFrom: new Set(),
+        acl: fresh,
+        recreatedAfterRevoke: previous !== undefined && !sameAcl(previous.acl, fresh),
         file: `supabase/migrations/${name}`,
         line: lineOf(sql, stmt_location),
       });
