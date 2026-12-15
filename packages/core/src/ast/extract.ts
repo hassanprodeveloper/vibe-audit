@@ -8,6 +8,7 @@ const DB_OPS = new Set<string>(["select", "insert", "update", "upsert", "delete"
 const DEFERRERS = new Set(["waitUntil", "after", "setTimeout", "queueMicrotask", "setImmediate"]);
 const MAX_HOPS = 3;
 const MAX_TEXT = 2000;
+const MONEY_KEY = /^(amount|unit_amount|unit_amount_decimal|price|credits?|credit_?amount|credit_?cost|cost|credits_?used|used_credits)$/i;
 
 export class Workspace {
   private readonly project = new Project({
@@ -345,6 +346,7 @@ class HandlerWalker {
     return {
       calls: this.calls,
       dbOps: this.dbOps,
+      moneyProps: this.collectMoneyProps(fn),
       envReads: this.envReads,
       headerReads: this.headerReads,
       strings: [...this.strings],
@@ -375,6 +377,23 @@ class HandlerWalker {
         if (text !== undefined) this.strings.add(text);
       }
     }
+  }
+
+  private collectMoneyProps(fn: Node): (PropFact & { line: number })[] {
+    const out: (PropFact & { line: number })[] = [];
+    for (const prop of [...fn.getDescendantsOfKind(SyntaxKind.PropertyAssignment), ...fn.getDescendantsOfKind(SyntaxKind.ShorthandPropertyAssignment)]) {
+      const key = propKey(prop);
+      if (!key || !MONEY_KEY.test(key)) continue;
+      const value = Node.isPropertyAssignment(prop) ? prop.getInitializer() : undefined;
+      out.push({
+        key,
+        path: key,
+        text: cap(Node.isPropertyAssignment(prop) ? (value?.getText() ?? "") : prop.getText()),
+        fromBody: Node.isShorthandPropertyAssignment(prop) ? this.taint.has(prop.getName()) : this.taint.isTainted(value),
+        line: prop.getStartLineNumber(),
+      });
+    }
+    return out.sort((a, b) => a.line - b.line);
   }
 
   private collectBodyFields(fn: Node): void {

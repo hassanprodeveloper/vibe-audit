@@ -99,6 +99,8 @@ export interface HandlerFacts {
   functionName?: string;
   calls: CallFact[];
   dbOps: DbOpFact[];
+  /** Amount, price and cost-like object properties anywhere in the handler body (not one-hop helpers). */
+  moneyProps: (PropFact & { line: number })[];
   envReads: { name: string; line: number }[];
   headerReads: { name: string; line: number }[];
   strings: string[];
