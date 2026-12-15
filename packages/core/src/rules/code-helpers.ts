@@ -1,4 +1,4 @@
-import type { CodeFacts, DbOpFact, HandlerFacts } from "../ast/facts.js";
+import type { CallFact, CodeFacts, DbOpFact, HandlerFacts } from "../ast/facts.js";
 import type { Confidence, Finding } from "../types.js";
 
 /** A rule that works from code facts (handlers, calls, ordering). */
@@ -130,4 +130,52 @@ export const effectiveVerifyJwt = (facts: CodeFacts, h: HandlerFacts, fallback: 
 /** Whether the caller is checked in code: auth call, signature, shared secret. */
 export function callerChecked(h: HandlerFacts): boolean {
   return hasAuth(h) || hasSharedSecret(h) || verification(h).kind !== "none";
+}
+
+// ---------------------------------------------------------------------------------------------
+// LLM provider calls, rate limits and quotas
+
+const LLM_HOSTS =
+  /api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|openrouter\.ai|api\.groq\.com|ai\.gateway\.lovable\.dev|api\.mistral\.ai|api\.together\.xyz|api\.deepseek\.com|api\.x\.ai|api\.cohere\.(ai|com)|api\.perplexity\.ai|api\.fireworks\.ai/;
+const LLM_SDK_IMPORT = /^(openai|npm:openai|@anthropic-ai\/sdk|npm:@anthropic-ai\/sdk|@google\/generative-ai|@google\/genai|groq-sdk|@mistralai\/mistralai|ai|@ai-sdk\/.+|@openrouter\/.+|cohere-ai)(@.*)?$/;
+
+/** Calls that reach an LLM provider (fetch to a provider host, provider SDK, or AI SDK helpers). */
+export function llmCalls(h: HandlerFacts): CallFact[] {
+  const sdkImported = h.imports.some((i) => LLM_SDK_IMPORT.test(i));
+  const hostInFile = h.strings.some((s) => LLM_HOSTS.test(s));
+  return h.calls.filter((c) => {
+    if (c.name === "fetch") return LLM_HOSTS.test(c.args[0] ?? "") || (hostInFile && !/^["'`]/.test(c.args[0] ?? ""));
+    if (/(^|\.)chat\.completions\.(create|stream)$/.test(c.callee)) return true;
+    if (/\.(responses|completions)\.create$/.test(c.callee)) return sdkImported;
+    if (/\.messages\.(create|stream)$/.test(c.callee)) return sdkImported && /anthropic|claude/i.test(h.imports.join(" ") + c.callee);
+    if (/\.generateContent(Stream)?$/.test(c.callee)) return sdkImported;
+    if (/^(generateText|streamText|generateObject|streamObject)$/.test(c.name)) return /^(ai|@ai-sdk)/.test(c.importedFrom ?? "") || sdkImported;
+    return false;
+  });
+}
+
+const RATE_LIMIT = /rate_?limit|ratelimit|limiter|throttle/i;
+
+export function hasRateLimit(h: HandlerFacts): boolean {
+  return (
+    h.imports.some((i) => RATE_LIMIT.test(i) || /@vercel\/firewall/.test(i)) ||
+    h.calls.some((c) => RATE_LIMIT.test(c.callee) || (rpcName(c) !== undefined && RATE_LIMIT.test(rpcName(c)!)))
+  );
+}
+
+const QUOTA = /credit|quota|budget|usage|reserve|deduct|consume|spend|debit|balance|entitle/i;
+const QUOTA_TABLE = /credit|usage|quota|balance|wallet/i;
+
+/** Per-user quota or credit check that happens before the provider call. */
+export function hasQuotaBefore(h: HandlerFacts, beforeOrder: number): boolean {
+  return (
+    h.calls.some((c) => c.order < beforeOrder && !/^console/.test(c.callee) && QUOTA.test(rpcName(c) ?? c.name)) ||
+    h.dbOps.some((o) => o.order < beforeOrder && QUOTA_TABLE.test(o.table))
+  );
+}
+
+const INPUT_BOUND = /\.slice\(\s*-?\d+|\.substring\(|\.length\s*(>|>=|<|<=)\s*[\w.]+|\.max\(\s*\d+|\bMAX_[A-Z_]+\b|truncate|\.slice\(\s*0\s*,/;
+
+export function inputBounded(h: HandlerFacts): boolean {
+  return INPUT_BOUND.test(h.text);
 }
