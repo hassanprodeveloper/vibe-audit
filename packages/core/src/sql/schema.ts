@@ -44,6 +44,8 @@ export interface ViewDef {
   schema: string;
   name: string;
   securityInvoker: boolean;
+  /** `schema.table` names the view's query reads from. */
+  referencedTables: string[];
   file: string;
   line: number;
 }
@@ -351,6 +353,14 @@ export async function buildSchema(root: string): Promise<Schema> {
         }
         continue;
       }
+      const alterFn = stmt.AlterFunctionStmt as Node | undefined;
+      if (alterFn) {
+        const pins = ((alterFn.actions as { DefElem: Node }[]) ?? []).some(
+          (a) => a.DefElem.defname === "set" && (a.DefElem.arg as { VariableSetStmt?: Node })?.VariableSetStmt?.name === "search_path",
+        );
+        if (pins) for (const fn of matchFunctions(schema, { ObjectWithArgs: alterFn.func })) fn.searchPathPinned = true;
+        continue;
+      }
       const comment = stmt.CommentStmt as Node | undefined;
       if (comment) {
         const parts = listParts(comment.object);
@@ -373,6 +383,7 @@ export async function buildSchema(root: string): Promise<Schema> {
         schema.views.push({
           schema: view.schemaname ?? "public",
           name: view.relname,
+          referencedTables: rangeVars(createView.query),
           securityInvoker: options.some((o) => o.DefElem.defname === "security_invoker" && isTruthy(o.DefElem.arg)),
           ...where,
         });
@@ -455,6 +466,20 @@ export async function buildSchema(root: string): Promise<Schema> {
     }
   }
   return schema;
+}
+
+function rangeVars(node: unknown): string[] {
+  const found: string[] = [];
+  const walk = (n: unknown): void => {
+    if (Array.isArray(n)) return n.forEach(walk);
+    if (n && typeof n === "object") {
+      const rv = (n as { RangeVar?: { schemaname?: string; relname: string } }).RangeVar;
+      if (rv) found.push(relKey(rv));
+      Object.values(n).forEach(walk);
+    }
+  };
+  walk(node);
+  return found;
 }
 
 function isTruthy(arg: unknown): boolean {
