@@ -9,6 +9,12 @@
     },
     {
       "path": "packages/cli"
+    },
+    {
+      "path": "packages/live"
+    },
+    {
+      "path": "packages/exploit"
     }
   ]
 }

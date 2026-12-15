@@ -8,6 +8,8 @@ export default defineConfig({
     alias: {
       "@vibe-audit/core": src("./packages/core/src/index.ts"),
       "@vibe-audit/report": src("./packages/report/src/index.ts"),
+      "@vibe-audit/live": src("./packages/live/src/index.ts"),
+      "@vibe-audit/exploit": src("./packages/exploit/src/index.ts"),
     },
   },
   test: { include: ["packages/*/src/**/*.test.ts", "action/**/*.test.ts", "docs/**/*.test.ts"] },
