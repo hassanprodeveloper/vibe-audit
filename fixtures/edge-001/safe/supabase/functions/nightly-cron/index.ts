@@ -1,0 +1,8 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+Deno.serve(async (req) => {
+  if (req.headers.get("x-cron-token") !== Deno.env.get("CRON_SECRET")) return new Response("forbidden", { status: 403 });
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  await admin.from("jobs").delete().lt("expires_at", new Date().toISOString());
+  return new Response("done");
+});

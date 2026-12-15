@@ -77,3 +77,57 @@ export function grantSites(h: HandlerFacts): { line: number; order: number }[] {
   }
   return sites.sort((a, b) => a.order - b.order);
 }
+
+// ---------------------------------------------------------------------------------------------
+// authentication and privilege
+
+const AUTH_CALL = /^(getUser|getClaims|getSession|getServerSession|currentUser|jwtVerify|verifyIdToken|verifyToken)$/;
+const AUTH_LIKE_NAME = /auth|session|guard|protect|require|verify|admin|permission/i;
+
+/** Calls (including one-hop helper bodies) that authenticate the caller. */
+export function hasAuth(h: HandlerFacts): boolean {
+  return h.calls.some(
+    (c) =>
+      AUTH_CALL.test(c.name) ||
+      (c.callee === "auth" && c.importedFrom !== undefined) ||
+      (c.name === "verify" && /jwt|jose/i.test(c.importedFrom ?? "")),
+  );
+}
+
+/** An imported helper we could not resolve whose name looks like auth: the handler may authenticate. */
+export function hasUnresolvedAuthHelper(h: HandlerFacts): boolean {
+  return h.unresolved.some((u) => AUTH_LIKE_NAME.test(u.split(" from ")[0] ?? ""));
+}
+
+const SECRET_ENV = /SECRET|TOKEN/i;
+const NOT_SHARED_SECRET = /SERVICE_?(ROLE|KEY)|ANON|API_KEY|STRIPE|SUPABASE_/i;
+
+/** A cron/admin style check: a request header compared against a server-side secret. */
+export function hasSharedSecret(h: HandlerFacts): boolean {
+  const header = h.headerReads.some((r) => r.name !== "stripe-signature");
+  return header && h.envReads.some((e) => SECRET_ENV.test(e.name) && !NOT_SHARED_SECRET.test(e.name));
+}
+
+export function usesServiceRole(h: HandlerFacts): boolean {
+  return h.envReads.some((e) => /SERVICE_?(ROLE|KEY)/i.test(e.name)) || h.strings.some((s) => s === "service_role");
+}
+
+const PUBLIC_NAME = /newsletter|subscribe|unsubscribe|waitlist|contact|health|ping|share-meta|public|visitor|analytics|track|feedback|lead/i;
+const PUBLIC_TABLE = /^(newsletter|subscribers?|waitlist|leads?|contact|analytics|feedback|page_?views?|visitors?)/i;
+
+/** Public by design: form-style functions that only append to a public-facing table. */
+export function isPublicByDesign(h: HandlerFacts): boolean {
+  const name = h.functionName ?? h.file;
+  if (PUBLIC_NAME.test(name)) return true;
+  const writes = h.dbOps.filter((o) => o.op !== "select");
+  const rpcs = h.calls.some((c) => rpcName(c) !== undefined);
+  return writes.length > 0 && !rpcs && writes.every((o) => PUBLIC_TABLE.test(o.table));
+}
+
+export const effectiveVerifyJwt = (facts: CodeFacts, h: HandlerFacts, fallback: boolean): boolean =>
+  (h.functionName ? facts.verifyJwt[h.functionName] : undefined) ?? fallback;
+
+/** Whether the caller is checked in code: auth call, signature, shared secret. */
+export function callerChecked(h: HandlerFacts): boolean {
+  return hasAuth(h) || hasSharedSecret(h) || verification(h).kind !== "none";
+}
