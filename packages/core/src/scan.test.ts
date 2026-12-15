@@ -27,3 +27,11 @@ describe("scanWithDiagnostics", () => {
     expect(await scan(fixture("sql-parse-error"))).toHaveLength(1);
   });
 });
+
+describe("finding enrichment", () => {
+  it("adds whyItMatters and references from rule metadata", async () => {
+    const [finding] = await scan(fixture("supa-008/vulnerable"));
+    expect(finding?.whyItMatters).toMatch(/anon key/);
+    expect(finding?.references).toContain("OWASP A01:2025");
+  });
+});
