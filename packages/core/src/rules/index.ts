@@ -1,0 +1,10 @@
+import type { Finding } from "../types.js";
+import type { Schema } from "../sql/schema.js";
+import { supa008 } from "./supa008.js";
+import { supa009 } from "./supa009.js";
+
+/** A rule that only needs the replayed database schema. */
+export type SchemaRule = (schema: Schema) => Finding[];
+
+/** Register new schema rules here, one line each. */
+export const schemaRules: SchemaRule[] = [supa008, supa009];
