@@ -29,7 +29,7 @@ function toAcl(rows: AclRow[], kind: "table" | "function"): Acl {
   return acl;
 }
 
-export async function introspect(db: Queryable, _options: IntrospectOptions = {}): Promise<Schema> {
+async function read(db: Queryable): Promise<Schema> {
   const tableRows = (
     await db.query<{ oid: number; schema: string; name: string; rls: boolean; comment: string | null; columns: string[] }>(`
       select c.oid::int as oid, n.nspname as schema, c.relname as name, c.relrowsecurity as rls, obj_description(c.oid, 'pg_class') as comment,
@@ -200,4 +200,56 @@ export async function introspect(db: Queryable, _options: IntrospectOptions = {}
     functions, defaultAcl, tables, views, policies, revokedColumnUpdates, triggers,
     exposedSchemas, migrationCount: 0, hasSupabaseConfig: false,
   };
+}
+
+export class PrivilegedRoleError extends Error {
+  constructor(reasons: string[]) {
+    super(
+      `refusing to introspect: the connected role is privileged (${reasons.join("; ")}). ` +
+        `Use a read-only role (see docs/live-mode.md), or pass --allow-privileged-role to accept the risk.`,
+    );
+  }
+}
+
+const PRIVILEGED_MEMBERSHIPS = ["service_role", "postgres", "supabase_admin", "supabase_auth_admin", "supabase_storage_admin"];
+
+async function privilegeProblems(db: Queryable): Promise<string[]> {
+  const { rows } = await db.query<{ super: boolean; bypass: boolean; createrole: boolean; member_of: string[]; writes: boolean }>(`
+    select r.rolsuper as super, r.rolbypassrls as bypass, r.rolcreaterole as createrole,
+           array(select m.rolname::text from pg_roles m where m.rolname = any($1::text[]) and pg_has_role(current_user, m.oid, 'member')) as member_of,
+           exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+                   where c.relkind in ('r', 'p') and ${NOT_SYSTEM} and has_table_privilege(current_user, c.oid, 'INSERT, UPDATE, DELETE')) as writes
+    from pg_roles r where r.rolname = current_user`, [PRIVILEGED_MEMBERSHIPS]);
+  const r = rows[0];
+  if (!r) return [];
+  return [
+    ...(r.super ? ["superuser"] : []),
+    ...(r.bypass ? ["BYPASSRLS"] : []),
+    ...(r.createrole ? ["CREATEROLE"] : []),
+    ...r.member_of.map((m) => `member of ${m}`),
+    ...(r.writes ? ["can write to tables"] : []),
+  ];
+}
+
+/**
+ * Reads the deployed database into the Schema model. Only fixed, parameterless catalog queries run, inside
+ * `BEGIN READ ONLY` with a statement timeout; the transaction is always ended. A privileged role is refused
+ * unless `allowPrivilegedRole` is set.
+ */
+export async function introspect(db: Queryable, options: IntrospectOptions = {}): Promise<Schema> {
+  const timeout = Math.max(1, Math.floor(options.statementTimeoutMs ?? 15_000));
+  await db.query("BEGIN READ ONLY");
+  try {
+    await db.query(`SET LOCAL statement_timeout = ${timeout}`);
+    if (!options.allowPrivilegedRole) {
+      const problems = await privilegeProblems(db);
+      if (problems.length > 0) throw new PrivilegedRoleError(problems);
+    }
+    const schema = await read(db);
+    await db.query("COMMIT");
+    return schema;
+  } catch (error) {
+    await db.query("ROLLBACK").catch(() => undefined);
+    throw error;
+  }
 }

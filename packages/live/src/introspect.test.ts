@@ -139,3 +139,52 @@ describe("introspect: exposed schemas", () => {
     expect(liveFindings(schema).map((f) => f.message)).toEqual([expect.stringContaining("api.items")]);
   });
 });
+
+const READ_ONLY_ROLE = `
+  create role vibe_ro login;
+  grant usage on schema public to vibe_ro;
+  create table public.t (id int);
+  grant select on public.t to vibe_ro;
+  set role vibe_ro;`;
+
+describe("introspect: safety", () => {
+  it("refuses a superuser unless --allow-privileged-role is given", async () => {
+    const db = await testDb("create table public.t (id int);");
+    await expect(introspect(db)).rejects.toThrow(/superuser.*--allow-privileged-role/s);
+    await expect(introspect(db, privileged)).resolves.toBeDefined();
+  });
+
+  it("accepts a role with read-only privileges", async () => {
+    const db = await testDb(READ_ONLY_ROLE);
+    const schema = await introspect(db);
+    expect(schema.tables.map((t) => t.name)).toEqual(["t"]);
+  });
+
+  it.each([
+    ["bypassrls", "alter role vibe_ro bypassrls;"],
+    ["write privileges", "grant insert on public.t to vibe_ro;"],
+    ["service_role membership", "grant service_role to vibe_ro;"],
+    ["createrole", "alter role vibe_ro createrole;"],
+  ])("refuses a role with %s", async (label, grant) => {
+    const db = await testDb(`${READ_ONLY_ROLE.replace("set role vibe_ro;", "")} ${grant} set role vibe_ro;`);
+    await expect(introspect(db)).rejects.toThrow(/--allow-privileged-role/);
+    await expect(introspect(db, privileged)).resolves.toBeDefined();
+    void label;
+  });
+
+  it("runs only inside BEGIN READ ONLY with a statement timeout, and always ends the transaction", async () => {
+    const db = await testDb(READ_ONLY_ROLE);
+    const seen: string[] = [];
+    const spy = { query: async (sql: string, params?: unknown[]) => (seen.push(sql.trim().replace(/\s+/g, " ")), db.query(sql, params)) } as never;
+    await introspect(spy, { statementTimeoutMs: 1234 });
+    expect(seen.slice(0, 2)).toEqual(["BEGIN READ ONLY", "SET LOCAL statement_timeout = 1234"]);
+    expect(seen.at(-1)).toBe("COMMIT");
+    expect(seen.filter((s) => /^(insert|update|delete|create|alter|drop|grant|revoke)\b/i.test(s))).toEqual([]);
+
+    seen.length = 0;
+    const broken = { query: async (sql: string, params?: unknown[]) => (seen.push(sql.trim()), /pg_policy/.test(sql) ? Promise.reject(new Error("boom")) : db.query(sql, params)) } as never;
+    await expect(introspect(broken)).rejects.toThrow("boom");
+    expect(seen.at(-1)).toBe("ROLLBACK");
+    expect((await db.query<{ transaction_read_only: string }>("show transaction_read_only")).rows[0]!.transaction_read_only).toBe("off");
+  });
+});
