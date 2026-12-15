@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Finding } from "@vibe-audit/core";
+import { enrichFinding, type Finding } from "@vibe-audit/core";
 import { buildReport, compareReports, renderComparisonMarkdown, renderMarkdown } from "./index.js";
 
 const f = (ruleId: string, severity: Finding["severity"], line: number, extra: Partial<Finding> = {}): Finding => ({
@@ -73,5 +73,14 @@ describe("compareReports", () => {
     expect(md).toMatch(/## Resolved \(2\)/);
     expect(md).toMatch(/## New \(1\)/);
     expect(md).toMatch(/## Unchanged \(1\)/);
+  });
+});
+
+describe("renderMarkdown calibration", () => {
+  it("shows counterevidence and severity guidance for each finding", () => {
+    const md = renderMarkdown(buildReport([enrichFinding(f("SUPA-008", "critical", 6))]));
+    expect(md).toContain("**Counterevidence.**");
+    expect(md).toContain("Raise it when:");
+    expect(md).toContain("Lower it when:");
   });
 });

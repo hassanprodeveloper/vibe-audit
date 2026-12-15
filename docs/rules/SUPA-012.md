@@ -12,6 +12,16 @@ Public SELECT (USING (true), TO anon) on a table with money or PII columns.
 
 Anonymous callers can read sensitive data.
 
+## Severity and counterevidence
+
+**Why High.** Anonymous callers can read sensitive columns.
+
+**Strongest case against a finding.** Column names such as price or email may describe public catalog data, not private data.
+
+**Raise severity when:** The columns are PII, tokens or financial data.
+
+**Lower severity, or dismiss, when:** The data is intentionally public, such as a price list.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

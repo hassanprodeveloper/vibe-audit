@@ -12,6 +12,16 @@ A handler uses a service-role client and never calls auth.getUser() or getClaims
 
 The service role bypasses RLS, so every caller acts with full database rights.
 
+## Severity and counterevidence
+
+**Why High.** The service role bypasses RLS, so a missing caller check hands out full database rights.
+
+**Strongest case against a finding.** The handler may be reachable only from another trusted function, or may authenticate through a path the scan does not recognize.
+
+**Raise severity when:** The handler is internet-reachable and writes data.
+
+**Lower severity, or dismiss, when:** The function is not exposed, or a shared secret or signature check exists in a helper.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

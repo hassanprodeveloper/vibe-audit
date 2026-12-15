@@ -57,7 +57,7 @@ Exit codes: `0` clean (or only findings below `--fail-on`), `1` findings at or a
 ## Output formats
 
 - **pretty:** plain-text terminal report with the risk score.
-- **json:** `{ schemaVersion, tool, summary, findings, diagnostics }`. Each finding has `id` (a stable fingerprint), `ruleId`, `severity`, `confidence`, `file`, `line`, `message`, optional `fix`, `whyItMatters` and `references`. Tool problems such as an unparsable SQL statement appear in `diagnostics`, not as findings. This file is the input to `report`.
+- **json:** `{ schemaVersion, tool, summary, findings, diagnostics }`. Each finding has `id` (a stable fingerprint), `ruleId`, `severity`, `confidence`, `file`, `line`, `message`, optional `fix`, `whyItMatters`, `references` and `calibration` (counterevidence, why the severity fits its anchor, and what would raise or lower it; see [`docs/severity-calibration.md`](docs/severity-calibration.md)). Tool problems such as an unparsable SQL statement appear in `diagnostics`, not as findings. This file is the input to `report`.
 - **sarif:** SARIF 2.1.0 for GitHub code scanning, with rule metadata, locations, fixes (SQL fixes are proposed as a new migration) and `partialFingerprints`.
 - **markdown:** a client-ready audit report with an executive summary, risk score, findings table, per-finding evidence, fix and references, and a disclaimer footer with a slot for your own call to action.
 

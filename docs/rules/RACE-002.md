@@ -12,6 +12,16 @@ Credit deduction after the paid LLM call, or skipped on failure paths.
 
 Failures can give away paid calls for free. Evidence for this pattern is weak, so the rule is off by default.
 
+## Severity and counterevidence
+
+**Why Low.** Evidence for this pattern is weak and the loss per event is one call.
+
+**Strongest case against a finding.** Charging after success is often the intended product behavior, so free failures may be by design.
+
+**Raise severity when:** Failures are attacker-triggerable at no cost against an expensive model.
+
+**Lower severity, or dismiss, when:** Failures are rare or the call is cheap.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.
