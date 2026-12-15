@@ -21,11 +21,16 @@ import { getRuleMetadata, referencesFor } from "./rules/metadata.js";
 import type { Schema } from "./sql/schema.js";
 import type { Finding } from "./types.js";
 
+export { buildSchema } from "./sql/schema.js";
+
+/** Adds the rule's `whyItMatters` and reference links from its metadata. */
+export function enrichFinding(f: Finding): Finding {
+  const meta = getRuleMetadata(f.ruleId);
+  return meta ? { ...f, whyItMatters: f.whyItMatters ?? meta.whyItMatters, references: f.references ?? referencesFor(f.ruleId) } : f;
+}
+
 /** Runs every schema rule on a Schema built from any source (migrations or a live database) and enriches the findings. */
 export function runSchemaRules(schema: Schema): Finding[] {
   // SUPA-011 compares source code with migrations, so it has no meaning for a live database.
-  return sortFindings(schemaRules.filter((r) => r !== supa011).flatMap((rule) => rule(schema, []))).map((f) => {
-    const meta = getRuleMetadata(f.ruleId);
-    return meta ? { ...f, whyItMatters: f.whyItMatters ?? meta.whyItMatters, references: f.references ?? referencesFor(f.ruleId) } : f;
-  });
+  return sortFindings(schemaRules.filter((r) => r !== supa011).flatMap((rule) => rule(schema, []))).map(enrichFinding);
 }
