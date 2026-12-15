@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vibe-sentinel: audit AI-built apps for credit, plan and data leaks</title>
+  <meta name="description" content="vibe-sentinel statically scans Supabase-backed SaaS projects (Lovable, Bolt, Next.js) for defects that let users take credits, plans, roles or data. Every finding has file and line evidence and a fix.">
+  <meta name="theme-color" content="#EDF1F4">
+  <link rel="canonical" href="https://hassanprodeveloper.github.io/vibe-sentinel/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="vibe-sentinel: the CI check for how AI-built apps lose money">
+  <meta property="og:description" content="Scan Supabase-backed SaaS projects for defects that let users take credits, plans, roles or data. File and line evidence on every finding.">
+  <meta property="og:url" content="https://hassanprodeveloper.github.io/vibe-sentinel/">
+  <meta name="twitter:card" content="summary">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top" id="top">
+    <div class="wrap top-row">
+      <a class="brand" href="#top" aria-label="vibe-sentinel home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <path d="M16 2.5 4.5 7v8.2c0 6.9 4.7 12.3 11.5 14.3 6.8-2 11.5-7.4 11.5-14.3V7z" fill="currentColor"/>
+          <path d="M10 12h12M10 16.5h12M10 21h7" stroke="var(--paper)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        </svg>
+        <span>vibe-sentinel</span>
+      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="nav" class="nav" aria-label="Primary">
+        <a href="#rules">Rules</a>
+        <a href="#report">Sample report</a>
+        <a href="#ci">CI and config</a>
+        <a href="#packages">Packages</a>
+        <a class="btn btn-small btn-ghost" href="https://www.npmjs.com/package/@vibe-sentinel/cli" rel="noopener">npm</a>
+        <a class="btn btn-small" href="https://github.com/hassanprodeveloper/vibe-sentinel" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>Find how your AI-built app loses money before your users do.</h1>
+          <p class="lede">vibe-sentinel scans Supabase-backed SaaS projects, the layouts Lovable, Bolt and Next.js produce, for defects that let users take credits, plans, roles or data they are not entitled to. Every finding has file and line evidence, a severity and a fix.</p>
+
+          <div class="install" data-copy-wrap>
+            <code id="install-cmd">npx @vibe-sentinel/cli scan .</code>
+            <button class="copy" type="button" data-copy="npx @vibe-sentinel/cli scan ." aria-label="Copy install command">Copy</button>
+          </div>
+          <p class="fine">Needs Node 22 or newer. A default scan reads only your repository.</p>
+
+          <div class="cta-row">
+            <a class="btn" href="https://github.com/hassanprodeveloper/vibe-sentinel" rel="noopener">View on GitHub</a>
+            <a class="btn btn-ghost" href="#rules">Browse the 44 rules</a>
+          </div>
+        </div>
+
+        <figure class="ledger" aria-label="Animated example scan of a deliberately vulnerable demo app">
+          <div class="ledger-bar">
+            <span class="ledger-title">vibe-sentinel scan examples/vulnerable-lovable-saas</span>
+            <button class="replay" type="button" id="replay">Replay</button>
+          </div>
+          <div class="ledger-body" id="ledger-body" aria-live="polite">
+            <div class="ledger-status" id="ledger-status">Ready</div>
+            <ol class="finding-list" id="finding-list"></ol>
+          </div>
+          <div class="ledger-foot">
+            <div class="stat">
+              <span class="stat-label">Findings</span>
+              <span class="stat-num" id="stat-findings">0</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Risk score</span>
+              <span class="stat-num" id="stat-score">0</span>
+            </div>
+            <div class="meter" aria-hidden="true"><span id="meter-fill"></span></div>
+          </div>
+          <figcaption>Numbers come from the project's own sample report. Seven of the 73 findings are shown.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="catches">
+      <div class="wrap split">
+        <div class="split-head">
+          <h2>Built for the ways a subscription app gets drained</h2>
+          <p>Most AI-built apps check that a user is signed in. Few check what that user is allowed to change. vibe-sentinel reads your SQL migrations, Edge Functions, API routes and env files for the second kind of mistake.</p>
+        </div>
+        <ul class="plain-list">
+          <li><strong>Credits.</strong> An RPC that grants credits and is callable by anyone, a balance updated with read-then-write, a plan column the owner can edit.</li>
+          <li><strong>Payments.</strong> A Stripe webhook that skips signature checks, a price taken from the request, an entitlement granted from a success page.</li>
+          <li><strong>Access.</strong> Tables with no row-level security, policies that only ask "is the caller signed in", service-role clients with no auth check.</li>
+          <li><strong>Keys.</strong> Stripe or Supabase secrets in source, in committed .env files, in SQL migrations or in the client bundle.</li>
+          <li><strong>LLM routes.</strong> Provider calls with no auth, no rate limit and no per-user cap.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="wrap">
+        <h2 class="narrow">From first scan to a build that fails on new problems</h2>
+        <ol class="steps">
+          <li>
+            <h3>Scan</h3>
+            <p>Point it at a project folder. It detects the layout on its own and prints findings with a risk score.</p>
+            <pre><code>npx @vibe-sentinel/cli scan .</code></pre>
+          </li>
+          <li>
+            <h3>Read the evidence</h3>
+            <p>Each finding names the file and line, says why it matters, and shows the fix. SQL fixes arrive as a new migration.</p>
+            <pre><code>vibe-sentinel scan . --format markdown -o audit.md</code></pre>
+          </li>
+          <li>
+            <h3>Adopt without noise</h3>
+            <p>Record today's findings as a baseline. Only new findings fail the build, and moving code does not resurface old ones.</p>
+            <pre><code>vibe-sentinel scan . --write-baseline vibe-sentinel-baseline.json</code></pre>
+          </li>
+          <li>
+            <h3>Gate every pull request</h3>
+            <p>Run the GitHub Action to upload SARIF to code scanning and fail on the severity you choose.</p>
+            <pre><code>fail-on: high</code></pre>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="rules">
+      <div class="wrap">
+        <div class="rules-head">
+          <h2>The rule catalog</h2>
+          <p class="rules-count" id="rules-count" aria-live="polite"></p>
+        </div>
+        <div class="filters">
+          <label class="search">
+            <span class="sr">Search rules</span>
+            <input type="search" id="rule-search" placeholder="Search by id or title, like webhook or SUPA-008" autocomplete="off">
+          </label>
+          <div class="chips" id="cat-chips" role="group" aria-label="Filter by area"></div>
+          <div class="chips" id="sev-chips" role="group" aria-label="Filter by severity"></div>
+        </div>
+        <ul class="rules" id="rule-list"></ul>
+        <div class="rules-more">
+          <button class="btn btn-ghost" type="button" id="rules-more" hidden>Show all matching rules</button>
+        </div>
+        <p class="fine">Planned rules are in the catalog but report nothing yet. Tier 3 rules are off by default; run them with <code>--all-rules</code>. Each rule page lists what it detects, why it matters and how to configure it.</p>
+      </div>
+    </section>
+
+    <section class="section" id="report">
+      <div class="wrap split split-wide">
+        <div class="split-head">
+          <h2>A report a client can read</h2>
+          <p>Scan the deliberately vulnerable demo app, fix what the report says, scan again. The risk score is a weighted sum of severities: critical 10, high 5, medium 2, low 1. It compares scans of one project and is not a probability of loss.</p>
+          <p><a class="text-link" href="https://github.com/hassanprodeveloper/vibe-sentinel/blob/main/sample-audit-report.md" rel="noopener">Read the full sample audit</a></p>
+        </div>
+        <div class="compare" id="compare">
+          <div class="compare-row">
+            <div class="compare-name">Before</div>
+            <div class="compare-track"><span class="bar bar-before" data-w="100"></span></div>
+            <div class="compare-num"><span data-count="437">437</span></div>
+          </div>
+          <div class="compare-sub">
+            <span class="seg seg-c" style="--w:24"></span><span class="seg seg-h" style="--w:35"></span><span class="seg seg-m" style="--w:8"></span><span class="seg seg-l" style="--w:6"></span>
+          </div>
+          <p class="compare-legend">73 findings: 24 critical, 35 high, 8 medium, 6 low</p>
+          <div class="compare-row">
+            <div class="compare-name">After</div>
+            <div class="compare-track"><span class="bar bar-after" data-w="0.23"></span></div>
+            <div class="compare-num"><span data-count="1">1</span></div>
+          </div>
+          <p class="compare-legend">1 low finding left</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ci">
+      <div class="wrap split split-wide">
+        <div class="split-head">
+          <h2>Make the build fail on new problems</h2>
+          <p>The action runs a pinned CLI version, uploads SARIF to code scanning, writes a job summary and can comment on pull requests. The config file lets you turn rules off or change severities, and inline comments suppress a single finding with a reason.</p>
+        </div>
+        <div class="tabs">
+          <div class="tablist" role="tablist" aria-label="Configuration examples">
+            <button role="tab" id="tab-action" aria-controls="panel-action" aria-selected="true">GitHub Action</button>
+            <button role="tab" id="tab-config" aria-controls="panel-config" aria-selected="false" tabindex="-1">Config file</button>
+            <button role="tab" id="tab-suppress" aria-controls="panel-suppress" aria-selected="false" tabindex="-1">Suppress one finding</button>
+          </div>
+          <div class="panel" role="tabpanel" id="panel-action" aria-labelledby="tab-action">
+            <button class="copy copy-float" type="button" data-copy-target="code-action" aria-label="Copy example">Copy</button>
+<pre><code id="code-action">- uses: actions/checkout@v4
+- uses: hassanprodeveloper/vibe-sentinel/action@v0
+  with:
+    fail-on: high
+    baseline: vibe-sentinel-baseline.json</code></pre>
+          </div>
+          <div class="panel" role="tabpanel" id="panel-config" aria-labelledby="tab-config" hidden>
+            <button class="copy copy-float" type="button" data-copy-target="code-config" aria-label="Copy example">Copy</button>
+<pre><code id="code-config">{
+  "rules": {
+    "SUPA-009": { "severity": "high" },
+    "SUPA-008": { "enabled": false }
+  },
+  "ignore": ["supabase/migrations/legacy/**"]
+}</code></pre>
+          </div>
+          <div class="panel" role="tabpanel" id="panel-suppress" aria-labelledby="tab-suppress" hidden>
+            <button class="copy copy-float" type="button" data-copy-target="code-suppress" aria-label="Copy example">Copy</button>
+<pre><code id="code-suppress">-- vibe-sentinel-ignore SUPA-008 only called from the nightly job, execute revoked in prod
+
+// vibe-sentinel-ignore PAY-001 verified by the upstream gateway</code></pre>
+          </div>
+          <p class="fine">A suppression needs a reason. Without one it does not suppress and is reported as SUPPRESSION-001.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="packages">
+      <div class="wrap">
+        <h2 class="narrow">Five packages, one npm scope</h2>
+        <p class="section-intro">Most people only need the CLI. The others are the parts it is built from.</p>
+        <ul class="pkgs">
+          <li>
+            <div class="pkg-name"><a href="https://www.npmjs.com/package/@vibe-sentinel/cli" rel="noopener">@vibe-sentinel/cli</a></div>
+            <p>The <code>vibe-sentinel</code> command: scan, report, baseline and the opt-in live and exploit checks.</p>
+            <div class="pkg-install" data-copy-wrap><code>npm i -D @vibe-sentinel/cli</code><button class="copy" type="button" data-copy="npm i -D @vibe-sentinel/cli" aria-label="Copy install command for cli">Copy</button></div>
+          </li>
+          <li>
+            <div class="pkg-name"><a href="https://www.npmjs.com/package/@vibe-sentinel/core" rel="noopener">@vibe-sentinel/core</a></div>
+            <p>The scanner engine and rule catalog: file loading, AST and SQL analysis, config, baseline and the finding model.</p>
+            <div class="pkg-install" data-copy-wrap><code>npm i @vibe-sentinel/core</code><button class="copy" type="button" data-copy="npm i @vibe-sentinel/core" aria-label="Copy install command for core">Copy</button></div>
+          </li>
+          <li>
+            <div class="pkg-name"><a href="https://www.npmjs.com/package/@vibe-sentinel/report" rel="noopener">@vibe-sentinel/report</a></div>
+            <p>Report renderers: terminal output, Markdown and SARIF 2.1.0 for GitHub code scanning.</p>
+            <div class="pkg-install" data-copy-wrap><code>npm i @vibe-sentinel/report</code><button class="copy" type="button" data-copy="npm i @vibe-sentinel/report" aria-label="Copy install command for report">Copy</button></div>
+          </li>
+          <li>
+            <div class="pkg-name"><a href="https://www.npmjs.com/package/@vibe-sentinel/live" rel="noopener">@vibe-sentinel/live</a></div>
+            <p>Opt-in, read-only database introspection that reports drift between your migrations and the live Postgres schema.</p>
+            <div class="pkg-install" data-copy-wrap><code>npm i @vibe-sentinel/live</code><button class="copy" type="button" data-copy="npm i @vibe-sentinel/live" aria-label="Copy install command for live">Copy</button></div>
+          </li>
+          <li>
+            <div class="pkg-name"><a href="https://www.npmjs.com/package/@vibe-sentinel/exploit" rel="noopener">@vibe-sentinel/exploit</a></div>
+            <p>Opt-in checks that send test requests to targets you own, to confirm a finding is real. Never part of a default scan or the Action.</p>
+            <div class="pkg-install" data-copy-wrap><code>npm i @vibe-sentinel/exploit</code><button class="copy" type="button" data-copy="npm i @vibe-sentinel/exploit" aria-label="Copy install command for exploit">Copy</button></div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-note" id="limits">
+      <div class="wrap split">
+        <div class="split-head">
+          <h2>What a clean scan does not mean</h2>
+        </div>
+        <div class="prose">
+          <p>A clean scan does not prove an app is secure. Findings are static evidence for you to confirm, in either direction.</p>
+          <p>The project does not describe webhook forgery, credit races or entitlement tampering as mass incidents. They are proven vulnerability classes, but no verified vibe-coded victim was found. The best-documented losses in this space are exposed API keys, unprotected LLM routes and row-level security exposure.</p>
+          <p>Platform scanners such as Lovable's own are complementary. This tool runs locally and in CI, and it can fail your build.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <div>
+        <div class="brand brand-foot">
+          <svg class="brand-mark" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M16 2.5 4.5 7v8.2c0 6.9 4.7 12.3 11.5 14.3 6.8-2 11.5-7.4 11.5-14.3V7z" fill="currentColor"/></svg>
+          <span>vibe-sentinel</span>
+        </div>
+        <p class="fine">MIT licensed. Version 0.1.0, early but usable.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="https://github.com/hassanprodeveloper/vibe-sentinel" rel="noopener">Source</a>
+        <a href="https://www.npmjs.com/package/@vibe-sentinel/cli" rel="noopener">npm</a>
+        <a href="https://github.com/hassanprodeveloper/vibe-sentinel/issues" rel="noopener">Issues</a>
+        <a href="https://github.com/hassanprodeveloper/vibe-sentinel/blob/main/SECURITY.md" rel="noopener">Security policy</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="rules-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
