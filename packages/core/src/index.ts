@@ -1,4 +1,6 @@
 export { scan, scanWithDiagnostics } from "./scan.js";
+export type { ScanOptions } from "./scan.js";
+export type { SourceFile } from "./source-files.js";
 export { sortFindings } from "./order.js";
 export type { Finding, Severity, Confidence, Diagnostic, ScanResult } from "./types.js";
 export { applyConfig, parseConfig, type Config, type Profile } from "./config.js";

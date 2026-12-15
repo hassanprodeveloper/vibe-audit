@@ -1,9 +1,15 @@
 import { buildSchema } from "./sql/schema.js";
 import { sanitizeMigrations } from "./sql/diagnostics.js";
 import { schemaRules } from "./rules/index.js";
+import { collectSourceFiles, type SourceFile } from "./source-files.js";
 import { sortFindings } from "./order.js";
 import { getRuleMetadata, referencesFor } from "./rules/metadata.js";
 import type { Finding, ScanResult } from "./types.js";
+
+export interface ScanOptions {
+  /** Source files for rules that read code. When omitted, `src/**` and `supabase/functions/**` are read from `root`. */
+  sourceFiles?: SourceFile[];
+}
 
 function enrich(f: Finding): Finding {
   const meta = getRuleMetadata(f.ruleId);
@@ -12,13 +18,14 @@ function enrich(f: Finding): Finding {
 }
 
 /** Scans a project and returns findings plus tool diagnostics (for example unparsable SQL statements). */
-export async function scanWithDiagnostics(root: string): Promise<ScanResult> {
+export async function scanWithDiagnostics(root: string, options: ScanOptions = {}): Promise<ScanResult> {
   const { root: scanRoot, diagnostics } = await sanitizeMigrations(root);
   const schema = await buildSchema(scanRoot);
-  const findings = sortFindings(schemaRules.flatMap((rule) => rule(schema))).map(enrich);
+  const sourceFiles = options.sourceFiles ?? (await collectSourceFiles(root));
+  const findings = sortFindings(schemaRules.flatMap((rule) => rule(schema, sourceFiles))).map(enrich);
   return { findings, diagnostics };
 }
 
-export async function scan(root: string): Promise<Finding[]> {
-  return (await scanWithDiagnostics(root)).findings;
+export async function scan(root: string, options: ScanOptions = {}): Promise<Finding[]> {
+  return (await scanWithDiagnostics(root, options)).findings;
 }
