@@ -3,18 +3,23 @@ import { existsSync, statSync } from "node:fs";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import {
-  applyBaseline, applyConfig, applySuppressions, createBaseline, parseBaseline, parseConfig, scanWithDiagnostics,
+  applyBaseline, applyConfig, applySuppressions, createBaseline, parseBaseline, parseConfig, scanWithDiagnostics, sortFindings,
   type Config, type Finding, type Severity,
 } from "@vibe-audit/core";
 import {
   TOOL_VERSION, buildReport, compareReports, parseReport, renderComparisonMarkdown, renderJson, renderMarkdown, renderPretty, renderSarif,
 } from "@vibe-audit/report";
+import { scanLive, redact, type Queryable } from "@vibe-audit/live";
 import { SEVERITY_RANK } from "./severity.js";
 
 export interface Io {
   stdout: (text: string) => void;
   stderr: (text: string) => void;
   cwd: string;
+  /** Environment variables; defaults to `process.env`. */
+  env?: Record<string, string | undefined>;
+  /** Test seam: an open database used instead of connecting to `--db-url`. */
+  liveDb?: Queryable;
 }
 
 const FORMATS = ["pretty", "json", "sarif", "markdown"] as const;
@@ -67,7 +72,7 @@ async function readSources(root: string): Promise<Map<string, string>> {
   return sources;
 }
 
-async function scanCommand(path: string, opts: { format: string; failOn: string; config?: string; baseline?: string; writeBaseline?: string; output?: string }, io: Io): Promise<number> {
+async function scanCommand(path: string, opts: { format: string; failOn: string; config?: string; baseline?: string; writeBaseline?: string; output?: string; dbUrl?: string; allowPrivilegedRole?: boolean }, io: Io): Promise<number> {
   if (!(FORMATS as readonly string[]).includes(opts.format)) throw new ToolError(`unknown --format "${opts.format}" (use ${FORMATS.join(", ")})`);
   if (!(FAIL_ON as readonly string[]).includes(opts.failOn)) throw new ToolError(`unknown --fail-on "${opts.failOn}" (use ${FAIL_ON.join(", ")})`);
   const format = opts.format as Format;
@@ -78,6 +83,16 @@ async function scanCommand(path: string, opts: { format: string; failOn: string;
   const baseline = opts.baseline ? parseBaselineFile(await readJson(resolve(io.cwd, opts.baseline), "baseline file")) : undefined;
 
   const scanned = await scanWithDiagnostics(root);
+  const dbUrl = opts.dbUrl ?? (io.env ?? process.env).VIBE_AUDIT_DB_URL;
+  if (dbUrl) {
+    try {
+      const live = await scanLive({ root, url: dbUrl, allowPrivilegedRole: opts.allowPrivilegedRole === true, ...(io.liveDb ? { db: io.liveDb } : {}) });
+      scanned.findings = sortFindings([...scanned.findings, ...live.findings]);
+      scanned.diagnostics.push(...live.diagnostics);
+    } catch (error) {
+      throw new ToolError(redact(error instanceof Error ? error.message : String(error), dbUrl));
+    }
+  }
   const sources = await readSources(root);
   const configured = applyConfig(scanned.findings, config);
   const { findings: afterSuppression } = applySuppressions(configured, (f) => sources.get(f), [...sources.keys()].filter((f) => !isIgnored(f, config)));
@@ -168,6 +183,8 @@ export async function run(argv: string[], io: Io): Promise<number> {
     .option("--baseline <file>", "hide findings already recorded in this baseline file")
     .option("--write-baseline <file>", "record current findings as a baseline and exit")
     .option("-o, --output <file>", "write the report to a file instead of stdout")
+    .option("--db-url <url>", "also introspect a live Postgres database, read-only, and report drift (env: VIBE_AUDIT_DB_URL)")
+    .option("--allow-privileged-role", "let --db-url connect as a superuser, BYPASSRLS or write-capable role")
     .action(async (path: string, opts) => {
       code = await scanCommand(path, opts, io);
     });

@@ -206,12 +206,19 @@ importers:
       '@vibe-audit/core':
         specifier: workspace:*
         version: link:../core
+      '@vibe-audit/live':
+        specifier: workspace:*
+        version: link:../live
       '@vibe-audit/report':
         specifier: workspace:*
         version: link:../report
       commander:
         specifier: ^15.1.0
         version: 15.1.0
+    devDependencies:
+      '@electric-sql/pglite':
+        specifier: ^0.3.0
+        version: 0.3.16
 
   packages/core:
     dependencies:
