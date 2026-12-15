@@ -1,7 +1,8 @@
 import { parse, loadModule } from "libpg-query";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { columnRefs, exprFacts, mentionsAuthUid, str, type Node } from "./ast.js";
+import { listMigrations } from "./migrations.js";
 import { applyAcl, defaultAcl, hasPrivilege, sameAcl, type Acl, type DefaultAclChange } from "./acl.js";
 
 export interface FunctionDef {
@@ -248,13 +249,7 @@ const qualified = (parts: string[]): string => (parts.length > 1 ? parts.join(".
 
 export async function buildSchema(root: string): Promise<Schema> {
   await loadModule();
-  const dir = join(root, "supabase", "migrations");
-  const names = (await readdir(dir).catch((error: NodeJS.ErrnoException) => {
-    if (error.code === "ENOENT") return [];
-    throw error;
-  }))
-    .filter((n) => n.endsWith(".sql"))
-    .sort();
+  const names = (await listMigrations(root)).map((m) => m.file);
   const config = await readFile(join(root, "supabase", "config.toml"), "utf8").catch(() => "");
   const schema: Schema = {
     functions: [],
@@ -269,9 +264,8 @@ export async function buildSchema(root: string): Promise<Schema> {
     hasSupabaseConfig: config !== "",
   };
 
-  for (const name of names) {
-    const file = `supabase/migrations/${name}`;
-    const sql = await readFile(join(dir, name), "utf8");
+  for (const file of names) {
+    const sql = await readFile(join(root, file), "utf8");
     const { stmts } = (await parse(sql)) as { stmts: { stmt: Node; stmt_location?: number; stmt_len?: number }[] };
     for (const [index, { stmt, stmt_location = 0, stmt_len }] of stmts.entries()) {
       const end = stmt_len === undefined ? sql.length : stmt_location + stmt_len;

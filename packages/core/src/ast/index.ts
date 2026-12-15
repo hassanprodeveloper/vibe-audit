@@ -1,5 +1,5 @@
 import type { ClientFileFacts, CodeFacts } from "./facts.js";
-import { DEFAULT_VERIFY_JWT, detectProfile, loadProject, parseVerifyJwt } from "./discover.js";
+import { DEFAULT_VERIFY_JWT, detectProfile, loadProject, parseVerifyJwt, usesSupabase } from "./discover.js";
 import { Workspace, extractHandlers } from "./extract.js";
 import { extractClient } from "./client.js";
 
@@ -32,5 +32,5 @@ export async function analyzeProject(root: string): Promise<CodeFacts> {
     if (sf) clientFiles.push(extractClient(sf));
   }
 
-  return { root, profile, handlers, clientFiles, verifyJwt: parseVerifyJwt(files.configToml), sqlFiles: files.sqlFiles };
+  return { root, profile, hasSupabase: usesSupabase(files), handlers, clientFiles, verifyJwt: parseVerifyJwt(files.configToml), sqlFiles: files.sqlFiles };
 }
