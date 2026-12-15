@@ -201,6 +201,18 @@ export async function run(argv: string[], io: Io): Promise<number> {
       code = await reportCommand(input, opts, io);
     });
 
+  program
+    .command("exploit")
+    .description("Opt-in exploit reproduction against targets you own: webhook, race, idor (see docs/exploit-harness.md)")
+    .argument("[args...]")
+    .allowUnknownOption()
+    .helpOption(false)
+    .action(async (args: string[]) => {
+      // Loaded on demand so `scan` never touches the harness.
+      const { runExploit } = await import("@vibe-audit/exploit");
+      code = await runExploit(args, { stdout: io.stdout, stderr: io.stderr, ...(io.env ? { env: io.env } : {}) });
+    });
+
   try {
     await program.parseAsync(argv, { from: "user" });
   } catch (error) {

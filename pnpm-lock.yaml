@@ -206,6 +206,9 @@ importers:
       '@vibe-audit/core':
         specifier: workspace:*
         version: link:../core
+      '@vibe-audit/exploit':
+        specifier: workspace:*
+        version: link:../exploit
       '@vibe-audit/live':
         specifier: workspace:*
         version: link:../live
