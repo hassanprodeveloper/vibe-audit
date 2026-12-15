@@ -141,7 +141,7 @@ const rows: Row[] = [
     "A committed .env that holds secrets. It must not fire when the file holds only the public Supabase URL and publishable or anon key.",
     "Committed environment files leak credentials to everyone with repository access.",
     ["A02:2025"], ["CWE-540", "CWE-798"], ["SSDF PS.1.1", "SSDF PW.9.1"]],
-  ["SEC-002", "Secret reaches the client bundle", 2, "critical", false,
+  ["SEC-002", "Secret reaches the client bundle", 2, "critical", true,
     "Hardcoded literals, NEXT_PUBLIC_ or VITE_ secrets, or secrets passed as RSC props reaching client code.",
     "Anything in the client bundle is public.",
     ["A02:2025"], ["CWE-798", "CWE-522", "CWE-200"], ["SP 800-53 IA-5(7)", "SP 800-53 AC-6"]],
