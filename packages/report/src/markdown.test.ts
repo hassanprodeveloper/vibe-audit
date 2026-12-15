@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enrichFinding, type Finding } from "@vibe-audit/core";
+import { enrichFinding, type Finding } from "@hassanprodeveloper/core";
 import { buildReport, compareReports, renderComparisonMarkdown, renderMarkdown } from "./index.js";
 
 const f = (ruleId: string, severity: Finding["severity"], line: number, extra: Partial<Finding> = {}): Finding => ({

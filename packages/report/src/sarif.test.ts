@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scan, type Finding } from "@vibe-audit/core";
+import { scan, type Finding } from "@hassanprodeveloper/core";
 import { fileURLToPath } from "node:url";
 import { renderSarif } from "./index.js";
 

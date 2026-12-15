@@ -5,11 +5,11 @@ import { join, resolve } from "node:path";
 import {
   applyBaseline, applyConfig, applySuppressions, createBaseline, parseBaseline, parseConfig, scanWithDiagnostics, sortFindings,
   type Config, type Finding, type Severity,
-} from "@vibe-audit/core";
+} from "@hassanprodeveloper/core";
 import {
   TOOL_VERSION, buildReport, compareReports, parseReport, renderComparisonMarkdown, renderJson, renderMarkdown, renderPretty, renderSarif,
-} from "@vibe-audit/report";
-import { scanLive, redact, type Queryable } from "@vibe-audit/live";
+} from "@hassanprodeveloper/report";
+import { scanLive, redact, type Queryable } from "@hassanprodeveloper/live";
 import { SEVERITY_RANK } from "./severity.js";
 
 export interface Io {
@@ -219,7 +219,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
     .helpOption(false)
     .action(async (args: string[]) => {
       // Loaded on demand so `scan` never touches the harness.
-      const { runExploit } = await import("@vibe-audit/exploit");
+      const { runExploit } = await import("@hassanprodeveloper/exploit");
       code = await runExploit(args, { stdout: io.stdout, stderr: io.stderr, ...(io.env ? { env: io.env } : {}) });
     });
 

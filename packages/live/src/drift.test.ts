@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildSchema } from "@vibe-audit/core";
+import { buildSchema } from "@hassanprodeveloper/core";
 import { describe, expect, it } from "vitest";
 import { detectDrift } from "./drift.js";
 import { introspect } from "./introspect.js";

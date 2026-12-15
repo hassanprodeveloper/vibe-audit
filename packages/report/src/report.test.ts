@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Finding } from "@vibe-audit/core";
+import type { Finding } from "@hassanprodeveloper/core";
 import { buildReport, parseReport, renderJson, riskScore } from "./index.js";
 
 const f = (ruleId: string, severity: Finding["severity"], line = 1): Finding => ({

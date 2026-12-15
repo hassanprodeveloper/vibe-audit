@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { applyConfig, getRuleMetadata, scanWithDiagnostics, type Severity } from "@vibe-audit/core";
+import { applyConfig, getRuleMetadata, scanWithDiagnostics, type Severity } from "@hassanprodeveloper/core";
 import {
   SEVERITY_WEIGHTS, TOOL_VERSION, buildReport, compareReports, renderComparisonMarkdown, type ScanReport,
-} from "@vibe-audit/report";
+} from "@hassanprodeveloper/report";
 
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const SEVERITIES: Severity[] = ["critical", "high", "medium", "low"];

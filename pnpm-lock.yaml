@@ -185,15 +185,15 @@ importers:
 
   .:
     devDependencies:
+      '@hassanprodeveloper/core':
+        specifier: workspace:*
+        version: link:packages/core
+      '@hassanprodeveloper/report':
+        specifier: workspace:*
+        version: link:packages/report
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
-      '@vibe-audit/core':
-        specifier: workspace:*
-        version: link:packages/core
-      '@vibe-audit/report':
-        specifier: workspace:*
-        version: link:packages/report
       tsdown:
         specifier: ^0.23.10
         version: 0.23.10(typescript@7.0.2)
@@ -209,16 +209,16 @@ importers:
 
   packages/cli:
     dependencies:
-      '@vibe-audit/core':
+      '@hassanprodeveloper/core':
         specifier: workspace:*
         version: link:../core
-      '@vibe-audit/exploit':
+      '@hassanprodeveloper/exploit':
         specifier: workspace:*
         version: link:../exploit
-      '@vibe-audit/live':
+      '@hassanprodeveloper/live':
         specifier: workspace:*
         version: link:../live
-      '@vibe-audit/report':
+      '@hassanprodeveloper/report':
         specifier: workspace:*
         version: link:../report
       commander:
@@ -252,7 +252,7 @@ importers:
 
   packages/live:
     dependencies:
-      '@vibe-audit/core':
+      '@hassanprodeveloper/core':
         specifier: workspace:*
         version: link:../core
       pg:
@@ -268,7 +268,7 @@ importers:
 
   packages/report:
     dependencies:
-      '@vibe-audit/core':
+      '@hassanprodeveloper/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:

@@ -1,4 +1,4 @@
-import { enrichFinding, type Acl, type Finding, type FunctionDef, type PolicyDef, type Schema } from "@vibe-audit/core";
+import { enrichFinding, type Acl, type Finding, type FunctionDef, type PolicyDef, type Schema } from "@hassanprodeveloper/core";
 
 const TYPE_ALIASES: Record<string, string> = {
   timestamptz: "timestamp with time zone",

@@ -1,4 +1,4 @@
-import { fingerprint, sortFindings, type Diagnostic, type Finding, type Severity } from "@vibe-audit/core";
+import { fingerprint, sortFindings, type Diagnostic, type Finding, type Severity } from "@hassanprodeveloper/core";
 
 export const TOOL_NAME = "vibe-audit";
 export const TOOL_VERSION = "0.0.0";

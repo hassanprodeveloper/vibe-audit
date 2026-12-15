@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { applyConfig, getRuleMetadata, ruleMetadata, scan, type Severity } from "@vibe-audit/core";
+import { applyConfig, getRuleMetadata, ruleMetadata, scan, type Severity } from "@hassanprodeveloper/core";
 
 const repo = (p: string): string => fileURLToPath(new URL(`../${p}`, import.meta.url));
 

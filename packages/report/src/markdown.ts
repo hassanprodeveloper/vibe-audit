@@ -1,4 +1,4 @@
-import { getRuleMetadata, referencesFor, sortFindings, type Finding, type Severity } from "@vibe-audit/core";
+import { getRuleMetadata, referencesFor, sortFindings, type Finding, type Severity } from "@hassanprodeveloper/core";
 import { SEVERITY_WEIGHTS, riskScore, type ScanReport } from "./report.js";
 
 export interface MarkdownOptions {

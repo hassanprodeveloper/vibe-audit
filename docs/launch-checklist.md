@@ -4,7 +4,7 @@ Nothing here has been done. This file tracks what a maintainer must do by hand b
 
 ## Decisions pending
 
-- [ ] **Name.** `vibe-audit` is taken on npm (a different tool). `vibe-audit-cli` returned 404 "Unpublished on 2026-06-15" when checked; reclaimability is unverified (`research/RESEARCH.md`). Pick a name, then check npm, GitHub and domain availability before first publish. The CLI binary name, package names (`@vibe-audit/*`), README title and the Action reference all change with it.
+- [ ] **Name.** `vibe-audit` is taken on npm (a different tool). `vibe-audit-cli` returned 404 "Unpublished on 2026-06-15" when checked; reclaimability is unverified (`research/RESEARCH.md`). Pick a name, then check npm, GitHub and domain availability before first publish. The CLI binary name, package names (`@hassanprodeveloper/*`), README title and the Action reference all change with it.
 - [ ] **License holder.** `LICENSE` uses the placeholder "vibe-audit contributors". Confirm or replace it.
 - [ ] **Security contact.** `SECURITY.md` relies on GitHub private vulnerability reporting. Enable it on the repository, or add an email.
 

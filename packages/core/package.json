@@ -1,5 +1,5 @@
 {
-  "name": "@vibe-audit/core",
+  "name": "@hassanprodeveloper/core",
   "version": "0.1.0",
   "description": "Scanner engine and rule catalog for vibe-audit: project file loading, AST and SQL analysis, config, baseline and finding model.",
   "keywords": [

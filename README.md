@@ -29,7 +29,7 @@ pnpm run build
 node packages/cli/dist/index.mjs scan path/to/your-project
 ```
 
-Once published, the same commands will work as `npx @vibe-audit/cli scan .`.
+Once published, the same commands will work as `npx @hassanprodeveloper/cli scan .`.
 
 ## Usage
 

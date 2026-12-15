@@ -2,7 +2,7 @@
 
 Runs the `vibe-audit` scanner on your repository, uploads the results to GitHub code scanning as SARIF, writes a job summary, optionally comments on pull requests, and fails the job when findings reach a severity threshold.
 
-This is a composite action: it installs Node 22 and runs a pinned `npx -y @vibe-audit/cli@<version>`. Nothing is bundled or committed.
+This is a composite action: it installs Node 22 and runs a pinned `npx -y @hassanprodeveloper/cli@<version>`. Nothing is bundled or committed.
 
 ## Usage
 
@@ -41,7 +41,7 @@ Replace `OWNER/vibe-audit-cli` with the repository that hosts this action once i
 | `fail-on` | `high` | Lowest severity that fails the job: `critical`, `high`, `medium`, `low` or `none`. |
 | `baseline` | none | Baseline file from `vibe-audit scan --write-baseline`. Findings in it do not fail the job and are not uploaded. |
 | `config` | none | Config file. Defaults to `vibe-audit.config.json` in the scanned directory. |
-| `version` | pinned in `action.yml` | Version of `@vibe-audit/cli` to run. Pin it. |
+| `version` | pinned in `action.yml` | Version of `@hassanprodeveloper/cli` to run. Pin it. |
 | `upload-sarif` | `true` | Upload SARIF to code scanning. |
 | `pr-comment` | `false` | Post or update a summary comment on pull requests. |
 | `category` | `vibe-audit` | Code scanning category. Use distinct values if you run the action more than once. |

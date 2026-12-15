@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { renderRuleDoc, ruleMetadata } from "@vibe-audit/core";
+import { renderRuleDoc, ruleMetadata } from "@hassanprodeveloper/core";
 
 const repo = (p: string): string => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const fixtureDirFor = (id: string): string | undefined => {

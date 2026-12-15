@@ -1,5 +1,5 @@
 {
-  "name": "@vibe-audit/cli",
+  "name": "@hassanprodeveloper/cli",
   "version": "0.1.0",
   "description": "CLI that statically scans Supabase-backed SaaS projects for entitlement, credit and access-control defects, with file and line evidence and fixes.",
   "keywords": [
@@ -46,11 +46,11 @@
     "build": "tsdown src/index.ts --format esm --no-clean"
   },
   "dependencies": {
-    "@vibe-audit/core": "workspace:*",
-    "@vibe-audit/live": "workspace:*",
-    "@vibe-audit/exploit": "workspace:*",
+    "@hassanprodeveloper/core": "workspace:*",
+    "@hassanprodeveloper/live": "workspace:*",
+    "@hassanprodeveloper/exploit": "workspace:*",
     "commander": "^15.1.0",
-    "@vibe-audit/report": "workspace:*"
+    "@hassanprodeveloper/report": "workspace:*"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.0"

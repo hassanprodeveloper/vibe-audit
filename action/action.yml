@@ -23,7 +23,7 @@ inputs:
     required: false
     default: ""
   version:
-    description: "Version of @vibe-audit/cli to run with npx. Pin it for reproducible builds."
+    description: "Version of @hassanprodeveloper/cli to run with npx. Pin it for reproducible builds."
     required: false
     default: "0.0.0"
   upload-sarif:
@@ -70,7 +70,7 @@ runs:
         if [ -n "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
         if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
         sarif="$RUNNER_TEMP/vibe-audit.sarif"
-        npx -y @vibe-audit/cli@"$VERSION" scan "${args[@]}" --format sarif --output "$sarif"
+        npx -y @hassanprodeveloper/cli@"$VERSION" scan "${args[@]}" --format sarif --output "$sarif"
         echo "sarif-file=$sarif" >> "$GITHUB_OUTPUT"
 
     - name: Upload SARIF to code scanning
@@ -94,7 +94,7 @@ runs:
         if [ -n "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
         if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
         summary="$RUNNER_TEMP/vibe-audit-summary.md"
-        npx -y @vibe-audit/cli@"$VERSION" scan "${args[@]}" --format markdown --output "$summary"
+        npx -y @hassanprodeveloper/cli@"$VERSION" scan "${args[@]}" --format markdown --output "$summary"
         cat "$summary" >> "$GITHUB_STEP_SUMMARY"
         echo "summary-file=$summary" >> "$GITHUB_OUTPUT"
 
@@ -122,4 +122,4 @@ runs:
         args=("$SCAN_PATH" --fail-on "$FAIL_ON")
         if [ -n "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
         if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
-        npx -y @vibe-audit/cli@"$VERSION" scan "${args[@]}"
+        npx -y @hassanprodeveloper/cli@"$VERSION" scan "${args[@]}"

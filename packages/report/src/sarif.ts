@@ -1,5 +1,5 @@
 import type * as Sarif from "sarif";
-import { fingerprint, getCalibration, getRuleMetadata, sortFindings, type Finding, type Severity } from "@vibe-audit/core";
+import { fingerprint, getCalibration, getRuleMetadata, sortFindings, type Finding, type Severity } from "@hassanprodeveloper/core";
 import { TOOL_NAME, TOOL_VERSION } from "./report.js";
 
 const LEVEL: Record<Severity, "error" | "warning" | "note"> = { critical: "error", high: "error", medium: "warning", low: "note" };
