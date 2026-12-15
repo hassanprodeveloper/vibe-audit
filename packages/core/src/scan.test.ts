@@ -35,3 +35,14 @@ describe("finding enrichment", () => {
     expect(finding?.references).toContain("OWASP A01:2025");
   });
 });
+
+describe("calibration on findings", () => {
+  it("attaches the rule's counterevidence and severity guidance to every finding", async () => {
+    const { findings } = await scanWithDiagnostics(fixture("supa-008/vulnerable"));
+    expect(findings.length).toBeGreaterThan(0);
+    for (const f of findings) {
+      expect(f.calibration?.counterevidence.length, f.ruleId).toBeGreaterThan(20);
+      expect(f.calibration?.raiseWhen.length, f.ruleId).toBeGreaterThan(20);
+    }
+  });
+});
