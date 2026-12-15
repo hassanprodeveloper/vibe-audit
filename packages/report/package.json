@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "type": "module",
   "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.mjs" } },
-  "scripts": { "build": "tsdown src/index.ts --format esm --dts" },
+  "scripts": { "build": "tsdown src/index.ts --format esm --no-clean --dts" },
   "dependencies": { "@vibe-audit/core": "workspace:*" },
   "devDependencies": { "@types/sarif": "^2.1.7" }
 }

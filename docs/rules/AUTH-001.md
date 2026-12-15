@@ -1,0 +1,48 @@
+# AUTH-001: Admin gating only in client code
+
+- **Status:** planned, not implemented yet
+- **Tier:** Tier 2 (after launch)
+- **Default severity:** High
+
+## What it detects
+
+Admin or role gating only in client code, with admin data reachable through RLS or RPC. Reported with medium confidence.
+
+## Why it matters
+
+Users can reach admin data by skipping the UI.
+
+## Standards mapping
+
+Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.
+
+- **OWASP:** A01:2025, API5:2023
+- **CWE:** CWE-602, CWE-862
+
+## Examples and fix
+
+Not available yet: this rule is in the catalog (PRD section 7) but has no implementation or fixtures.
+
+## Configuration
+
+Disable or re-grade the rule in `vibe-audit.config.json`:
+
+```json
+{
+  "rules": {
+    "AUTH-001": {
+      "enabled": false
+    }
+  }
+}
+```
+
+Suppress a single finding inline, with a required reason:
+
+```sql
+-- vibe-audit-ignore AUTH-001 explain why this is safe
+```
+
+```ts
+// vibe-audit-ignore AUTH-001 explain why this is safe
+```

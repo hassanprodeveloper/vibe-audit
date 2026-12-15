@@ -1,0 +1,49 @@
+# SUPA-002: Permissive RLS policy
+
+- **Status:** planned, not implemented yet
+- **Tier:** Tier 1 (launch)
+- **Default severity:** Critical
+
+## What it detects
+
+USING (true) or WITH CHECK (true), anon writes, or a policy named for the service role without TO service_role or a role check.
+
+## Why it matters
+
+A policy that looks restricted by name but applies to every role exposes the table to every API caller.
+
+## Standards mapping
+
+Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.
+
+- **OWASP:** A01:2025, API1:2023
+- **CWE:** CWE-863, CWE-285
+- **NIST:** SP 800-53 AC-3, SP 800-53 AC-6, SP 800-228 REC-API-12
+
+## Examples and fix
+
+Not available yet: this rule is in the catalog (PRD section 7) but has no implementation or fixtures.
+
+## Configuration
+
+Disable or re-grade the rule in `vibe-audit.config.json`:
+
+```json
+{
+  "rules": {
+    "SUPA-002": {
+      "enabled": false
+    }
+  }
+}
+```
+
+Suppress a single finding inline, with a required reason:
+
+```sql
+-- vibe-audit-ignore SUPA-002 explain why this is safe
+```
+
+```ts
+// vibe-audit-ignore SUPA-002 explain why this is safe
+```

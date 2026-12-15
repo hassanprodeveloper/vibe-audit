@@ -1,0 +1,49 @@
+# RACE-001: Read-then-write balance update
+
+- **Status:** planned, not implemented yet
+- **Tier:** Tier 1 (launch)
+- **Default severity:** High
+
+## What it detects
+
+A balance read followed by a write outside a transaction or atomic statement. Reported with medium confidence.
+
+## Why it matters
+
+Parallel requests can spend or grant the same balance twice.
+
+## Standards mapping
+
+Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.
+
+- **OWASP:** A06:2025, API6:2023
+- **CWE:** CWE-362, CWE-367
+- **NIST:** SSDF PW.8.2
+
+## Examples and fix
+
+Not available yet: this rule is in the catalog (PRD section 7) but has no implementation or fixtures.
+
+## Configuration
+
+Disable or re-grade the rule in `vibe-audit.config.json`:
+
+```json
+{
+  "rules": {
+    "RACE-001": {
+      "enabled": false
+    }
+  }
+}
+```
+
+Suppress a single finding inline, with a required reason:
+
+```sql
+-- vibe-audit-ignore RACE-001 explain why this is safe
+```
+
+```ts
+// vibe-audit-ignore RACE-001 explain why this is safe
+```

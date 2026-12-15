@@ -1,0 +1,47 @@
+# SUPPRESSION-001: Suppression without a reason
+
+- **Status:** implemented
+- **Tier:** Tier 1 (launch)
+- **Default severity:** Medium
+
+## What it detects
+
+An inline vibe-audit-ignore comment with no reason. It does not suppress anything.
+
+## Why it matters
+
+Silent suppressions hide real findings from reviewers.
+
+## Standards mapping
+
+Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.
+
+None.
+
+## Examples and fix
+
+Findings include a concrete suggested fix where one is known.
+
+## Configuration
+
+Disable or re-grade the rule in `vibe-audit.config.json`:
+
+```json
+{
+  "rules": {
+    "SUPPRESSION-001": {
+      "enabled": false
+    }
+  }
+}
+```
+
+Suppress a single finding inline, with a required reason:
+
+```sql
+-- vibe-audit-ignore SUPPRESSION-001 explain why this is safe
+```
+
+```ts
+// vibe-audit-ignore SUPPRESSION-001 explain why this is safe
+```

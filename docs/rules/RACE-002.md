@@ -1,0 +1,48 @@
+# RACE-002: Deduction after the paid call
+
+- **Status:** planned, not implemented yet
+- **Tier:** Tier 3 (off by default)
+- **Default severity:** Low
+
+## What it detects
+
+Credit deduction after the paid LLM call, or skipped on failure paths.
+
+## Why it matters
+
+Failures can give away paid calls for free. Evidence for this pattern is weak, so the rule is off by default.
+
+## Standards mapping
+
+Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.
+
+- **OWASP:** API4:2023, API6:2023, LLM10:2025
+- **CWE:** CWE-841, CWE-770
+
+## Examples and fix
+
+Not available yet: this rule is in the catalog (PRD section 7) but has no implementation or fixtures.
+
+## Configuration
+
+Disable or re-grade the rule in `vibe-audit.config.json`:
+
+```json
+{
+  "rules": {
+    "RACE-002": {
+      "enabled": false
+    }
+  }
+}
+```
+
+Suppress a single finding inline, with a required reason:
+
+```sql
+-- vibe-audit-ignore RACE-002 explain why this is safe
+```
+
+```ts
+// vibe-audit-ignore RACE-002 explain why this is safe
+```

@@ -1,0 +1,49 @@
+# SUPA-001: Table reachable without RLS
+
+- **Status:** planned, not implemented yet
+- **Tier:** Tier 1 (launch)
+- **Default severity:** Critical
+
+## What it detects
+
+A table reachable by anon or authenticated, taking GRANT and REVOKE into account, without row level security.
+
+## Why it matters
+
+Without RLS every row is readable and writable through the public API by anyone with the anon key.
+
+## Standards mapping
+
+Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.
+
+- **OWASP:** A01:2025, API1:2023
+- **CWE:** CWE-862, CWE-284
+- **NIST:** SP 800-53 AC-3, SP 800-228 REC-API-12, SSDF PW.9.1
+
+## Examples and fix
+
+Not available yet: this rule is in the catalog (PRD section 7) but has no implementation or fixtures.
+
+## Configuration
+
+Disable or re-grade the rule in `vibe-audit.config.json`:
+
+```json
+{
+  "rules": {
+    "SUPA-001": {
+      "enabled": false
+    }
+  }
+}
+```
+
+Suppress a single finding inline, with a required reason:
+
+```sql
+-- vibe-audit-ignore SUPA-001 explain why this is safe
+```
+
+```ts
+// vibe-audit-ignore SUPA-001 explain why this is safe
+```

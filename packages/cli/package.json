@@ -6,7 +6,7 @@
     "vibe-audit": "./dist/index.mjs"
   },
   "scripts": {
-    "build": "tsdown src/index.ts --format esm"
+    "build": "tsdown src/index.ts --format esm --no-clean"
   },
   "dependencies": {
     "@vibe-audit/core": "workspace:*",
