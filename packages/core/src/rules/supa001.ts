@@ -1,6 +1,7 @@
 import type { Finding } from "../types.js";
 import { hasPrivilege } from "../sql/acl.js";
 import type { Schema, TableDef } from "../sql/schema.js";
+import { DOCUMENTED_PUBLIC } from "./public-by-design.js";
 
 const WRITES = ["insert", "update", "delete"];
 /** Migrations older than this ran when Supabase always auto-granted new public tables to the API roles. */
@@ -15,7 +16,7 @@ export function supa001(schema: Schema): Finding[] {
     if (table.rlsEnabled || !schema.exposedSchemas.includes(table.schema)) continue;
     const exposed = exposedPrivileges(table);
     if (exposed.length === 0) continue;
-    const publicByDesign = /public by design|intentionally public|publicly readable|anyone can read/i.test(table.comments);
+    const publicByDesign = DOCUMENTED_PUBLIC.test(table.comments);
     const writable = exposed.filter((p) => WRITES.includes(p));
     if (publicByDesign && writable.length === 0) continue;
 
