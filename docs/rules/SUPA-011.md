@@ -1,6 +1,6 @@
 # SUPA-011: RPC missing from committed SQL
 
-- **Status:** planned, not implemented yet
+- **Status:** implemented
 - **Tier:** Tier 1 (launch)
 - **Default severity:** Medium
 
@@ -22,7 +22,7 @@ Nearest-fit mapping by the maintainers, based on `research/02`. No standard name
 
 ## Examples and fix
 
-Not available yet: this rule is in the catalog (PRD section 7) but has no implementation or fixtures.
+Vulnerable and safe examples live in [`fixtures/supa-011`](../../fixtures/supa-011). Findings include a concrete suggested fix.
 
 ## Configuration
 

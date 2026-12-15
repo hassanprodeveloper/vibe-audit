@@ -1,6 +1,6 @@
 # RACE-001: Read-then-write balance update
 
-- **Status:** planned, not implemented yet
+- **Status:** implemented
 - **Tier:** Tier 1 (launch)
 - **Default severity:** High
 
@@ -22,7 +22,7 @@ Nearest-fit mapping by the maintainers, based on `research/02`. No standard name
 
 ## Examples and fix
 
-Not available yet: this rule is in the catalog (PRD section 7) but has no implementation or fixtures.
+Vulnerable and safe examples live in [`fixtures/race-001`](../../fixtures/race-001). Findings include a concrete suggested fix.
 
 ## Configuration
 

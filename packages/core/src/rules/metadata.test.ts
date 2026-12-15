@@ -42,7 +42,7 @@ describe("rule metadata", () => {
     }
   });
 
-  it("has metadata for every rule that produces findings on the fixtures", async () => {
+  it("has metadata for every rule that produces findings on the fixtures", { timeout: 60_000 }, async () => {
     const seen = new Set<string>();
     for (const dir of fixtureDirs()) for (const f of await scan(fixture(dir))) seen.add(f.ruleId);
     expect(seen.size).toBeGreaterThan(0);

@@ -155,7 +155,7 @@ describe("baseline", () => {
 
     await writeFile(
       join(dir, "supabase/migrations/20250202000000_more.sql"),
-      "create or replace function public.grant_credits(p_id uuid, p_n integer) returns void language plpgsql security definer as $$ begin update public.profiles set credits = credits + p_n where id = p_id; end; $$;\n",
+      "create or replace function public.grant_credits(p_id uuid, p_n integer) returns void language plpgsql security definer set search_path = '' as $$ begin update public.profiles set credits = credits + p_n where id = p_id; end; $$;\n",
     );
     const r = await cli("scan", dir, "--baseline", baseline, "--format", "json");
     const report = JSON.parse(r.stdout);
