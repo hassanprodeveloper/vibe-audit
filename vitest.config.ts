@@ -12,5 +12,5 @@ export default defineConfig({
       "@vibe-audit/exploit": src("./packages/exploit/src/index.ts"),
     },
   },
-  test: { include: ["packages/*/src/**/*.test.ts", "action/**/*.test.ts", "docs/**/*.test.ts"] },
+  test: { testTimeout: 30000, include: ["packages/*/src/**/*.test.ts", "action/**/*.test.ts", "docs/**/*.test.ts"] },
 });

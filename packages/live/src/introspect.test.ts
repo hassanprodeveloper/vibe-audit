@@ -84,3 +84,42 @@ describe("introspect: functions", () => {
     expect(findings.filter(([, locked]) => locked)).toEqual([]);
   });
 });
+
+describe("introspect: views, triggers, column privileges, default privileges", () => {
+  it("reads security_invoker views and the tables they read, so SUPA-005 fires live", async () => {
+    const db = await testDb(`
+      create table public.accounts (id uuid primary key, plan text);
+      alter table public.accounts enable row level security;
+      create view public.plans as select id, plan from public.accounts;
+      create view public.plans_safe with (security_invoker = true) as select id, plan from public.accounts;
+    `);
+    const schema = await introspect(db, privileged);
+    expect(schema.views.map((v) => [v.name, v.securityInvoker, v.referencedTables])).toEqual([
+      ["plans", false, ["public.accounts"]],
+      ["plans_safe", true, ["public.accounts"]],
+    ]);
+    expect(liveFindings(schema).filter((f) => f.ruleId === "SUPA-005").map((f) => f.message)).toEqual([expect.stringContaining("public.plans ")]);
+  });
+
+  it("reads BEFORE triggers, revoked column updates and default privileges, so SUPA-009 respects deployed guards", async () => {
+    const db = await testDb(`
+      create schema auth;
+      create function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;
+      create table public.profiles (id uuid primary key, user_id uuid, credits int, bio text);
+      alter table public.profiles enable row level security;
+      create policy own on public.profiles for update to authenticated using (user_id = auth.uid());
+      create table public.guarded (id uuid primary key, user_id uuid, credits int, bio text);
+      alter table public.guarded enable row level security;
+      create policy own on public.guarded for update to authenticated using (user_id = auth.uid());
+      revoke update on public.guarded from authenticated;
+      grant update (bio) on public.guarded to authenticated;
+      create function public.lock_credits() returns trigger language plpgsql as $$ begin new.credits := old.credits; return new; end $$;
+      create trigger lock before update on public.profiles for each row execute function public.lock_credits();
+    `);
+    const schema = await introspect(db, privileged);
+    expect(schema.triggers).toEqual([{ name: "lock", table: "public.profiles", before: true, events: ["update"], function: "public.lock_credits" }]);
+    expect(schema.revokedColumnUpdates).toContainEqual({ table: "public.guarded", role: "authenticated", columns: ["id", "user_id", "credits"] });
+    expect(schema.defaultAcl.some((d) => d.kind === "table" && d.roles.includes("anon") && d.schemas.includes("public"))).toBe(true);
+    expect(liveFindings(schema).filter((f) => f.ruleId === "SUPA-009")).toEqual([]);
+  });
+});

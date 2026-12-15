@@ -1,4 +1,4 @@
-import { columnRefs, exprFacts, mentionsAuthUid, parseExpression, type Acl, type FunctionDef, type PolicyDef, type Schema, type TableDef } from "@vibe-audit/core";
+import { columnRefs, exprFacts, mentionsAuthUid, parseExpression, type Acl, type FunctionDef, type PolicyDef, type DefaultAclChange, type Schema, type TableDef, type TriggerDef, type ViewDef } from "@vibe-audit/core";
 import type { Queryable } from "./queryable.js";
 
 export interface IntrospectOptions {
@@ -130,8 +130,67 @@ export async function introspect(db: Queryable, _options: IntrospectOptions = {}
     line: 1,
   }));
 
+  const viewRows = (
+    await db.query<{ schema: string; name: string; invoker: boolean; refs: string[] }>(`
+      select n.nspname::text as schema, c.relname::text as name,
+             coalesce(c.reloptions, '{}') && array['security_invoker=true', 'security_invoker=on'] as invoker,
+             array(select distinct rn.nspname || '.' || rc.relname
+                   from pg_rewrite w join pg_depend d on d.objid = w.oid and d.classid = 'pg_rewrite'::regclass and d.refclassid = 'pg_class'::regclass
+                        join pg_class rc on rc.oid = d.refobjid join pg_namespace rn on rn.oid = rc.relnamespace
+                   where w.ev_class = c.oid and rc.oid <> c.oid order by 1) as refs
+      from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where c.relkind in ('v', 'm') and ${NOT_SYSTEM} order by 1, 2`)
+  ).rows;
+  const views: ViewDef[] = viewRows.map((v) => ({
+    schema: v.schema, name: v.name, securityInvoker: v.invoker, referencedTables: v.refs, file: `live:${v.schema}.${v.name}`, line: 1,
+  }));
+
+  const triggerRows = (
+    await db.query<{ name: string; table: string; type: number; fn: string }>(`
+      select t.tgname::text as name, n.nspname || '.' || c.relname as table, t.tgtype::int as type, fn.nspname || '.' || p.proname as fn
+      from pg_trigger t join pg_class c on c.oid = t.tgrelid join pg_namespace n on n.oid = c.relnamespace
+           join pg_proc p on p.oid = t.tgfoid join pg_namespace fn on fn.oid = p.pronamespace
+      where not t.tgisinternal and ${NOT_SYSTEM} order by 2, 1`)
+  ).rows;
+  const triggers: TriggerDef[] = triggerRows.map((t) => ({
+    name: t.name,
+    table: t.table,
+    before: (t.type & 2) !== 0,
+    events: (["insert", "update", "delete"] as const).filter((_, i) => (t.type & [4, 16, 8][i]!) !== 0),
+    function: t.fn,
+  }));
+
+  const revokedColumnUpdates: Schema["revokedColumnUpdates"] = [];
+  for (const role of ["anon", "authenticated"]) {
+    const rows = (
+      await db.query<{ table: string; columns: string[] }>(`
+        select n.nspname || '.' || c.relname as table,
+               array(select a.attname::text from pg_attribute a where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
+                     and not has_column_privilege($1, c.oid, a.attnum, 'UPDATE') order by a.attnum) as columns
+        from pg_class c join pg_namespace n on n.oid = c.relnamespace
+        where c.relkind in ('r', 'p') and ${NOT_SYSTEM} and exists (select 1 from pg_roles where rolname = $1) order by 1`, [role])
+    ).rows;
+    for (const r of rows) if (r.columns.length > 0) revokedColumnUpdates.push({ table: r.table, role, columns: r.columns });
+  }
+
+  const defaultRows = (
+    await db.query<{ kind: string; schema: string | null; role: string; privileges: string[] }>(`
+      select d.defaclobjtype::text as kind, n.nspname::text as schema, coalesce(r.rolname, '') as role,
+             array_agg(lower(x.privilege_type) order by x.privilege_type) as privileges
+      from pg_default_acl d left join pg_namespace n on n.oid = d.defaclnamespace,
+           lateral aclexplode(d.defaclacl) x left join pg_roles r on r.oid = x.grantee
+      where d.defaclobjtype in ('r', 'f') group by 1, 2, 3 order by 1, 2, 3`)
+  ).rows;
+  const defaultAcl: DefaultAclChange[] = defaultRows.map((d) => ({
+    kind: d.kind === "r" ? "table" : "function",
+    schemas: d.schema ? [d.schema] : [],
+    grant: true,
+    roles: [d.role === "" ? "public" : d.role],
+    privileges: d.privileges,
+  }));
+
   return {
-    functions, defaultAcl: [], tables, views: [], policies, revokedColumnUpdates: [], triggers: [],
+    functions, defaultAcl, tables, views, policies, revokedColumnUpdates, triggers,
     exposedSchemas: ["public"], migrationCount: 0, hasSupabaseConfig: false,
   };
 }
