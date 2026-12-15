@@ -67,7 +67,7 @@ async function readSources(root: string): Promise<Map<string, string>> {
   return sources;
 }
 
-async function scanCommand(path: string, opts: { format: string; failOn: string; config?: string; baseline?: string; writeBaseline?: string; output?: string; gitleaksReport?: string }, io: Io): Promise<number> {
+async function scanCommand(path: string, opts: { format: string; failOn: string; config?: string; baseline?: string; writeBaseline?: string; output?: string; gitleaksReport?: string; allRules?: boolean }, io: Io): Promise<number> {
   if (!(FORMATS as readonly string[]).includes(opts.format)) throw new ToolError(`unknown --format "${opts.format}" (use ${FORMATS.join(", ")})`);
   if (!(FAIL_ON as readonly string[]).includes(opts.failOn)) throw new ToolError(`unknown --fail-on "${opts.failOn}" (use ${FAIL_ON.join(", ")})`);
   const format = opts.format as Format;
@@ -87,7 +87,7 @@ async function scanCommand(path: string, opts: { format: string; failOn: string;
     throw error;
   }
   const sources = await readSources(root);
-  const configured = applyConfig(scanned.findings, config);
+  const configured = applyConfig(scanned.findings, config, { allRules: opts.allRules === true });
   const { findings: afterSuppression } = applySuppressions(configured, (f) => sources.get(f), [...sources.keys()].filter((f) => !isIgnored(f, config)));
 
   if (opts.writeBaseline) {
@@ -175,6 +175,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
     .option("--config <file>", `config file (default: ${CONFIG_NAME} in the project)`)
     .option("--baseline <file>", "hide findings already recorded in this baseline file")
     .option("--write-baseline <file>", "record current findings as a baseline and exit")
+    .option("--all-rules", "also run Tier 3 rules that are off by default (config can still disable a rule)")
     .option("--gitleaks-report <file>", "ingest a gitleaks JSON or SARIF report as SEC-001 findings (gitleaks is not run)")
     .option("-o, --output <file>", "write the report to a file instead of stdout")
     .action(async (path: string, opts) => {

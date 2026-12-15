@@ -220,3 +220,19 @@ describe("--gitleaks-report", () => {
     expect((await cli("scan", project, "--gitleaks-report", join(project, "package.json"))).code).toBe(2);
   });
 });
+
+describe("Tier 3 rules (defaultEnabled)", () => {
+  const ids = async (...args: string[]) => JSON.parse((await cli("scan", fixture("input-001/vulnerable"), "--format", "json", ...args)).stdout).findings.map((f: { ruleId: string }) => f.ruleId);
+
+  it("hides Tier 3 findings by default and shows them with --all-rules", async () => {
+    expect(await ids()).not.toContain("INPUT-001");
+    expect(await ids("--all-rules")).toContain("INPUT-001");
+  });
+
+  it("shows a Tier 3 rule that the config enables", async () => {
+    const dir = await project("input-001/vulnerable");
+    await writeFile(join(dir, "vibe-audit.config.json"), JSON.stringify({ rules: { "INPUT-001": { enabled: true } } }));
+    const r = await cli("scan", dir, "--format", "json");
+    expect(JSON.parse(r.stdout).findings.map((f: { ruleId: string }) => f.ruleId)).toContain("INPUT-001");
+  });
+});
