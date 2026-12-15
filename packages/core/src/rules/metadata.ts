@@ -133,7 +133,7 @@ const rows: Row[] = [
     "Stripe or Supabase secrets (sk_live_, rk_live_, sk_org_live_, sb_secret_, whsec_, service_role JWTs) in source or git history.",
     "A leaked secret key gives full access to the account it belongs to.",
     ["A02:2025", "API8:2023"], ["CWE-798", "CWE-540"], ["SP 800-53 IA-5(7)", "SSDF PS.1.1"]],
-  ["SEC-006", "Service-role secret in SQL migrations or backup env files", 2, "critical", false,
+  ["SEC-006", "Service-role secret in SQL migrations or backup env files", 2, "critical", true,
     "A service-role JWT or secret embedded in SQL migrations (pg_cron or pg_net jobs) or in .env backup files.",
     "Committed service-role keys bypass every access rule.",
     ["A02:2025"], ["CWE-798", "CWE-540"], ["SP 800-53 IA-5(7)"]],
