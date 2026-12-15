@@ -10,5 +10,5 @@ export default defineConfig({
       "@vibe-audit/report": src("./packages/report/src/index.ts"),
     },
   },
-  test: { include: ["packages/*/src/**/*.test.ts", "action/**/*.test.ts", "docs/**/*.test.ts"] },
+  test: { include: ["packages/*/src/**/*.test.ts", "action/**/*.test.ts", "docs/**/*.test.ts", "examples/**/*.test.ts", "scripts/**/*.test.ts"] },
 });
