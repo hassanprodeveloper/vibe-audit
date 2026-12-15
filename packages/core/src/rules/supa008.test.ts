@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { scan } from "../index.js";
+import { scanFor } from "../sql-test-helpers.js";
 import { fixture } from "../test-helpers.js";
 
 describe("SUPA-008: credit RPC callable by anyone", () => {
   it("flags a SECURITY DEFINER function that changes credits when nothing revokes EXECUTE", async () => {
-    const findings = await scan(fixture("supa-008/vulnerable"));
+    const findings = await scanFor(fixture("supa-008/vulnerable"), "SUPA-008");
 
     expect(findings).toHaveLength(1);
     expect(findings[0]).toMatchObject({
@@ -16,7 +16,7 @@ describe("SUPA-008: credit RPC callable by anyone", () => {
   });
 
   it("proposes a REVOKE statement that matches the function signature", async () => {
-    const [finding] = await scan(fixture("supa-008/vulnerable"));
+    const [finding] = await scanFor(fixture("supa-008/vulnerable"), "SUPA-008");
 
     expect(finding?.fix).toEqual({
       type: "sql",
@@ -25,6 +25,6 @@ describe("SUPA-008: credit RPC callable by anyone", () => {
   });
 
   it("does not flag the function once EXECUTE is revoked from public, anon and authenticated", async () => {
-    expect(await scan(fixture("supa-008/safe"))).toEqual([]);
+    expect(await scanFor(fixture("supa-008/safe"), "SUPA-008")).toEqual([]);
   });
 });
