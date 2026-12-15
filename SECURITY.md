@@ -17,7 +17,7 @@ Out of scope: findings the tool reports about *your* project (those are what the
 
 ## Design rules that matter for security
 
-- The scanner reads local files only. It does not contact deployed apps.
+- A default scan reads local files only. Live database introspection (`--db-url`) and the exploit harness are opt-in and never run in the Action.
 - It never executes code from the repository being scanned.
 - Secret-looking values are redacted to their first four characters in output.
 - Never commit real credentials, even to test fixtures. Fixtures and examples use obviously fake placeholders.

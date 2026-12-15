@@ -11,10 +11,10 @@ Nothing here has been done. This file tracks what a maintainer must do by hand b
 ## Documentation checks
 
 - [ ] **Spot-check every README citation and URL** before publishing. `research/` notes several sources were seen only as search snippets or paywalled excerpts, and some figures are vendor-grade. Re-verify at least: CVE-2025-48757 and Lovable's dispute, the Stripe discount-race bounty, CVE-2026-21894, CVE-2026-9832, CVE-2026-41432, the Lovable documentation quotes in "How this compares", and the vibeaudit claims (re-read its README; ideally run it, since the comparison is currently a static reading).
-- [ ] `research/11` is referenced in the launch plan but does not exist in this repository. Either add it or confirm the README comparison is complete without it.
+- [ ] The vibeaudit statements in README "How this compares" are static readings from `research/11` section 5 and were not executed. Run vibeaudit on the fixtures in a sandbox before keeping any claim about what it misses or flags.
 - [ ] Re-read README "Limitations" and "Responsible use" against the shipped feature set.
 - [ ] Re-run `pnpm sample-report` on the final build, review `sample-audit-report.md`, and confirm the reproduction section is still labelled NOT EXECUTED unless it really was executed against a local stack. If you do execute it, record real outputs and change the label.
-- [ ] Update `examples/expected-findings.json` as pending rules (PAY-005, AUTH-001, SEC-002, SEC-004) are implemented. A test fails until you move them to `seeded`.
+- [ ] Update `examples/expected-findings.json` when PAY-005 (the only pending seeded issue) is implemented. A test fails until you move it to `seeded`. SEC-005 and RACE-004 are documented exclusions.
 
 ## GitHub Action
 
