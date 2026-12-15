@@ -25,7 +25,7 @@ inputs:
   version:
     description: "Version of @vibe-sentinel/cli to run with npx. Pin it for reproducible builds."
     required: false
-    default: "0.0.0"
+    default: "0.1.0"
   upload-sarif:
     description: "Upload SARIF to GitHub code scanning (needs `security-events: write`)."
     required: false

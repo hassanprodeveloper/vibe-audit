@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: hassanprodeveloper/vibe-sentinel/action@v0
         with:
-          version: "0.0.0"      # pin the CLI version
+          version: "0.1.0"      # pin the CLI version
           fail-on: high
           baseline: vibe-sentinel-baseline.json
           pr-comment: "true"
