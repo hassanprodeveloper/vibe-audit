@@ -189,8 +189,15 @@ export async function introspect(db: Queryable, _options: IntrospectOptions = {}
     privileges: d.privileges,
   }));
 
+  const configured = (
+    await db.query<{ setting: string | null }>(`
+      select (select split_part(c, '=', 2) from unnest(s.setconfig) c where c like 'pgrst.db_schemas=%') as setting
+      from pg_db_role_setting s join pg_roles r on r.oid = s.setrole where r.rolname = 'authenticator'`)
+  ).rows.find((r) => r.setting)?.setting;
+  const exposedSchemas = configured ? configured.split(",").map((s) => s.trim()).filter(Boolean) : ["public"];
+
   return {
     functions, defaultAcl, tables, views, policies, revokedColumnUpdates, triggers,
-    exposedSchemas: ["public"], migrationCount: 0, hasSupabaseConfig: false,
+    exposedSchemas, migrationCount: 0, hasSupabaseConfig: false,
   };
 }

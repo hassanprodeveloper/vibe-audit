@@ -123,3 +123,19 @@ describe("introspect: views, triggers, column privileges, default privileges", (
     expect(liveFindings(schema).filter((f) => f.ruleId === "SUPA-009")).toEqual([]);
   });
 });
+
+describe("introspect: exposed schemas", () => {
+  it("reads the schemas PostgREST exposes from the authenticator role's pgrst.db_schemas setting", async () => {
+    const db = await testDb(`
+      create role authenticator nologin;
+      alter role authenticator set pgrst.db_schemas = 'public, api';
+      create schema api;
+      grant usage on schema api to anon;
+      create table api.items (id int);
+      grant select on api.items to anon;
+    `);
+    const schema = await introspect(db, privileged);
+    expect(schema.exposedSchemas).toEqual(["public", "api"]);
+    expect(liveFindings(schema).map((f) => f.message)).toEqual([expect.stringContaining("api.items")]);
+  });
+});
