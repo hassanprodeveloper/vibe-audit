@@ -13,6 +13,8 @@ export interface RuleMetadata {
   whyItMatters: string;
   /** True when a rule with this ID is registered and produces findings today. */
   implemented: boolean;
+  /** False for noisy Tier 3 rules: their findings are dropped unless config enables the rule or `allRules` is set. */
+  defaultEnabled: boolean;
   /**
    * Standards mapping from research/02 section 5 where the crosswalk lists the rule. For rules the
    * crosswalk does not list, the mapping is the maintainers' nearest fit, not an official crosswalk.
@@ -203,9 +205,12 @@ const rows: Row[] = [
     [], []],
 ];
 
+/** Tier 3 rules are off by default, except cheap and precise ones listed here. */
+const TIER_3_DEFAULT_ON = new Set(["NEXT-001"]);
+
 export const ruleMetadata: readonly RuleMetadata[] = rows.map(
   ([id, title, tier, severity, implemented, description, whyItMatters, owasp, cwe, nist = []]) => ({
-    id, title, tier, severity, implemented, description, whyItMatters, standards: { owasp, cwe, nist },
+    id, title, tier, severity, implemented, defaultEnabled: tier !== 3 || TIER_3_DEFAULT_ON.has(id), description, whyItMatters, standards: { owasp, cwe, nist },
   }),
 );
 
