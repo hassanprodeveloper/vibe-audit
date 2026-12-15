@@ -102,6 +102,8 @@ export interface Schema {
   exposedSchemas: string[];
   /** Number of committed migration files. */
   migrationCount: number;
+  /** True when `supabase/config.toml` exists. */
+  hasSupabaseConfig: boolean;
   /** Column-level UPDATE privileges revoked from a role: `schema.table` -> role -> columns. */
   revokedColumnUpdates: { table: string; role: string; columns: string[] }[];
   triggers: TriggerDef[];
@@ -264,6 +266,7 @@ export async function buildSchema(root: string): Promise<Schema> {
     triggers: [],
     exposedSchemas: parseSchemas(config),
     migrationCount: names.length,
+    hasSupabaseConfig: config !== "",
   };
 
   for (const name of names) {
