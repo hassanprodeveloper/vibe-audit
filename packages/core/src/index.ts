@@ -34,3 +34,13 @@ export function runSchemaRules(schema: Schema): Finding[] {
   // SUPA-011 compares source code with migrations, so it has no meaning for a live database.
   return sortFindings(schemaRules.filter((r) => r !== supa011).flatMap((rule) => rule(schema, []))).map(enrichFinding);
 }
+
+import { sanitizeMigrations } from "./sql/diagnostics.js";
+import { buildSchema as replayMigrations } from "./sql/schema.js";
+import type { Diagnostic } from "./types.js";
+
+/** Replays a project's migrations into a Schema, skipping statements that do not parse (reported as diagnostics). */
+export async function loadMigrationSchema(root: string): Promise<{ schema: Schema; diagnostics: Diagnostic[] }> {
+  const { root: scanRoot, diagnostics } = await sanitizeMigrations(root);
+  return { schema: await replayMigrations(scanRoot), diagnostics };
+}
