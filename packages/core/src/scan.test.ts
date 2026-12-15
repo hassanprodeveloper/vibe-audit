@@ -18,6 +18,15 @@ describe("SUPA-008: credit RPC callable by anyone", () => {
     });
   });
 
+  it("proposes a REVOKE statement that matches the function signature", async () => {
+    const [finding] = await scan(fixture("supa-008/vulnerable"));
+
+    expect(finding?.fix).toEqual({
+      type: "sql",
+      code: "revoke execute on function public.add_credits(uuid, integer) from public, anon, authenticated;",
+    });
+  });
+
   it("does not flag the function once EXECUTE is revoked from public, anon and authenticated", async () => {
     expect(await scan(fixture("supa-008/safe"))).toEqual([]);
   });

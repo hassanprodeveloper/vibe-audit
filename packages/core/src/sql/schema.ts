@@ -5,6 +5,8 @@ import { join } from "node:path";
 export interface FunctionDef {
   schema: string;
   name: string;
+  /** Parameter types as written in SQL (for example `uuid`, `integer`). */
+  argTypes: string[];
   securityDefiner: boolean;
   body: string;
   /** Roles EXECUTE has been revoked from (lowercase: public, anon, authenticated, ...). */
@@ -23,6 +25,22 @@ interface Node {
 
 const str = (n: unknown): string =>
   ((n as { String?: { sval?: string } })?.String?.sval) ?? "";
+
+const TYPE_ALIASES: Record<string, string> = {
+  int2: "smallint",
+  int4: "integer",
+  int8: "bigint",
+  bool: "boolean",
+  float8: "double precision",
+  float4: "real",
+  varchar: "character varying",
+};
+
+function typeName(param: Node): string {
+  const names = ((param.FunctionParameter as Node).argType as { names: unknown[] }).names.map(str);
+  const last = names[names.length - 1]!;
+  return TYPE_ALIASES[last] ?? last;
+}
 
 function lineOf(sql: string, location: number): number {
   let i = location;
@@ -69,6 +87,7 @@ export async function buildSchema(root: string): Promise<Schema> {
       schema.functions.push({
         schema: funcname.length > 1 ? funcname[0]! : "public",
         name: funcname[funcname.length - 1]!,
+        argTypes: ((create.parameters as Node[]) ?? []).map(typeName),
         securityDefiner: (opt("security") as { Boolean?: { boolval?: boolean } })?.Boolean?.boolval === true,
         body,
         revokedFrom: new Set(),
