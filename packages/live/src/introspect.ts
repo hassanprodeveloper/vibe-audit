@@ -1,0 +1,66 @@
+import type { Acl, Schema, TableDef } from "@vibe-audit/core";
+import type { Queryable } from "./queryable.js";
+
+export interface IntrospectOptions {
+  /** Allow a superuser, BYPASSRLS or write-capable role. Off by default. */
+  allowPrivilegedRole?: boolean;
+  statementTimeoutMs?: number;
+}
+
+/** Schemas Supabase manages itself; their objects are never part of the user's migrations. */
+const SYSTEM_SCHEMAS = [
+  "pg_catalog", "information_schema", "pg_toast", "auth", "storage", "realtime", "vault", "extensions", "graphql", "graphql_public",
+  "net", "pgsodium", "pgsodium_masks", "supabase_functions", "supabase_migrations", "cron", "pgbouncer", "_realtime", "pgmq", "pgtle",
+];
+const NOT_SYSTEM = `n.nspname <> all (array[${SYSTEM_SCHEMAS.map((s) => `'${s}'`).join(",")}]) and n.nspname not like 'pg\\_%'`;
+
+const TABLE_PRIVILEGES = ["select", "insert", "update", "delete"];
+
+interface AclRow { rel: string; role: string; privilege: string }
+
+function toAcl(rows: AclRow[], kind: "table" | "function"): Acl {
+  const acl: Acl = { public: new Set(), anon: new Set(), authenticated: new Set() };
+  for (const r of rows) {
+    const role = r.role === "" ? "public" : r.role;
+    const privilege = r.privilege.toLowerCase();
+    if (!(kind === "table" ? TABLE_PRIVILEGES : ["execute"]).includes(privilege)) continue;
+    if (role === "public" || role === "anon" || role === "authenticated") acl[role].add(privilege);
+  }
+  return acl;
+}
+
+export async function introspect(db: Queryable, _options: IntrospectOptions = {}): Promise<Schema> {
+  const tableRows = (
+    await db.query<{ oid: number; schema: string; name: string; rls: boolean; comment: string | null; columns: string[] }>(`
+      select c.oid::int as oid, n.nspname as schema, c.relname as name, c.relrowsecurity as rls, obj_description(c.oid, 'pg_class') as comment,
+             array(select a.attname::text from pg_attribute a where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped order by a.attnum) as columns
+      from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where c.relkind in ('r', 'p') and ${NOT_SYSTEM}
+      order by n.nspname, c.relname`)
+  ).rows;
+  const tableAcl = (
+    await db.query<AclRow & { oid: number }>(`
+      select c.oid::int as oid, '' as rel, coalesce(r.rolname, '') as role, x.privilege_type as privilege
+      from pg_class c join pg_namespace n on n.oid = c.relnamespace,
+           lateral aclexplode(coalesce(c.relacl, acldefault('r', c.relowner))) x
+           left join pg_roles r on r.oid = x.grantee
+      where c.relkind in ('r', 'p') and ${NOT_SYSTEM}`)
+  ).rows;
+
+  const tables: TableDef[] = tableRows.map((t) => ({
+    schema: t.schema,
+    name: t.name,
+    columns: t.columns,
+    rlsEnabled: t.rls,
+    acl: toAcl(tableAcl.filter((a) => a.oid === t.oid), "table"),
+    explicitGrants: new Set(),
+    comments: t.comment ?? "",
+    file: `live:${t.schema}.${t.name}`,
+    line: 1,
+  }));
+
+  return {
+    functions: [], defaultAcl: [], tables, views: [], policies: [], revokedColumnUpdates: [], triggers: [],
+    exposedSchemas: ["public"], migrationCount: 0, hasSupabaseConfig: false,
+  };
+}
