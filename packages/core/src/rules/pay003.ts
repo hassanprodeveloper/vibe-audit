@@ -3,7 +3,7 @@ import type { Finding } from "../types.js";
 import { confidenceFor, grantSites, isStripeWebhook, rpcName, type CodeRule } from "./code-helpers.js";
 
 const EVENT_KEY =
-  /\b(event|evt|stripeEvent|webhookEvent)\??\.id\b|\b(session|checkoutSession|paymentIntent|invoice|charge)\??\.(id|payment_intent)\b|stripe_event_id|\bevent_id\b|idempoten|dedup/i;
+  /\b(event|evt|stripeEvent|webhookEvent)\??\.id\b|\b(session|checkoutSession|paymentIntent|invoice|charge)\??\.(id|payment_intent)\b|stripe_event_id|\bevent_id\b|idempoten|dedup|\bstripe_(session|payment_intent|invoice|charge|subscription|checkout_session)_id\b|\b(checkout_)?session_id\b|\bpayment_intent_id\b/i;
 
 const opText = (op: DbOpFact): string => [...op.opArgs, ...op.chain.flatMap((l) => l.args)].join(" ");
 
