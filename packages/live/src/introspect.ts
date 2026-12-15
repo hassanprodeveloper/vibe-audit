@@ -232,11 +232,10 @@ async function privilegeProblems(db: Queryable): Promise<string[]> {
 }
 
 /**
- * Reads the deployed database into the Schema model. Only fixed, parameterless catalog queries run, inside
- * `BEGIN READ ONLY` with a statement timeout; the transaction is always ended. A privileged role is refused
- * unless `allowPrivilegedRole` is set.
+ * Runs `work` inside `BEGIN READ ONLY` with a statement timeout; the transaction is always ended. A privileged
+ * role is refused unless `allowPrivilegedRole` is set.
  */
-export async function introspect(db: Queryable, options: IntrospectOptions = {}): Promise<Schema> {
+export async function withReadOnly<T>(db: Queryable, options: IntrospectOptions, work: () => Promise<T>): Promise<T> {
   const timeout = Math.max(1, Math.floor(options.statementTimeoutMs ?? 15_000));
   await db.query("BEGIN READ ONLY");
   try {
@@ -245,11 +244,14 @@ export async function introspect(db: Queryable, options: IntrospectOptions = {})
       const problems = await privilegeProblems(db);
       if (problems.length > 0) throw new PrivilegedRoleError(problems);
     }
-    const schema = await read(db);
+    const result = await work();
     await db.query("COMMIT");
-    return schema;
+    return result;
   } catch (error) {
     await db.query("ROLLBACK").catch(() => undefined);
     throw error;
   }
 }
+
+/** Reads the deployed database into the Schema model. Only fixed, parameterless catalog queries run. */
+export const introspect = (db: Queryable, options: IntrospectOptions = {}): Promise<Schema> => withReadOnly(db, options, () => read(db));
