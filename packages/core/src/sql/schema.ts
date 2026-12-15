@@ -125,7 +125,12 @@ function applyFunctionRevoke(schema: Schema, grant: Node): void {
 export async function buildSchema(root: string): Promise<Schema> {
   await loadModule();
   const dir = join(root, "supabase", "migrations");
-  const names = (await readdir(dir)).filter((n) => n.endsWith(".sql")).sort();
+  const names = (await readdir(dir).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }))
+    .filter((n) => n.endsWith(".sql"))
+    .sort();
   const schema: Schema = { functions: [], tables: [], policies: [], revokedColumnUpdates: [], beforeUpdateTriggers: [] };
 
   for (const name of names) {

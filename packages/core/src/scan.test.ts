@@ -57,3 +57,9 @@ describe("SUPA-009: owner-writable privileged columns", () => {
   });
 });
 
+describe("projects without migrations", () => {
+  it("reports no findings instead of failing", async () => {
+    expect(await scan(fixture("no-migrations"))).toEqual([]);
+  });
+});
+
