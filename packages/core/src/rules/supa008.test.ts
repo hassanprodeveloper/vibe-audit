@@ -56,4 +56,43 @@ describe("SUPA-008: credit RPC callable by anyone", () => {
       expect(findings[0]?.fix?.code).toBe("revoke execute on function public.add_credits(uuid, integer) from public, anon, authenticated;");
     });
   });
+
+  describe("grants, overloads and in-body checks", () => {
+    const run = (name: string) => scanFor(fixture(`supa-008-grants/${name}`), "SUPA-008");
+
+    it("keys functions by argument types, so revoking one overload leaves the other flagged", async () => {
+      const findings = await run("overload-one-revoked");
+
+      expect(findings).toHaveLength(1);
+      expect(findings[0]?.fix?.code).toContain("add_credits(uuid, bigint)");
+    });
+
+    it.each(["revoke-public-only", "revoke-roles-only"])(
+      "still flags %s, because Supabase default privileges and PUBLIC both grant EXECUTE",
+      async (name) => {
+        const findings = await run(name);
+
+        expect(findings).toHaveLength(1);
+        expect(findings[0]?.message).toMatch(/default privileges/i);
+        expect(findings[0]?.fix?.code).toContain("from public, anon, authenticated");
+      },
+    );
+
+    it.each([
+      "safe-service-role-only",
+      "safe-default-privileges-revoked",
+      "safe-owner-check",
+      "safe-admin-check",
+    ])("does not flag %s", async (name) => {
+      expect(await run(name)).toEqual([]);
+    });
+
+    it("flags a function whose only check is that the caller is logged in, with medium confidence", async () => {
+      const findings = await run("weak-auth-check");
+
+      expect(findings).toHaveLength(1);
+      expect(findings[0]?.confidence).toBe("medium");
+      expect(findings[0]?.message).toContain("auth.uid()");
+    });
+  });
 });
