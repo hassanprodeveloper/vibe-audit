@@ -38,7 +38,9 @@ export const pay001: CodeRule = (facts) =>
         confidence: confidenceFor(h, v.weakCompare ? "medium" : "high"),
         file: h.file,
         line: header?.line ?? h.line,
-        message: header
+        message: v.failOpen
+          ? "Stripe webhook verifies the signature only when the webhook secret is set (`if (secret) { verify }`, or a `?? \"\"` fallback). With STRIPE_WEBHOOK_SECRET unset, verification is skipped or runs against an empty key, so anyone can post forged events. Fail closed: return 500 when the secret is missing."
+          : header
           ? "Stripe webhook reads the stripe-signature header but never verifies it (no constructEvent/constructEventAsync, no HMAC with a timing-safe compare), so anyone can post forged events."
           : "Stripe webhook handles events without any signature verification, so anyone can post forged events.",
         fix: { type: "ts", code: fixFor(h) },
