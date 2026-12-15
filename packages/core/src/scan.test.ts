@@ -46,5 +46,14 @@ describe("SUPA-009: owner-writable privileged columns", () => {
     expect(findings[0]?.message).toContain("credits");
     expect(findings[0]?.message).toContain("plan");
   });
+
+  it.each([
+    ["pins credits and plan in WITH CHECK", "supa-009/safe-pinned-with-check"],
+    ["revokes column-level UPDATE on credits and plan", "supa-009/safe-column-revoke"],
+    ["guards the columns with a BEFORE UPDATE trigger", "supa-009/safe-guard-trigger"],
+    ["has no owner UPDATE policy at all", "supa-009/safe-no-owner-update"],
+  ])("does not flag a table that %s", async (_label, dir) => {
+    expect(await scan(fixture(dir))).toEqual([]);
+  });
 });
 

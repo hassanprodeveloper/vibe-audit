@@ -29,6 +29,8 @@ export interface PolicyDef {
   command: string;
   /** True when the USING expression calls auth.uid(). */
   usingScopedToUser: boolean;
+  /** Column names referenced by the WITH CHECK expression. */
+  withCheckColumns: string[];
   file: string;
   line: number;
 }
@@ -37,6 +39,24 @@ export interface Schema {
   functions: FunctionDef[];
   tables: TableDef[];
   policies: PolicyDef[];
+  /** Column-level UPDATE privileges revoked from a role: `schema.table` -> role -> columns. */
+  revokedColumnUpdates: { table: string; role: string; columns: string[] }[];
+  /** Tables (`schema.table`) with a BEFORE UPDATE trigger. */
+  beforeUpdateTriggers: string[];
+}
+
+function columnRefs(node: unknown): string[] {
+  const found: string[] = [];
+  const walk = (n: unknown): void => {
+    if (Array.isArray(n)) return n.forEach(walk);
+    if (n && typeof n === "object") {
+      const ref = (n as { ColumnRef?: { fields?: unknown[] } }).ColumnRef;
+      if (ref?.fields) found.push(str(ref.fields[ref.fields.length - 1]));
+      Object.values(n).forEach(walk);
+    }
+  };
+  walk(node);
+  return found;
 }
 
 const mentionsAuthUid = (node: unknown): boolean => /"sval":"auth"\}\},\{"String":\{"sval":"uid"/.test(JSON.stringify(node ?? null));
@@ -70,6 +90,23 @@ function lineOf(sql: string, location: number): number {
   return sql.slice(0, i).split("\n").length;
 }
 
+function applyColumnRevoke(schema: Schema, grant: Node): void {
+  if (grant.is_grant === true || grant.objtype !== "OBJECT_TABLE") return;
+  const roles = ((grant.grantees as { RoleSpec: Node }[]) ?? []).map((g) =>
+    g.RoleSpec.roletype === "ROLESPEC_PUBLIC" ? "public" : String(g.RoleSpec.rolename).toLowerCase(),
+  );
+  for (const priv of (grant.privileges as { AccessPriv: Node }[]) ?? []) {
+    if (priv.AccessPriv.priv_name !== "update") continue;
+    const columns = ((priv.AccessPriv.cols as unknown[]) ?? []).map(str);
+    if (columns.length === 0) continue;
+    for (const target of (grant.objects as { RangeVar: { schemaname?: string; relname: string } }[]) ?? []) {
+      for (const role of roles) {
+        schema.revokedColumnUpdates.push({ table: `${target.RangeVar.schemaname ?? "public"}.${target.RangeVar.relname}`, role, columns });
+      }
+    }
+  }
+}
+
 function applyFunctionRevoke(schema: Schema, grant: Node): void {
   if (grant.is_grant === true || grant.objtype !== "OBJECT_FUNCTION") return;
   const roles = ((grant.grantees as { RoleSpec: Node }[]) ?? []).map((g) =>
@@ -89,14 +126,23 @@ export async function buildSchema(root: string): Promise<Schema> {
   await loadModule();
   const dir = join(root, "supabase", "migrations");
   const names = (await readdir(dir)).filter((n) => n.endsWith(".sql")).sort();
-  const schema: Schema = { functions: [], tables: [], policies: [] };
+  const schema: Schema = { functions: [], tables: [], policies: [], revokedColumnUpdates: [], beforeUpdateTriggers: [] };
 
   for (const name of names) {
     const sql = await readFile(join(dir, name), "utf8");
     const { stmts } = (await parse(sql)) as { stmts: { stmt: Node; stmt_location?: number }[] };
     for (const { stmt, stmt_location = 0 } of stmts) {
+      const trigger = stmt.CreateTrigStmt as Node | undefined;
+      if (trigger) {
+        const rel = trigger.relation as { schemaname?: string; relname: string };
+        const isBefore = (Number(trigger.timing) & 2) !== 0;
+        const isUpdate = (Number(trigger.events) & 16) !== 0;
+        if (isBefore && isUpdate) schema.beforeUpdateTriggers.push(`${rel.schemaname ?? "public"}.${rel.relname}`);
+        continue;
+      }
       const grant = stmt.GrantStmt as Node | undefined;
       if (grant) {
+        applyColumnRevoke(schema, grant);
         applyFunctionRevoke(schema, grant);
         continue;
       }
@@ -120,6 +166,7 @@ export async function buildSchema(root: string): Promise<Schema> {
           name: String(createPolicy.policy_name),
           command: String(createPolicy.cmd_name ?? "all"),
           usingScopedToUser: mentionsAuthUid(createPolicy.qual),
+          withCheckColumns: columnRefs(createPolicy.with_check),
           file: `supabase/migrations/${name}`,
           line: lineOf(sql, stmt_location),
         });

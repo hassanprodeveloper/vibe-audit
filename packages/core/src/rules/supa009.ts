@@ -9,7 +9,13 @@ export function supa009(schema: Schema): Finding[] {
     if (policy.command !== "update" && policy.command !== "all") continue;
     if (!policy.usingScopedToUser) continue;
     const table = schema.tables.find((t) => `${t.schema}.${t.name}` === policy.table);
-    const privileged = table?.columns.filter((c) => PRIVILEGED.includes(c)) ?? [];
+    if (schema.beforeUpdateTriggers.includes(policy.table)) continue;
+    const revoked = schema.revokedColumnUpdates
+      .filter((r) => r.table === policy.table && ["authenticated", "public"].includes(r.role))
+      .flatMap((r) => r.columns);
+    const privileged = (table?.columns.filter((c) => PRIVILEGED.includes(c)) ?? []).filter(
+      (c) => !revoked.includes(c) && !policy.withCheckColumns.includes(c),
+    );
     if (privileged.length === 0) continue;
     findings.push({
       ruleId: "SUPA-009",
