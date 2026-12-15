@@ -166,7 +166,7 @@ const rows: Row[] = [
     ".update(body) or .insert(body) with a service-role client in a route handler.",
     "Callers can set any column, including privileged ones.",
     ["A01:2025", "API3:2023"], ["CWE-915", "CWE-602"]],
-  ["NEXT-001", "Next.js version vulnerable to CVE-2025-29927", 3, "high", false,
+  ["NEXT-001", "Next.js version vulnerable to CVE-2025-29927", 3, "high", true,
     "A Next.js version older than 15.2.3, 14.2.25, 13.5.9 or 12.3.5.",
     "The middleware authorization bypass applies to those versions.",
     ["A06:2025"], ["CWE-285"]],
