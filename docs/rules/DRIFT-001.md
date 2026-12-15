@@ -12,6 +12,16 @@ A row level security policy exists in the live database but not in the committed
 
 The deployed access rules are not the ones in the repository, so reviews and CI checks of the migrations say nothing about what is actually exposed.
 
+## Severity and counterevidence
+
+**Why High.** The deployed access rules differ from the reviewed ones, so migration reviews miss the real exposure.
+
+**Strongest case against a finding.** The difference may be a deliberate hotfix, an extension-managed policy or an ordering artifact of how the introspection normalizes SQL.
+
+**Raise severity when:** The live-only policy is permissive on a sensitive table.
+
+**Lower severity, or dismiss, when:** The live policy is stricter than the migrations.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

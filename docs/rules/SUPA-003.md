@@ -12,6 +12,16 @@ A table with an owner column whose policy only checks auth.role() = 'authenticat
 
 Any signed-in user can read or change every other user's rows.
 
+## Severity and counterevidence
+
+**Why High.** Any signed-in user, which sign-up makes trivial, can read or change every other user's rows.
+
+**Strongest case against a finding.** A single-tenant or admin-only app where every authenticated user is trusted, or an owner check enforced in a separate policy or view.
+
+**Raise severity when:** Sign-up is open and the rows hold PII or money.
+
+**Lower severity, or dismiss, when:** Sign-up is closed and all users are staff, or another policy already checks ownership.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

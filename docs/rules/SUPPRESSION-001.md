@@ -12,6 +12,16 @@ An inline vibe-audit-ignore comment with no reason. It does not suppress anythin
 
 Silent suppressions hide real findings from reviewers.
 
+## Severity and counterevidence
+
+**Why Medium.** Silent suppressions hide findings from reviewers; the tool treats the comment as not suppressing.
+
+**Strongest case against a finding.** The comment may be a leftover from another tool that uses the same marker.
+
+**Raise severity when:** The suppressed rule is critical.
+
+**Lower severity, or dismiss, when:** The comment is unrelated to this tool.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

@@ -12,6 +12,16 @@ A SECURITY DEFINER function without a pinned search_path, or a view that bypasse
 
 Privileged code can be redirected to attacker-controlled objects.
 
+## Severity and counterevidence
+
+**Why High.** A privileged function can be redirected to attacker-controlled objects, but that needs a schema the attacker can create objects in.
+
+**Strongest case against a finding.** Functions run by trusted roles only, or with no unqualified object references, are not practically redirectable.
+
+**Raise severity when:** The function is callable by anon or authenticated and references unqualified tables.
+
+**Lower severity, or dismiss, when:** The function qualifies every object name or only trusted roles can call it.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

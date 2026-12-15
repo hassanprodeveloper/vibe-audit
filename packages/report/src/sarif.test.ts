@@ -35,6 +35,7 @@ describe("renderSarif", () => {
     expect(rule?.id).toBe("SUPA-008");
     expect(rule?.shortDescription?.text).toBeTruthy();
     expect(rule?.help?.text).toBeTruthy();
+    expect(rule?.help?.text).toContain("Counterevidence:");
     expect(rule?.properties?.["security-severity"]).toBe("9.5");
     expect(rule?.properties?.tags).toEqual(expect.arrayContaining(["security", "external/cwe/cwe-862"]));
     expect(rule?.defaultConfiguration?.level).toBe("error");

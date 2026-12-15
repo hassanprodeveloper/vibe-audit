@@ -12,6 +12,16 @@ A client-side credential comparison or a localStorage auth flag.
 
 Anyone can edit the flag or read the credential in the bundle.
 
+## Severity and counterevidence
+
+**Why High.** Anyone can edit the flag or read the credential in the bundle.
+
+**Strongest case against a finding.** The check may be only a UI convenience in front of a real server check.
+
+**Raise severity when:** The client check is the only gate in front of privileged data or actions.
+
+**Lower severity, or dismiss, when:** The server re-verifies every privileged request.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

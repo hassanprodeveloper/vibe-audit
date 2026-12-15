@@ -12,6 +12,16 @@ An Edge Function with verify_jwt = false and no in-code signature or shared-secr
 
 Anyone on the internet can invoke privileged server code.
 
+## Severity and counterevidence
+
+**Why High.** Anyone on the internet can invoke privileged server code, but harm depends on what the function does.
+
+**Strongest case against a finding.** The function may do nothing privileged, or may verify the caller in a helper the scan did not follow. Note that verify_jwt = true is also satisfied by the public anon key.
+
+**Raise severity when:** The function uses the service role to write money, credits or plans.
+
+**Lower severity, or dismiss, when:** The function is a public webhook that verifies its own signature, or does only public reads.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

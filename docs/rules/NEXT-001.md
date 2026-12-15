@@ -12,6 +12,16 @@ A Next.js version older than 15.2.3, 14.2.25, 13.5.9 or 12.3.5.
 
 The middleware authorization bypass applies to those versions.
 
+## Severity and counterevidence
+
+**Why High.** A published CVE with a known bypass of middleware authorization, but only if the app relies on middleware for auth.
+
+**Strongest case against a finding.** The deployed version may differ from the lockfile, the host may strip the bypass header, or auth may not rely on middleware.
+
+**Raise severity when:** Authorization is enforced only in middleware (see NEXT-002).
+
+**Lower severity, or dismiss, when:** The platform blocks the x-middleware-subrequest header or every handler checks auth itself.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

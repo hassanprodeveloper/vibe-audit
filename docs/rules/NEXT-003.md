@@ -12,6 +12,16 @@
 
 Callers can set any column, including privileged ones.
 
+## Severity and counterevidence
+
+**Why High.** A caller can set any column, including privileged ones, with the service role's reach.
+
+**Strongest case against a finding.** The body may be validated or filtered to an allowlist before it reaches the query.
+
+**Raise severity when:** The table has privileged columns such as role, plan or credits.
+
+**Lower severity, or dismiss, when:** The body is parsed with a strict schema that strips unknown keys.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

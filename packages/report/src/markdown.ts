@@ -12,6 +12,7 @@ const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? "" 
 const cell = (s: string): string => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
 const title = (f: Finding): string => getRuleMetadata(f.ruleId)?.title ?? f.ruleId;
 const loc = (f: Finding): string => `${f.file}:${f.line}`;
+const lowerFirst = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
 const SEVERITIES: Severity[] = ["critical", "high", "medium", "low"];
 
 function severityBreakdown(by: Record<Severity, number>): string {
@@ -30,6 +31,15 @@ function details(f: Finding, index: number): string {
     f.message,
   ];
   if (why) lines.push("", `**Why it matters.** ${why}`);
+  if (f.calibration) {
+    const c = f.calibration;
+    lines.push(
+      "",
+      `**Counterevidence.** ${c.counterevidence}`,
+      "",
+      `**Severity.** ${c.rationale} Raise it when: ${lowerFirst(c.raiseWhen)} Lower it when: ${lowerFirst(c.lowerWhen)}`,
+    );
+  }
   if (f.fix) lines.push("", `**Fix (${f.fix.type.toUpperCase()}):**`, "", "```" + (f.fix.type === "sql" ? "sql" : "ts"), f.fix.code, "```");
   if (refs.length) lines.push("", "**References:**", "", ...refs.map((r) => `- ${r}`));
   return lines.join("\n");

@@ -1,5 +1,5 @@
 import type * as Sarif from "sarif";
-import { fingerprint, getRuleMetadata, sortFindings, type Finding, type Severity } from "@vibe-audit/core";
+import { fingerprint, getCalibration, getRuleMetadata, sortFindings, type Finding, type Severity } from "@vibe-audit/core";
 import { TOOL_NAME, TOOL_VERSION } from "./report.js";
 
 const LEVEL: Record<Severity, "error" | "warning" | "note"> = { critical: "error", high: "error", medium: "warning", low: "note" };
@@ -13,13 +13,14 @@ export interface SarifOptions {
 
 function ruleDescriptor(id: string, severity: Severity, options: SarifOptions): Sarif.ReportingDescriptor {
   const meta = getRuleMetadata(id);
+  const cal = getCalibration(id);
   const cweTags = (meta?.standards.cwe ?? []).map((c) => /^CWE-\d+/.exec(c)?.[0]).filter((c): c is string => !!c).map((c) => `external/cwe/${c.toLowerCase()}`);
   const rule: Sarif.ReportingDescriptor = {
     id,
     name: meta?.title ?? id,
     shortDescription: { text: meta?.title ?? id },
     fullDescription: { text: meta?.description ?? id },
-    help: { text: [meta?.whyItMatters, meta?.description].filter(Boolean).join(" ") || id },
+    help: { text: [meta?.whyItMatters, meta?.description, cal && `Counterevidence: ${cal.counterevidence}`, cal && `Raise severity when: ${cal.raiseWhen}`, cal && `Lower severity when: ${cal.lowerWhen}`].filter(Boolean).join(" ") || id },
     defaultConfiguration: { level: LEVEL[meta?.severity ?? severity] },
     properties: { tags: ["security", ...cweTags], "security-severity": SECURITY_SEVERITY[meta?.severity ?? severity], precision: "high" },
   };
