@@ -185,10 +185,10 @@ importers:
 
   .:
     devDependencies:
-      '@hassanprodeveloper/core':
+      '@vibe-sentinel/core':
         specifier: workspace:*
         version: link:packages/core
-      '@hassanprodeveloper/report':
+      '@vibe-sentinel/report':
         specifier: workspace:*
         version: link:packages/report
       '@types/node':
@@ -209,16 +209,16 @@ importers:
 
   packages/cli:
     dependencies:
-      '@hassanprodeveloper/core':
+      '@vibe-sentinel/core':
         specifier: workspace:*
         version: link:../core
-      '@hassanprodeveloper/exploit':
+      '@vibe-sentinel/exploit':
         specifier: workspace:*
         version: link:../exploit
-      '@hassanprodeveloper/live':
+      '@vibe-sentinel/live':
         specifier: workspace:*
         version: link:../live
-      '@hassanprodeveloper/report':
+      '@vibe-sentinel/report':
         specifier: workspace:*
         version: link:../report
       commander:
@@ -252,7 +252,7 @@ importers:
 
   packages/live:
     dependencies:
-      '@hassanprodeveloper/core':
+      '@vibe-sentinel/core':
         specifier: workspace:*
         version: link:../core
       pg:
@@ -268,7 +268,7 @@ importers:
 
   packages/report:
     dependencies:
-      '@hassanprodeveloper/core':
+      '@vibe-sentinel/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:

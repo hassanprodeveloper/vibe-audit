@@ -1,6 +1,6 @@
 # fixed-lovable-saas
 
-The same app as `examples/vulnerable-lovable-saas` with every seeded issue fixed. Scanning it with `vibe-audit --all-rules` reports nothing at medium or above. One documented residual remains: a low-severity PAY-010 note (Tier 3), because the managed-style `payments-webhook` still picks its signing secret from a `?env=` parameter; sandbox events never grant and the environment is stored with the grant.
+The same app as `examples/vulnerable-lovable-saas` with every seeded issue fixed. Scanning it with `vibe-sentinel --all-rules` reports nothing at medium or above. One documented residual remains: a low-severity PAY-010 note (Tier 3), because the managed-style `payments-webhook` still picks its signing secret from a `?env=` parameter; sandbox events never grant and the environment is stored with the grant.
 
 This is an example for the scanner, not a certified-secure application: a clean static scan does not prove the absence of vulnerabilities, and nothing here was tested against a live Supabase or Stripe environment. All keys are placeholders. Do not deploy it unreviewed.
 

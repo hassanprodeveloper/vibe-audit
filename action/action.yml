@@ -1,6 +1,6 @@
-name: "Vibe Audit"
+name: "Vibe Sentinel"
 description: "Scan an AI-built SaaS repository for billing and entitlement integrity defects, upload SARIF to code scanning and gate the build by severity."
-author: "vibe-audit"
+author: "vibe-sentinel"
 branding:
   icon: "shield"
   color: "red"
@@ -19,11 +19,11 @@ inputs:
     required: false
     default: ""
   config:
-    description: "Path to a vibe-audit.config.json file. Defaults to the one in the scanned directory, if present."
+    description: "Path to a vibe-sentinel.config.json file. Defaults to the one in the scanned directory, if present."
     required: false
     default: ""
   version:
-    description: "Version of @hassanprodeveloper/cli to run with npx. Pin it for reproducible builds."
+    description: "Version of @vibe-sentinel/cli to run with npx. Pin it for reproducible builds."
     required: false
     default: "0.0.0"
   upload-sarif:
@@ -37,7 +37,7 @@ inputs:
   category:
     description: "Code scanning category, so several uploads in one workflow do not overwrite each other."
     required: false
-    default: "vibe-audit"
+    default: "vibe-sentinel"
   github-token:
     description: "Token used for the pull request comment."
     required: false
@@ -69,8 +69,8 @@ runs:
         args=("$SCAN_PATH" --fail-on none)
         if [ -n "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
         if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
-        sarif="$RUNNER_TEMP/vibe-audit.sarif"
-        npx -y @hassanprodeveloper/cli@"$VERSION" scan "${args[@]}" --format sarif --output "$sarif"
+        sarif="$RUNNER_TEMP/vibe-sentinel.sarif"
+        npx -y @vibe-sentinel/cli@"$VERSION" scan "${args[@]}" --format sarif --output "$sarif"
         echo "sarif-file=$sarif" >> "$GITHUB_OUTPUT"
 
     - name: Upload SARIF to code scanning
@@ -93,8 +93,8 @@ runs:
         args=("$SCAN_PATH" --fail-on none)
         if [ -n "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
         if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
-        summary="$RUNNER_TEMP/vibe-audit-summary.md"
-        npx -y @hassanprodeveloper/cli@"$VERSION" scan "${args[@]}" --format markdown --output "$summary"
+        summary="$RUNNER_TEMP/vibe-sentinel-summary.md"
+        npx -y @vibe-sentinel/cli@"$VERSION" scan "${args[@]}" --format markdown --output "$summary"
         cat "$summary" >> "$GITHUB_STEP_SUMMARY"
         echo "summary-file=$summary" >> "$GITHUB_OUTPUT"
 
@@ -122,4 +122,4 @@ runs:
         args=("$SCAN_PATH" --fail-on "$FAIL_ON")
         if [ -n "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
         if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
-        npx -y @hassanprodeveloper/cli@"$VERSION" scan "${args[@]}"
+        npx -y @vibe-sentinel/cli@"$VERSION" scan "${args[@]}"

@@ -6,7 +6,7 @@
 
 ## What it detects
 
-An inline vibe-audit-ignore comment with no reason. It does not suppress anything.
+An inline vibe-sentinel-ignore comment with no reason. It does not suppress anything.
 
 ## Why it matters
 
@@ -34,7 +34,7 @@ Findings include a concrete suggested fix where one is known.
 
 ## Configuration
 
-Disable or re-grade the rule in `vibe-audit.config.json`:
+Disable or re-grade the rule in `vibe-sentinel.config.json`:
 
 ```json
 {
@@ -49,9 +49,9 @@ Disable or re-grade the rule in `vibe-audit.config.json`:
 Suppress a single finding inline, with a required reason:
 
 ```sql
--- vibe-audit-ignore SUPPRESSION-001 explain why this is safe
+-- vibe-sentinel-ignore SUPPRESSION-001 explain why this is safe
 ```
 
 ```ts
-// vibe-audit-ignore SUPPRESSION-001 explain why this is safe
+// vibe-sentinel-ignore SUPPRESSION-001 explain why this is safe
 ```

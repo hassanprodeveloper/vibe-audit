@@ -4,7 +4,7 @@ Live mode reads the deployed Postgres schema, runs the same schema rules on it (
 reports drift between your migrations and the database (DRIFT-001 to DRIFT-004).
 
 ```
-vibe-audit scan . --db-url "$VIBE_AUDIT_DB_URL"
+vibe-sentinel scan . --db-url "$VIBE_SENTINEL_DB_URL"
 ```
 
 ## Safety
@@ -19,8 +19,8 @@ vibe-audit scan . --db-url "$VIBE_AUDIT_DB_URL"
 ## Create a read-only role
 
 ```sql
-create role vibe_audit_ro login password '<generate one>';
-grant usage on schema public to vibe_audit_ro;
+create role vibe_sentinel_ro login password '<generate one>';
+grant usage on schema public to vibe_sentinel_ro;
 -- No table privileges needed: the catalog queries only read pg_catalog.
 ```
 

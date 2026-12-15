@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Finding } from "@hassanprodeveloper/core";
+import type { Finding } from "@vibe-sentinel/core";
 import { buildReport, parseReport, renderJson, riskScore } from "./index.js";
 
 const f = (ruleId: string, severity: Finding["severity"], line = 1): Finding => ({
@@ -33,7 +33,7 @@ describe("JSON report", () => {
     expect(renderJson(buildReport([f("B", "critical"), f("A", "high")], []))).toBe(renderJson(buildReport([f("A", "high"), f("B", "critical")], [])));
   });
 
-  it("rejects input that is not a vibe-audit JSON report", () => {
+  it("rejects input that is not a vibe-sentinel JSON report", () => {
     expect(() => parseReport("not json")).toThrow(/report/);
     expect(() => parseReport(JSON.stringify({ schemaVersion: 2 }))).toThrow(/report/);
     expect(() => parseReport(JSON.stringify({ schemaVersion: 1, findings: "x" }))).toThrow(/report/);

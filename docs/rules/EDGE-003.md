@@ -36,7 +36,7 @@ Vulnerable and safe examples live in [`fixtures/edge-003`](../../fixtures/edge-0
 
 ## Configuration
 
-Disable or re-grade the rule in `vibe-audit.config.json`:
+Disable or re-grade the rule in `vibe-sentinel.config.json`:
 
 ```json
 {
@@ -51,9 +51,9 @@ Disable or re-grade the rule in `vibe-audit.config.json`:
 Suppress a single finding inline, with a required reason:
 
 ```sql
--- vibe-audit-ignore EDGE-003 explain why this is safe
+-- vibe-sentinel-ignore EDGE-003 explain why this is safe
 ```
 
 ```ts
-// vibe-audit-ignore EDGE-003 explain why this is safe
+// vibe-sentinel-ignore EDGE-003 explain why this is safe
 ```

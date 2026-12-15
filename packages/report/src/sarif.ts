@@ -1,5 +1,5 @@
 import type * as Sarif from "sarif";
-import { fingerprint, getCalibration, getRuleMetadata, sortFindings, type Finding, type Severity } from "@hassanprodeveloper/core";
+import { fingerprint, getCalibration, getRuleMetadata, sortFindings, type Finding, type Severity } from "@vibe-sentinel/core";
 import { TOOL_NAME, TOOL_VERSION } from "./report.js";
 
 const LEVEL: Record<Severity, "error" | "warning" | "note"> = { critical: "error", high: "error", medium: "warning", low: "note" };
@@ -31,7 +31,7 @@ function ruleDescriptor(id: string, severity: Severity, options: SarifOptions): 
 function fixFor(f: Finding, fp: string): Sarif.Fix | undefined {
   if (!f.fix) return undefined;
   // SQL fixes are new migrations (never an edit in the middle of an old one); TS fixes are suggested at the finding's line.
-  const uri = f.fix.type === "sql" ? `supabase/migrations/99990101000000_vibe_audit_${fp.slice(0, 8)}.sql` : f.file;
+  const uri = f.fix.type === "sql" ? `supabase/migrations/99990101000000_vibe_sentinel_${fp.slice(0, 8)}.sql` : f.file;
   const region: Sarif.Region = f.fix.type === "sql" ? { startLine: 1, startColumn: 1, endLine: 1, endColumn: 1 } : { startLine: f.line, startColumn: 1, endLine: f.line, endColumn: 1 };
   return {
     description: { text: `Suggested ${f.fix.type.toUpperCase()} fix:\n${f.fix.code}` },
@@ -53,7 +53,7 @@ export function renderSarif(findings: readonly Finding[], options: SarifOptions 
       level: LEVEL[f.severity],
       message: { text: f.message },
       locations: [{ physicalLocation: { artifactLocation: { uri: f.file, uriBaseId: "%SRCROOT%" }, region: { startLine: f.line } } }],
-      partialFingerprints: { "vibeAudit/v1": fp, primaryLocationLineHash: `${fp}:1` },
+      partialFingerprints: { "vibeSentinel/v1": fp, primaryLocationLineHash: `${fp}:1` },
       properties: { confidence: f.confidence, severity: f.severity },
     };
     const fix = fixFor(f, fp);

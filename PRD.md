@@ -1,6 +1,6 @@
 # PRD: Billing and Entitlement Integrity Scanner for AI-Built SaaS
 
-**Working name:** `vibe-audit-cli` (rename pending; `vibe-audit` is taken on npm, see section 14)
+**Working name:** `vibe-sentinel-cli` (rename pending; `vibe-sentinel` is taken on npm, see section 14)
 
 | | |
 |---|---|
@@ -184,7 +184,7 @@ Must scan Next route handlers **and** Deno Edge Functions (`supabase/functions/*
 ### 7.7 Output, configuration and reporting
 - **Formats:** `pretty`, `json`, `sarif`, `markdown`.
 - **Finding schema:** `id`, `ruleId`, `severity`, `confidence`, `file`, `line`, redacted `snippet`, `message`, `whyItMatters`, `fix`, `references` (OWASP, CWE per `research/02`).
-- **Config:** `vibe-audit.config.ts`/`.json`: enable/disable rules, severity overrides, ignores, profile override; inline suppression requires a reason.
+- **Config:** `vibe-sentinel.config.ts`/`.json`: enable/disable rules, severity overrides, ignores, profile override; inline suppression requires a reason.
 - **Baseline:** existing debt doesn't fail CI; new findings do.
 - **Exit codes:** 0 clean, 1 findings at or above `--fail-on`, 2 tool error.
 - **Report (`--format markdown`) as audit artifact:** executive summary, risk score, findings table, per-finding evidence, repro (for example an anon-key probe) and fix SQL/TS, before/after comparison. Built so agencies and founders can hand it over.
@@ -295,7 +295,7 @@ The owner decided the billing-integrity positioning. Items below were not decide
 
 | # | Question | Default in this draft |
 |---|---|---|
-| 1 | **Name** (`vibe-audit` taken on npm; `vibe-audit-cli` unpublished 2026-06-15, reclaimability unverified) | Working name; decide in slice 0 |
+| 1 | **Name** (`vibe-sentinel` taken on npm; `vibe-sentinel-cli` unpublished 2026-06-15, reclaimability unverified) | Working name; decide in slice 0 |
 | 2 | **Scope** | Lovable (Vite + Edge Functions and TanStack Start), Bolt Edge-Function webhooks and Next.js all in v1 |
 | 3 | **v2 stack candidates** | Firestore rules and Base44 (Base44 uses a managed backend with `base44/` entities and `@base44/sdk`, so Supabase rules don't apply). Convex, Auth.js, MongoDB builders, Lemon Squeezy and Paddle stay out unless evidence appears |
 | 4 | **Exploit harness** | Slice 9 |

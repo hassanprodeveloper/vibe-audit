@@ -1,4 +1,4 @@
-import { loadMigrationSchema, type Diagnostic, type Finding } from "@hassanprodeveloper/core";
+import { loadMigrationSchema, type Diagnostic, type Finding } from "@vibe-sentinel/core";
 import { connect, redact } from "./connect.js";
 import { detectDrift } from "./drift.js";
 import { liveFindings } from "./findings.js";

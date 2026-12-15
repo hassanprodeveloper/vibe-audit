@@ -1,6 +1,6 @@
 # Security policy
 
-## Reporting a vulnerability in vibe-audit
+## Reporting a vulnerability in vibe-sentinel
 
 If you find a security problem in this tool itself (for example a path traversal when scanning a hostile repository, a crash or code execution triggered by a crafted file, or a secret leaking into a report), please report it privately and do not open a public issue.
 

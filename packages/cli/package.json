@@ -1,5 +1,5 @@
 {
-  "name": "@hassanprodeveloper/cli",
+  "name": "@vibe-sentinel/cli",
   "version": "0.1.0",
   "description": "CLI that statically scans Supabase-backed SaaS projects for entitlement, credit and access-control defects, with file and line evidence and fixes.",
   "keywords": [
@@ -20,19 +20,19 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hassanprodeveloper/vibe-audit.git",
+    "url": "git+https://github.com/hassanprodeveloper/vibe-sentinel.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://github.com/hassanprodeveloper/vibe-audit#readme",
+  "homepage": "https://github.com/hassanprodeveloper/vibe-sentinel#readme",
   "bugs": {
-    "url": "https://github.com/hassanprodeveloper/vibe-audit/issues"
+    "url": "https://github.com/hassanprodeveloper/vibe-sentinel/issues"
   },
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "bin": {
-    "vibe-audit": "./dist/index.mjs"
+    "vibe-sentinel": "./dist/index.mjs"
   },
   "files": [
     "dist",
@@ -46,11 +46,11 @@
     "build": "tsdown src/index.ts --format esm --no-clean"
   },
   "dependencies": {
-    "@hassanprodeveloper/core": "workspace:*",
-    "@hassanprodeveloper/live": "workspace:*",
-    "@hassanprodeveloper/exploit": "workspace:*",
+    "@vibe-sentinel/core": "workspace:*",
+    "@vibe-sentinel/live": "workspace:*",
+    "@vibe-sentinel/exploit": "workspace:*",
     "commander": "^15.1.0",
-    "@hassanprodeveloper/report": "workspace:*"
+    "@vibe-sentinel/report": "workspace:*"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.0"

@@ -35,7 +35,7 @@ Vulnerable and safe examples live in [`fixtures/auth-001`](../../fixtures/auth-0
 
 ## Configuration
 
-Disable or re-grade the rule in `vibe-audit.config.json`:
+Disable or re-grade the rule in `vibe-sentinel.config.json`:
 
 ```json
 {
@@ -50,9 +50,9 @@ Disable or re-grade the rule in `vibe-audit.config.json`:
 Suppress a single finding inline, with a required reason:
 
 ```sql
--- vibe-audit-ignore AUTH-001 explain why this is safe
+-- vibe-sentinel-ignore AUTH-001 explain why this is safe
 ```
 
 ```ts
-// vibe-audit-ignore AUTH-001 explain why this is safe
+// vibe-sentinel-ignore AUTH-001 explain why this is safe
 ```

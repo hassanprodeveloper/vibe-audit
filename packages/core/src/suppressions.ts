@@ -3,7 +3,7 @@ import type { Finding } from "./types.js";
 
 export const SUPPRESSION_RULE_ID = "SUPPRESSION-001";
 
-const DIRECTIVE = /^(.*?)(?:--|\/\/)\s*vibe-audit-ignore\s+([A-Za-z]+-\d+)\b\s*(.*?)\s*$/;
+const DIRECTIVE = /^(.*?)(?:--|\/\/)\s*vibe-sentinel-ignore\s+([A-Za-z]+-\d+)\b\s*(.*?)\s*$/;
 
 interface Directive { line: number; ruleId: string; reason: string }
 
@@ -29,8 +29,8 @@ function targetLine(lines: string[], d: Directive): number[] {
 }
 
 /**
- * Applies inline suppressions of the form `-- vibe-audit-ignore RULE-ID reason` (SQL) or
- * `// vibe-audit-ignore RULE-ID reason` (TypeScript). A reason is required; a suppression without
+ * Applies inline suppressions of the form `-- vibe-sentinel-ignore RULE-ID reason` (SQL) or
+ * `// vibe-sentinel-ignore RULE-ID reason` (TypeScript). A reason is required; a suppression without
  * one does not suppress and is itself reported as SUPPRESSION-001.
  *
  * `readSource` returns the text of a file relative to the scan root. `extraFiles` lists additional
@@ -54,7 +54,7 @@ export function applySuppressions(
       if (d.reason === "") {
         meta.push({
           ruleId: SUPPRESSION_RULE_ID, severity: "medium", confidence: "high", file, line: d.line,
-          message: `Suppression of ${d.ruleId} has no reason, so it is ignored. Write "vibe-audit-ignore ${d.ruleId} <why this is safe>".`,
+          message: `Suppression of ${d.ruleId} has no reason, so it is ignored. Write "vibe-sentinel-ignore ${d.ruleId} <why this is safe>".`,
         });
         continue;
       }

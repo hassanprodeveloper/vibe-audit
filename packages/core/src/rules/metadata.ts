@@ -200,7 +200,7 @@ const rows: Row[] = [
     ["A08:2025"], ["CWE-345"]],
   // Meta rules produced by the tool itself
   ["SUPPRESSION-001", "Suppression without a reason", 1, "medium", true,
-    "An inline vibe-audit-ignore comment with no reason. It does not suppress anything.",
+    "An inline vibe-sentinel-ignore comment with no reason. It does not suppress anything.",
     "Silent suppressions hide real findings from reviewers.",
     [], []],
   // 7.8 Drift between migrations and the live database (slice 9, `scan --db-url`)

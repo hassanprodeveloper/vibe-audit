@@ -1,13 +1,13 @@
-# Vibe Audit GitHub Action
+# Vibe Sentinel GitHub Action
 
-Runs the `vibe-audit` scanner on your repository, uploads the results to GitHub code scanning as SARIF, writes a job summary, optionally comments on pull requests, and fails the job when findings reach a severity threshold.
+Runs the `vibe-sentinel` scanner on your repository, uploads the results to GitHub code scanning as SARIF, writes a job summary, optionally comments on pull requests, and fails the job when findings reach a severity threshold.
 
-This is a composite action: it installs Node 22 and runs a pinned `npx -y @hassanprodeveloper/cli@<version>`. Nothing is bundled or committed.
+This is a composite action: it installs Node 22 and runs a pinned `npx -y @vibe-sentinel/cli@<version>`. Nothing is bundled or committed.
 
 ## Usage
 
 ```yaml
-name: Vibe Audit
+name: Vibe Sentinel
 on:
   pull_request:
   push:
@@ -23,15 +23,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: OWNER/vibe-audit-cli/action@v0
+      - uses: hassanprodeveloper/vibe-sentinel/action@v0
         with:
           version: "0.0.0"      # pin the CLI version
           fail-on: high
-          baseline: vibe-audit-baseline.json
+          baseline: vibe-sentinel-baseline.json
           pr-comment: "true"
 ```
 
-Replace `OWNER/vibe-audit-cli` with the repository that hosts this action once it is published.
+Replace `hassanprodeveloper/vibe-sentinel` with the repository that hosts this action once it is published.
 
 ## Inputs
 
@@ -39,12 +39,12 @@ Replace `OWNER/vibe-audit-cli` with the repository that hosts this action once i
 |---|---|---|
 | `path` | `.` | Directory to scan. |
 | `fail-on` | `high` | Lowest severity that fails the job: `critical`, `high`, `medium`, `low` or `none`. |
-| `baseline` | none | Baseline file from `vibe-audit scan --write-baseline`. Findings in it do not fail the job and are not uploaded. |
-| `config` | none | Config file. Defaults to `vibe-audit.config.json` in the scanned directory. |
-| `version` | pinned in `action.yml` | Version of `@hassanprodeveloper/cli` to run. Pin it. |
+| `baseline` | none | Baseline file from `vibe-sentinel scan --write-baseline`. Findings in it do not fail the job and are not uploaded. |
+| `config` | none | Config file. Defaults to `vibe-sentinel.config.json` in the scanned directory. |
+| `version` | pinned in `action.yml` | Version of `@vibe-sentinel/cli` to run. Pin it. |
 | `upload-sarif` | `true` | Upload SARIF to code scanning. |
 | `pr-comment` | `false` | Post or update a summary comment on pull requests. |
-| `category` | `vibe-audit` | Code scanning category. Use distinct values if you run the action more than once. |
+| `category` | `vibe-sentinel` | Code scanning category. Use distinct values if you run the action more than once. |
 | `github-token` | `github.token` | Token used for the PR comment. |
 
 Output: `sarif-file`, the path of the generated SARIF file.

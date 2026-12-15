@@ -1,4 +1,4 @@
-import { sortFindings } from "@hassanprodeveloper/core";
+import { sortFindings } from "@vibe-sentinel/core";
 import type { ScanReport } from "./report.js";
 
 /** Plain-text terminal report (no colors, so output is stable in CI logs). */

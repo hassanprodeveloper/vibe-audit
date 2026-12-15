@@ -4,7 +4,7 @@ import { getRuleMetadata } from "./rules/metadata.js";
 
 export type Profile = "lovable" | "bolt" | "next" | "cursor";
 
-/** Contents of `vibe-audit.config.json`. */
+/** Contents of `vibe-sentinel.config.json`. */
 export interface Config {
   /** Per-rule switches. A rule is enabled unless `enabled: false`. */
   rules?: Record<string, { enabled?: boolean; severity?: Severity }>;

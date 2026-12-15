@@ -1,7 +1,7 @@
 {
-  "name": "@hassanprodeveloper/core",
+  "name": "@vibe-sentinel/core",
   "version": "0.1.0",
-  "description": "Scanner engine and rule catalog for vibe-audit: project file loading, AST and SQL analysis, config, baseline and finding model.",
+  "description": "Scanner engine and rule catalog for vibe-sentinel: project file loading, AST and SQL analysis, config, baseline and finding model.",
   "keywords": [
     "security",
     "audit",
@@ -12,12 +12,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hassanprodeveloper/vibe-audit.git",
+    "url": "git+https://github.com/hassanprodeveloper/vibe-sentinel.git",
     "directory": "packages/core"
   },
-  "homepage": "https://github.com/hassanprodeveloper/vibe-audit#readme",
+  "homepage": "https://github.com/hassanprodeveloper/vibe-sentinel#readme",
   "bugs": {
-    "url": "https://github.com/hassanprodeveloper/vibe-audit/issues"
+    "url": "https://github.com/hassanprodeveloper/vibe-sentinel/issues"
   },
   "type": "module",
   "engines": {

@@ -1,7 +1,7 @@
 {
-  "name": "@hassanprodeveloper/live",
+  "name": "@vibe-sentinel/live",
   "version": "0.1.0",
-  "description": "Opt-in read-only database introspection for vibe-audit, detecting drift between the live Postgres schema and the repository.",
+  "description": "Opt-in read-only database introspection for vibe-sentinel, detecting drift between the live Postgres schema and the repository.",
   "keywords": [
     "supabase",
     "postgres",
@@ -12,12 +12,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hassanprodeveloper/vibe-audit.git",
+    "url": "git+https://github.com/hassanprodeveloper/vibe-sentinel.git",
     "directory": "packages/live"
   },
-  "homepage": "https://github.com/hassanprodeveloper/vibe-audit#readme",
+  "homepage": "https://github.com/hassanprodeveloper/vibe-sentinel#readme",
   "bugs": {
-    "url": "https://github.com/hassanprodeveloper/vibe-audit/issues"
+    "url": "https://github.com/hassanprodeveloper/vibe-sentinel/issues"
   },
   "type": "module",
   "engines": {
@@ -42,7 +42,7 @@
     "build": "tsdown src/index.ts --format esm --no-clean --dts"
   },
   "dependencies": {
-    "@hassanprodeveloper/core": "workspace:*",
+    "@vibe-sentinel/core": "workspace:*",
     "pg": "^8.13.0"
   },
   "devDependencies": {

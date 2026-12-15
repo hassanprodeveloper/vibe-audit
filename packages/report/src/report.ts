@@ -1,6 +1,6 @@
-import { fingerprint, sortFindings, type Diagnostic, type Finding, type Severity } from "@hassanprodeveloper/core";
+import { fingerprint, sortFindings, type Diagnostic, type Finding, type Severity } from "@vibe-sentinel/core";
 
-export const TOOL_NAME = "vibe-audit";
+export const TOOL_NAME = "vibe-sentinel";
 export const TOOL_VERSION = "0.0.0";
 
 /**
@@ -45,11 +45,11 @@ export function parseReport(text: string): ScanReport {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error("not a vibe-audit JSON report: invalid JSON");
+    throw new Error("not a vibe-sentinel JSON report: invalid JSON");
   }
   const r = data as Partial<ScanReport> | null;
   if (!r || r.schemaVersion !== 1 || !Array.isArray(r.findings) || !r.summary) {
-    throw new Error("not a vibe-audit JSON report (expected schemaVersion 1 from `scan --format json`)");
+    throw new Error("not a vibe-sentinel JSON report (expected schemaVersion 1 from `scan --format json`)");
   }
   return { ...(r as ScanReport), diagnostics: r.diagnostics ?? [] };
 }

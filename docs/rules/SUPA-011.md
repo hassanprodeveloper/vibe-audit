@@ -36,7 +36,7 @@ Vulnerable and safe examples live in [`fixtures/supa-011`](../../fixtures/supa-0
 
 ## Configuration
 
-Disable or re-grade the rule in `vibe-audit.config.json`:
+Disable or re-grade the rule in `vibe-sentinel.config.json`:
 
 ```json
 {
@@ -51,9 +51,9 @@ Disable or re-grade the rule in `vibe-audit.config.json`:
 Suppress a single finding inline, with a required reason:
 
 ```sql
--- vibe-audit-ignore SUPA-011 explain why this is safe
+-- vibe-sentinel-ignore SUPA-011 explain why this is safe
 ```
 
 ```ts
-// vibe-audit-ignore SUPA-011 explain why this is safe
+// vibe-sentinel-ignore SUPA-011 explain why this is safe
 ```

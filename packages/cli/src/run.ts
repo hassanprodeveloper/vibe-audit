@@ -5,11 +5,11 @@ import { join, resolve } from "node:path";
 import {
   applyBaseline, applyConfig, applySuppressions, createBaseline, parseBaseline, parseConfig, scanWithDiagnostics, sortFindings,
   type Config, type Finding, type Severity,
-} from "@hassanprodeveloper/core";
+} from "@vibe-sentinel/core";
 import {
   TOOL_VERSION, buildReport, compareReports, parseReport, renderComparisonMarkdown, renderJson, renderMarkdown, renderPretty, renderSarif,
-} from "@hassanprodeveloper/report";
-import { scanLive, redact, type Queryable } from "@hassanprodeveloper/live";
+} from "@vibe-sentinel/report";
+import { scanLive, redact, type Queryable } from "@vibe-sentinel/live";
 import { SEVERITY_RANK } from "./severity.js";
 
 export interface Io {
@@ -25,7 +25,7 @@ export interface Io {
 const FORMATS = ["pretty", "json", "sarif", "markdown"] as const;
 type Format = (typeof FORMATS)[number];
 const FAIL_ON = ["critical", "high", "medium", "low", "none"] as const;
-const CONFIG_NAME = "vibe-audit.config.json";
+const CONFIG_NAME = "vibe-sentinel.config.json";
 const SOURCE_EXTENSIONS = /\.(sql|ts|tsx|js|jsx|mjs|cjs)$/;
 const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".next", "coverage"]);
 
@@ -91,7 +91,7 @@ async function scanCommand(path: string, opts: { format: string; failOn: string;
     if (gitleaksReport) throw new ToolError(`invalid gitleaks report ${opts.gitleaksReport}: ${(error as Error).message}`);
     throw error;
   }
-  const dbUrl = opts.dbUrl ?? (io.env ?? process.env).VIBE_AUDIT_DB_URL;
+  const dbUrl = opts.dbUrl ?? (io.env ?? process.env).VIBE_SENTINEL_DB_URL;
   if (dbUrl) {
     try {
       const live = await scanLive({ root, url: dbUrl, allowPrivilegedRole: opts.allowPrivilegedRole === true, ...(io.liveDb ? { db: io.liveDb } : {}) });
@@ -175,7 +175,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
   let code = 0;
   const program = new Command();
   program
-    .name("vibe-audit")
+    .name("vibe-sentinel")
     .description("Billing and entitlement integrity scanner for AI-built SaaS")
     .version(TOOL_VERSION)
     .exitOverride()
@@ -193,7 +193,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
     .option("--all-rules", "also run Tier 3 rules that are off by default (config can still disable a rule)")
     .option("--gitleaks-report <file>", "ingest a gitleaks JSON or SARIF report as SEC-001 findings (gitleaks is not run)")
     .option("-o, --output <file>", "write the report to a file instead of stdout")
-    .option("--db-url <url>", "also introspect a live Postgres database, read-only, and report drift (env: VIBE_AUDIT_DB_URL)")
+    .option("--db-url <url>", "also introspect a live Postgres database, read-only, and report drift (env: VIBE_SENTINEL_DB_URL)")
     .option("--allow-privileged-role", "let --db-url connect as a superuser, BYPASSRLS or write-capable role")
     .action(async (path: string, opts) => {
       code = await scanCommand(path, opts, io);
@@ -219,7 +219,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
     .helpOption(false)
     .action(async (args: string[]) => {
       // Loaded on demand so `scan` never touches the harness.
-      const { runExploit } = await import("@hassanprodeveloper/exploit");
+      const { runExploit } = await import("@vibe-sentinel/exploit");
       code = await runExploit(args, { stdout: io.stdout, stderr: io.stderr, ...(io.env ? { env: io.env } : {}) });
     });
 
@@ -227,7 +227,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
     await program.parseAsync(argv, { from: "user" });
   } catch (error) {
     if (error instanceof CommanderError) return error.exitCode === 0 ? 0 : 2;
-    io.stderr(`vibe-audit: ${error instanceof Error ? error.message : String(error)}\n`);
+    io.stderr(`vibe-sentinel: ${error instanceof Error ? error.message : String(error)}\n`);
     return 2;
   }
   return code;

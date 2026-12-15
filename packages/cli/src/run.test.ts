@@ -81,7 +81,7 @@ describe("scan", () => {
 describe("--fail-on", () => {
   it("exits 0 when all findings are below the threshold and 1 when at or above", async () => {
     const dir = await project("supa-008/vulnerable");
-    await writeFile(join(dir, "vibe-audit.config.json"), JSON.stringify({ rules: { "SUPA-008": { severity: "medium" } } }));
+    await writeFile(join(dir, "vibe-sentinel.config.json"), JSON.stringify({ rules: { "SUPA-008": { severity: "medium" } } }));
     expect((await cli("scan", dir, "--fail-on", "high")).code).toBe(0);
     expect((await cli("scan", dir, "--fail-on", "medium")).code).toBe(1);
     expect((await cli("scan", dir, "--fail-on", "none")).code).toBe(0);
@@ -91,24 +91,24 @@ describe("--fail-on", () => {
 describe("config file", () => {
   it("disables rules and applies ignore globs", async () => {
     const dir = await project("supa-008/vulnerable");
-    await writeFile(join(dir, "vibe-audit.config.json"), JSON.stringify({ rules: { "SUPA-008": { enabled: false } } }));
+    await writeFile(join(dir, "vibe-sentinel.config.json"), JSON.stringify({ rules: { "SUPA-008": { enabled: false } } }));
     expect((await cli("scan", dir)).code).toBe(0);
-    await writeFile(join(dir, "vibe-audit.config.json"), JSON.stringify({ ignore: ["supabase/migrations/**"] }));
+    await writeFile(join(dir, "vibe-sentinel.config.json"), JSON.stringify({ ignore: ["supabase/migrations/**"] }));
     expect((await cli("scan", dir)).code).toBe(0);
   });
 
   it("reports severity overrides in the output", async () => {
     const dir = await project("supa-008/vulnerable");
-    await writeFile(join(dir, "vibe-audit.config.json"), JSON.stringify({ rules: { "SUPA-008": { severity: "low" } } }));
+    await writeFile(join(dir, "vibe-sentinel.config.json"), JSON.stringify({ rules: { "SUPA-008": { severity: "low" } } }));
     expect(JSON.parse((await cli("scan", dir, "--format", "json")).stdout).findings[0].severity).toBe("low");
   });
 
   it("exits 2 on an invalid config", async () => {
     const dir = await project("supa-008/vulnerable");
-    await writeFile(join(dir, "vibe-audit.config.json"), JSON.stringify({ rules: { "SUPA-008": { severity: "urgent" } } }));
+    await writeFile(join(dir, "vibe-sentinel.config.json"), JSON.stringify({ rules: { "SUPA-008": { severity: "urgent" } } }));
     const r = await cli("scan", dir);
     expect(r.code).toBe(2);
-    expect(r.stderr).toMatch(/vibe-audit.config.json/);
+    expect(r.stderr).toMatch(/vibe-sentinel.config.json/);
   });
 
   it("accepts an explicit --config path", async () => {
@@ -129,14 +129,14 @@ describe("inline suppressions", () => {
   }
 
   it("suppresses a finding when a reason is given", async () => {
-    const dir = await withComment("-- vibe-audit-ignore SUPA-008 only called by the nightly job");
+    const dir = await withComment("-- vibe-sentinel-ignore SUPA-008 only called by the nightly job");
     const r = await cli("scan", dir, "--format", "json");
     expect(JSON.parse(r.stdout).findings).toEqual([]);
     expect(r.code).toBe(0);
   });
 
   it("reports a suppression without a reason and keeps the finding", async () => {
-    const dir = await withComment("-- vibe-audit-ignore SUPA-008");
+    const dir = await withComment("-- vibe-sentinel-ignore SUPA-008");
     const r = await cli("scan", dir, "--format", "json");
     expect(JSON.parse(r.stdout).findings.map((f: { ruleId: string }) => f.ruleId).sort()).toEqual(["SUPA-008", "SUPPRESSION-001"]);
     expect(r.code).toBe(1);
@@ -194,7 +194,7 @@ describe("report", () => {
     expect(r.stdout).toMatch(/## Resolved \(1\)/);
   });
 
-  it("exits 2 when an input is not a vibe-audit report", async () => {
+  it("exits 2 when an input is not a vibe-sentinel report", async () => {
     const bad = join(await mkdtemp(join(tmpdir(), "va-rep-")), "x.json");
     await writeFile(bad, "{}");
     expect((await cli("report", bad)).code).toBe(2);
@@ -231,7 +231,7 @@ describe("Tier 3 rules (defaultEnabled)", () => {
 
   it("shows a Tier 3 rule that the config enables", async () => {
     const dir = await project("input-001/vulnerable");
-    await writeFile(join(dir, "vibe-audit.config.json"), JSON.stringify({ rules: { "INPUT-001": { enabled: true } } }));
+    await writeFile(join(dir, "vibe-sentinel.config.json"), JSON.stringify({ rules: { "INPUT-001": { enabled: true } } }));
     const r = await cli("scan", dir, "--format", "json");
     expect(JSON.parse(r.stdout).findings.map((f: { ruleId: string }) => f.ruleId)).toContain("INPUT-001");
   });

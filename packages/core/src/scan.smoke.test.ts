@@ -13,7 +13,7 @@ async function put(rel: string, text: string): Promise<void> {
 }
 
 beforeAll(async () => {
-  root = await mkdtemp(join(tmpdir(), "vibe-audit-smoke-"));
+  root = await mkdtemp(join(tmpdir(), "vibe-sentinel-smoke-"));
   await put("package.json", JSON.stringify({ dependencies: { next: "16.0.0" } }));
   await put("lib/auth.ts", `export async function requireUser(req: Request) { return supabase.auth.getUser(req.headers.get("authorization") ?? ""); }\n`);
   for (let i = 0; i < FILES; i++) {

@@ -57,7 +57,7 @@ export async function sanitizeMigrations(root: string): Promise<Sanitized> {
   }
 
   if (rewritten.size === 0) return { root, diagnostics };
-  const tmp = await mkdtemp(join(tmpdir(), "vibe-audit-"));
+  const tmp = await mkdtemp(join(tmpdir(), "vibe-sentinel-"));
   for (const extra of ["supabase/config.toml", "package.json"]) {
     const text = await readFile(join(root, extra), "utf8").catch(() => undefined);
     if (text !== undefined) {

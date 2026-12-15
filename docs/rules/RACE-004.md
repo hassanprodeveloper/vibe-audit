@@ -25,7 +25,7 @@ Not available yet: this rule is in the catalog (PRD section 7) but has no implem
 
 ## Configuration
 
-Disable or re-grade the rule in `vibe-audit.config.json`:
+Disable or re-grade the rule in `vibe-sentinel.config.json`:
 
 ```json
 {
@@ -40,9 +40,9 @@ Disable or re-grade the rule in `vibe-audit.config.json`:
 Suppress a single finding inline, with a required reason:
 
 ```sql
--- vibe-audit-ignore RACE-004 explain why this is safe
+-- vibe-sentinel-ignore RACE-004 explain why this is safe
 ```
 
 ```ts
-// vibe-audit-ignore RACE-004 explain why this is safe
+// vibe-sentinel-ignore RACE-004 explain why this is safe
 ```

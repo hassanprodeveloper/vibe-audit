@@ -1,7 +1,7 @@
 # vulnerable-lovable-saas
 
 > **WARNING: DELIBERATELY VULNERABLE. DO NOT DEPLOY.**
-> This app exists only to be scanned by `vibe-audit`. Every issue in it is intentional. Do not run it against a real Supabase project, do not connect a real Stripe account or LLM key, and do not copy its code into a product. All keys in this directory are fake placeholders. The app makes no network calls when scanned.
+> This app exists only to be scanned by `vibe-sentinel`. Every issue in it is intentional. Do not run it against a real Supabase project, do not connect a real Stripe account or LLM key, and do not copy its code into a product. All keys in this directory are fake placeholders. The app makes no network calls when scanned.
 
 A small Lovable-style SaaS: Vite, React and TypeScript on the front end, Supabase for data and auth, Deno Edge Functions for Stripe checkout, the Stripe webhook and an LLM chat route. Users buy credits and plans.
 

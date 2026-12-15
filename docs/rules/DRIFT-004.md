@@ -36,7 +36,7 @@ Findings include a concrete suggested fix where one is known.
 
 ## Configuration
 
-Disable or re-grade the rule in `vibe-audit.config.json`:
+Disable or re-grade the rule in `vibe-sentinel.config.json`:
 
 ```json
 {
@@ -51,9 +51,9 @@ Disable or re-grade the rule in `vibe-audit.config.json`:
 Suppress a single finding inline, with a required reason:
 
 ```sql
--- vibe-audit-ignore DRIFT-004 explain why this is safe
+-- vibe-sentinel-ignore DRIFT-004 explain why this is safe
 ```
 
 ```ts
-// vibe-audit-ignore DRIFT-004 explain why this is safe
+// vibe-sentinel-ignore DRIFT-004 explain why this is safe
 ```

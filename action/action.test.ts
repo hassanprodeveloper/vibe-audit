@@ -43,7 +43,7 @@ describe("action.yml", () => {
 
   it("runs the CLI through a version-pinned npx and writes SARIF", () => {
     const scan = action.runs.steps.find((s) => s.run?.includes("--format sarif"));
-    expect(scan?.run).toMatch(/npx -y @hassanprodeveloper\/cli@"?\$\{?VERSION/);
+    expect(scan?.run).toMatch(/npx -y @vibe-sentinel\/cli@"?\$\{?VERSION/);
     expect(scan?.env?.VERSION).toBe("${{ inputs.version }}");
   });
 

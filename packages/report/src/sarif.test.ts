@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scan, type Finding } from "@hassanprodeveloper/core";
+import { scan, type Finding } from "@vibe-sentinel/core";
 import { fileURLToPath } from "node:url";
 import { renderSarif } from "./index.js";
 
@@ -13,7 +13,7 @@ describe("renderSarif", () => {
     expect(log.version).toBe("2.1.0");
     expect(log.$schema).toMatch(/sarif-schema-2\.1\.0\.json$/);
     expect(log.runs).toHaveLength(1);
-    expect(log.runs[0]?.tool.driver.name).toBe("vibe-audit");
+    expect(log.runs[0]?.tool.driver.name).toBe("vibe-sentinel");
   });
 
   it("maps a finding to a result with location, level and fingerprints", async () => {
@@ -25,7 +25,7 @@ describe("renderSarif", () => {
       locations: [{ physicalLocation: { artifactLocation: { uri: "supabase/migrations/20250101000000_credits.sql", uriBaseId: "%SRCROOT%" }, region: { startLine: 6 } } }],
     });
     expect(result?.message.text).toMatch(/add_credits/);
-    expect(result?.partialFingerprints?.["vibeAudit/v1"]).toMatch(/^[0-9a-f]{32}$/);
+    expect(result?.partialFingerprints?.["vibeSentinel/v1"]).toMatch(/^[0-9a-f]{32}$/);
     expect(result?.partialFingerprints?.primaryLocationLineHash).toMatch(/^[0-9a-f]{32}:1$/);
   });
 

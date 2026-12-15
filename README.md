@@ -1,8 +1,8 @@
-# vibe-audit
+# vibe-sentinel
 
 **The CI check for how AI-built apps lose money and entitlements.**
 
-`vibe-audit` statically scans Supabase-backed SaaS projects (the layouts Lovable, Bolt and Next.js produce) for defects that let users take credits, plans, roles or data they are not entitled to. Every finding has file and line evidence, a severity, a confidence level and a concrete fix.
+`vibe-sentinel` statically scans Supabase-backed SaaS projects (the layouts Lovable, Bolt and Next.js produce) for defects that let users take credits, plans, roles or data they are not entitled to. Every finding has file and line evidence, a severity, a confidence level and a concrete fix.
 
 > Status: early. The scanner, output formats, config, baseline and GitHub Action are implemented, and so are the rules marked Implemented in the [rules table](#rules). Rules marked Planned are in the catalog but report nothing yet. Tier 3 rules are implemented but off by default; run them with `--all-rules` (NEXT-001 is a Tier 3 rule that is on by default). The package is not published to npm yet, and the project name is not final.
 
@@ -29,13 +29,13 @@ pnpm run build
 node packages/cli/dist/index.mjs scan path/to/your-project
 ```
 
-Once published, the same commands will work as `npx @hassanprodeveloper/cli scan .`.
+Once published, the same commands will work as `npx @vibe-sentinel/cli scan .`.
 
 ## Usage
 
 ```sh
-vibe-audit scan [path] [options]
-vibe-audit report [input.json] [--before a.json --after b.json] [options]
+vibe-sentinel scan [path] [options]
+vibe-sentinel report [input.json] [--before a.json --after b.json] [options]
 ```
 
 `scan` options:
@@ -44,7 +44,7 @@ vibe-audit report [input.json] [--before a.json --after b.json] [options]
 |---|---|
 | `--format pretty\|json\|sarif\|markdown` | Output format. Default `pretty`. |
 | `--fail-on critical\|high\|medium\|low\|none` | Lowest severity that makes the exit code 1. Default `low` (any finding). |
-| `--config <file>` | Config file. Default: `vibe-audit.config.json` in the scanned directory, if present. |
+| `--config <file>` | Config file. Default: `vibe-sentinel.config.json` in the scanned directory, if present. |
 | `--baseline <file>` | Hide findings already recorded in the baseline. |
 | `--write-baseline <file>` | Record current findings as a baseline and exit. |
 | `--all-rules` | Also run Tier 3 rules that are off by default. Config can still disable a rule. |
@@ -66,17 +66,17 @@ The **risk score** is a weighted sum of severities (critical 10, high 5, medium 
 ### Before and after reports
 
 ```sh
-vibe-audit scan . --format json -o before.json
+vibe-sentinel scan . --format json -o before.json
 # ...fix things...
-vibe-audit scan . --format json -o after.json
-vibe-audit report --before before.json --after after.json
+vibe-sentinel scan . --format json -o after.json
+vibe-sentinel report --before before.json --after after.json
 ```
 
-This lists findings as resolved, new or unchanged (matched by fingerprint, so moving code does not make a finding "new") and shows the score change. `vibe-audit report before.json --cta "Book a call"` renders the full Markdown report from one scan.
+This lists findings as resolved, new or unchanged (matched by fingerprint, so moving code does not make a finding "new") and shows the score change. `vibe-sentinel report before.json --cta "Book a call"` renders the full Markdown report from one scan.
 
 ## Configuration
 
-`vibe-audit.config.json` in the scanned directory:
+`vibe-sentinel.config.json` in the scanned directory:
 
 ```json
 {
@@ -96,11 +96,11 @@ This lists findings as resolved, new or unchanged (matched by fingerprint, so mo
 ### Inline suppressions
 
 ```sql
--- vibe-audit-ignore SUPA-008 only called from the nightly job, execute revoked in prod
+-- vibe-sentinel-ignore SUPA-008 only called from the nightly job, execute revoked in prod
 ```
 
 ```ts
-// vibe-audit-ignore PAY-001 verified by the upstream gateway
+// vibe-sentinel-ignore PAY-001 verified by the upstream gateway
 ```
 
 The comment applies to its own line or the next line of code. A reason is required: a suppression without one does not suppress and is itself reported as `SUPPRESSION-001`.
@@ -110,9 +110,9 @@ The comment applies to its own line or the next line of code. A reason is requir
 Adopt the tool on an existing project without failing on old findings:
 
 ```sh
-vibe-audit scan . --write-baseline vibe-audit-baseline.json
-git add vibe-audit-baseline.json
-vibe-audit scan . --baseline vibe-audit-baseline.json   # only new findings fail
+vibe-sentinel scan . --write-baseline vibe-sentinel-baseline.json
+git add vibe-sentinel-baseline.json
+vibe-sentinel scan . --baseline vibe-sentinel-baseline.json   # only new findings fail
 ```
 
 A finding's fingerprint is its rule id, file and normalized message, not its line number, so unrelated edits do not resurface old findings. If the same finding appears twice, both must be in the baseline.
@@ -123,10 +123,10 @@ A composite action in [`action/`](action/README.md) runs a pinned CLI version, u
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: OWNER/vibe-audit-cli/action@v0
+- uses: hassanprodeveloper/vibe-sentinel/action@v0
   with:
     fail-on: high
-    baseline: vibe-audit-baseline.json
+    baseline: vibe-sentinel-baseline.json
 ```
 
 See [`action/README.md`](action/README.md) for permissions and limits.
@@ -224,8 +224,8 @@ MIT, see [`LICENSE`](LICENSE).
 
 ## Live database and exploit harness
 
-- `vibe-audit scan --db-url <postgres url>` (or `VIBE_AUDIT_DB_URL`) reads the deployed schema read-only, runs the schema rules on it and reports drift from your migrations. See [docs/live-mode.md](docs/live-mode.md).
-- `vibe-audit exploit webhook|race|idor` reproduces findings against targets you own. Opt-in, never part of the Action. Read [docs/exploit-harness.md](docs/exploit-harness.md) first.
+- `vibe-sentinel scan --db-url <postgres url>` (or `VIBE_SENTINEL_DB_URL`) reads the deployed schema read-only, runs the schema rules on it and reports drift from your migrations. See [docs/live-mode.md](docs/live-mode.md).
+- `vibe-sentinel exploit webhook|race|idor` reproduces findings against targets you own. Opt-in, never part of the Action. Read [docs/exploit-harness.md](docs/exploit-harness.md) first.
 
 ## Development
 

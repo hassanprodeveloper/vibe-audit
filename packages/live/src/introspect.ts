@@ -1,4 +1,4 @@
-import { columnRefs, exprFacts, mentionsAuthUid, parseExpression, type Acl, type FunctionDef, type PolicyDef, type DefaultAclChange, type Schema, type TableDef, type TriggerDef, type ViewDef } from "@hassanprodeveloper/core";
+import { columnRefs, exprFacts, mentionsAuthUid, parseExpression, type Acl, type FunctionDef, type PolicyDef, type DefaultAclChange, type Schema, type TableDef, type TriggerDef, type ViewDef } from "@vibe-sentinel/core";
 import type { Queryable } from "./queryable.js";
 
 export interface IntrospectOptions {
