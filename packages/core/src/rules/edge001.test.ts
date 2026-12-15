@@ -38,4 +38,8 @@ describe("EDGE-001: verify_jwt = false doing privileged work with no in-code che
     expect(findings).toHaveLength(1);
     expect(findings[0]?.confidence).toBe("low");
   });
+
+  it("does not treat a rate-limit RPC as privileged work", async () => {
+    expect(await edge001("llm-001/public-limited")).toEqual([]);
+  });
 });

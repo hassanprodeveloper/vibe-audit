@@ -15,7 +15,10 @@ export const edge001: CodeRule = (facts) =>
     .flatMap((h): Finding[] => {
       if (effectiveVerifyJwt(facts, h, DEFAULT_VERIFY_JWT)) return [];
       if (callerChecked(h) || isPublicByDesign(h)) return [];
-      const privileged = usesServiceRole(h) || h.calls.some((c) => rpcName(c) !== undefined) || h.dbOps.some((o) => o.op !== "select");
+      const privileged = usesServiceRole(h) || h.calls.some((c) => {
+        const rpc = rpcName(c);
+        return rpc !== undefined && !/rate_?limit|^(get|is|has|check)_/i.test(rpc);
+      }) || h.dbOps.some((o) => o.op !== "select");
       if (!privileged) return [];
       return [
         {
