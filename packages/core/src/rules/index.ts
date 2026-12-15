@@ -10,6 +10,8 @@ import { supa012 } from "./supa012.js";
 import { supa008, supa008Ownership } from "./supa008.js";
 import { supa009 } from "./supa009.js";
 import type { CodeRule } from "./code-helpers.js";
+import type { ProjectRule } from "./project-rule.js";
+import { sec001 } from "./sec001.js";
 import { pay001 } from "./pay001.js";
 import { pay003 } from "./pay003.js";
 import { pay009 } from "./pay009.js";
@@ -33,3 +35,6 @@ export const schemaRules: SchemaRule[] = [supa001, supa002, supa003, supa005, su
 
 /** Rules that work from code facts (handlers, calls, ordering). Register new ones here, one line each. */
 export const codeRules: CodeRule[] = [pay001, pay003, pay009, edge001, edge003, supa007, llm001, llm002, llm003, pay006, race001, race003, race005, pay008];
+
+/** Rules that read any project file (secrets, env files, manifests). Register new ones here, one line each. */
+export const projectRules: ProjectRule[] = [sec001];

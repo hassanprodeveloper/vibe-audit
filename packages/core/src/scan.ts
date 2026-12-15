@@ -1,7 +1,8 @@
 import { analyzeProject } from "./ast/index.js";
 import { buildSchema } from "./sql/schema.js";
 import { sanitizeMigrations } from "./sql/diagnostics.js";
-import { codeRules, schemaRules } from "./rules/index.js";
+import { codeRules, projectRules, schemaRules } from "./rules/index.js";
+import { collectProjectFiles, gitIgnoreMatcher } from "./project-files.js";
 import { collectSourceFiles, type SourceFile } from "./source-files.js";
 import { sortFindings } from "./order.js";
 import { getRuleMetadata, referencesFor } from "./rules/metadata.js";
@@ -21,14 +22,17 @@ function enrich(f: Finding): Finding {
 /** Scans a project and returns findings plus tool diagnostics (for example unparsable SQL statements). */
 export async function scanWithDiagnostics(root: string, options: ScanOptions = {}): Promise<ScanResult> {
   const { root: scanRoot, diagnostics } = await sanitizeMigrations(root);
-  const [schema, facts, sourceFiles] = await Promise.all([
+  const [schema, facts, sourceFiles, projectFiles] = await Promise.all([
     buildSchema(scanRoot),
     analyzeProject(root),
     options.sourceFiles ?? collectSourceFiles(root),
+    collectProjectFiles(root),
   ]);
+  const project = { root, files: projectFiles, facts, isGitIgnored: gitIgnoreMatcher(projectFiles.find((f) => f.path === ".gitignore")?.text) };
   const findings = sortFindings([
     ...schemaRules.flatMap((rule) => rule(schema, sourceFiles)),
     ...codeRules.flatMap((rule) => rule(facts)),
+    ...projectRules.flatMap((rule) => rule(project)),
   ]).map(enrich);
   return { findings, diagnostics };
 }
