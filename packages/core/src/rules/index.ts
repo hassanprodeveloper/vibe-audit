@@ -13,6 +13,7 @@ import type { CodeRule } from "./code-helpers.js";
 import type { ProjectRule } from "./project-rule.js";
 import { next001 } from "./next001.js";
 import { auth001 } from "./auth001.js";
+import { auth002 } from "./auth002.js";
 import { sec001 } from "./sec001.js";
 import { sec002 } from "./sec002.js";
 import { sec004 } from "./sec004.js";
@@ -44,4 +45,4 @@ export const schemaRules: SchemaRule[] = [supa001, supa002, supa003, supa005, su
 export const codeRules: CodeRule[] = [pay001, pay003, pay009, edge001, edge003, supa007, llm001, llm002, llm003, pay006, race001, race003, race005, pay008, next002, next003];
 
 /** Rules that read any project file (secrets, env files, manifests). Register new ones here, one line each. */
-export const projectRules: ProjectRule[] = [sec001, sec002, sec004, sec006, next001, auth001];
+export const projectRules: ProjectRule[] = [sec001, sec002, sec004, sec006, next001, auth001, auth002];

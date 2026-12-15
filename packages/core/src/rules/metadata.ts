@@ -174,7 +174,7 @@ const rows: Row[] = [
     "Admin or role gating only in client code, with admin data reachable through RLS or RPC. Reported with medium confidence.",
     "Users can reach admin data by skipping the UI.",
     ["A01:2025", "API5:2023"], ["CWE-602", "CWE-862"]],
-  ["AUTH-002", "Client-side credential comparison", 2, "high", false,
+  ["AUTH-002", "Client-side credential comparison", 2, "high", true,
     "A client-side credential comparison or a localStorage auth flag.",
     "Anyone can edit the flag or read the credential in the bundle.",
     ["A07:2025"], ["CWE-602", "CWE-798"]],
