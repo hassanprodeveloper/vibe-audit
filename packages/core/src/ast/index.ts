@@ -1,4 +1,3 @@
-import { Node } from "ts-morph";
 import type { ClientFileFacts, CodeFacts } from "./facts.js";
 import { DEFAULT_VERIFY_JWT, detectProfile, loadProject, parseVerifyJwt } from "./discover.js";
 import { Workspace, extractHandlers } from "./extract.js";
@@ -6,7 +5,6 @@ import { extractClient } from "./client.js";
 
 export type * from "./facts.js";
 export { DEFAULT_VERIFY_JWT };
-void Node;
 
 const CLIENT_PREFILTER = /\.from\(|\.rpc\(|supabase/;
 const SERVER_ONLY = /(^|\/)(supabase\/|api\/|pages\/api\/)|\.server\.[jt]sx?$|(^|\/)route\.[jt]sx?$|(^|\/)(middleware|proxy)\.[jt]s$/;
