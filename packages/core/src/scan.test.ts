@@ -31,3 +31,20 @@ describe("SUPA-008: credit RPC callable by anyone", () => {
     expect(await scan(fixture("supa-008/safe"))).toEqual([]);
   });
 });
+
+describe("SUPA-009: owner-writable privileged columns", () => {
+  it("flags an owner-scoped UPDATE policy on a table that stores credits and plan", async () => {
+    const findings = await scan(fixture("supa-009/vulnerable"));
+
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toMatchObject({
+      ruleId: "SUPA-009",
+      severity: "critical",
+      file: "supabase/migrations/20250101000000_profiles.sql",
+      line: 10,
+    });
+    expect(findings[0]?.message).toContain("credits");
+    expect(findings[0]?.message).toContain("plan");
+  });
+});
+

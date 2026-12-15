@@ -15,9 +15,31 @@ export interface FunctionDef {
   line: number;
 }
 
+export interface TableDef {
+  schema: string;
+  name: string;
+  columns: string[];
+}
+
+export interface PolicyDef {
+  /** `schema.table` */
+  table: string;
+  name: string;
+  /** `all`, `select`, `insert`, `update` or `delete` */
+  command: string;
+  /** True when the USING expression calls auth.uid(). */
+  usingScopedToUser: boolean;
+  file: string;
+  line: number;
+}
+
 export interface Schema {
   functions: FunctionDef[];
+  tables: TableDef[];
+  policies: PolicyDef[];
 }
+
+const mentionsAuthUid = (node: unknown): boolean => /"sval":"auth"\}\},\{"String":\{"sval":"uid"/.test(JSON.stringify(node ?? null));
 
 interface Node {
   [key: string]: unknown;
@@ -67,7 +89,7 @@ export async function buildSchema(root: string): Promise<Schema> {
   await loadModule();
   const dir = join(root, "supabase", "migrations");
   const names = (await readdir(dir)).filter((n) => n.endsWith(".sql")).sort();
-  const schema: Schema = { functions: [] };
+  const schema: Schema = { functions: [], tables: [], policies: [] };
 
   for (const name of names) {
     const sql = await readFile(join(dir, name), "utf8");
@@ -76,6 +98,31 @@ export async function buildSchema(root: string): Promise<Schema> {
       const grant = stmt.GrantStmt as Node | undefined;
       if (grant) {
         applyFunctionRevoke(schema, grant);
+        continue;
+      }
+      const createTable = stmt.CreateStmt as Node | undefined;
+      if (createTable) {
+        const rel = createTable.relation as { schemaname?: string; relname: string };
+        schema.tables.push({
+          schema: rel.schemaname ?? "public",
+          name: rel.relname,
+          columns: ((createTable.tableElts as Node[]) ?? [])
+            .map((e) => (e.ColumnDef as { colname?: string } | undefined)?.colname)
+            .filter((c): c is string => typeof c === "string"),
+        });
+        continue;
+      }
+      const createPolicy = stmt.CreatePolicyStmt as Node | undefined;
+      if (createPolicy) {
+        const table = createPolicy.table as { schemaname?: string; relname: string };
+        schema.policies.push({
+          table: `${table.schemaname ?? "public"}.${table.relname}`,
+          name: String(createPolicy.policy_name),
+          command: String(createPolicy.cmd_name ?? "all"),
+          usingScopedToUser: mentionsAuthUid(createPolicy.qual),
+          file: `supabase/migrations/${name}`,
+          line: lineOf(sql, stmt_location),
+        });
         continue;
       }
       const create = stmt.CreateFunctionStmt as Node | undefined;
