@@ -70,6 +70,7 @@ export interface PolicyDef {
   usingOwnerColumn?: string | undefined;
   /** USING only checks that the caller is logged in. */
   usingAuthenticatedOnly: boolean;
+  withCheckAuthenticatedOnly: boolean;
   /** The policy expressions mention `service_role`. */
   mentionsServiceRole: boolean;
   /** SQL comments next to the policy plus any COMMENT ON POLICY text. */
@@ -420,6 +421,7 @@ export async function buildSchema(root: string): Promise<Schema> {
           withCheckTrue: check.isTrue,
           usingOwnerColumn: using.ownerColumn,
           usingAuthenticatedOnly: using.authenticatedOnly,
+          withCheckAuthenticatedOnly: check.authenticatedOnly,
           mentionsServiceRole: using.mentionsServiceRole || check.mentionsServiceRole,
           comments: adjacentComments(sql, stmt_location, end, nextStart),
           ...where,
