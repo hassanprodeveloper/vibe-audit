@@ -194,7 +194,7 @@ const rows: Row[] = [
     "A hardcoded or client-exposed whsec_ value. Covered in practice by SEC-001.",
     "Whoever has the secret can forge webhooks.",
     ["A02:2025"], ["CWE-798"], ["SP 800-53 IA-5(7)"]],
-  ["PAY-010", "Webhook secret or environment chosen by request data", 3, "medium", false,
+  ["PAY-010", "Webhook secret or environment chosen by request data", 3, "medium", true,
     "The webhook secret or Stripe environment is selected from request data, such as a sandbox/live query parameter.",
     "An attacker can steer verification toward a secret they control.",
     ["A08:2025"], ["CWE-345"]],

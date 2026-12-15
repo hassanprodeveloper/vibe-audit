@@ -35,6 +35,7 @@ import { pay008 } from "./pay008.js";
 import { next002 } from "./next002.js";
 import { next003 } from "./next003.js";
 import { input001 } from "./input001.js";
+import { pay010 } from "./pay010.js";
 
 /** A rule that reads the replayed database schema and, optionally, application source files. */
 export type SchemaRule = (schema: Schema, sourceFiles: SourceFile[]) => Finding[];
@@ -43,7 +44,7 @@ export type SchemaRule = (schema: Schema, sourceFiles: SourceFile[]) => Finding[
 export const schemaRules: SchemaRule[] = [supa001, supa002, supa003, supa005, supa008, supa008Ownership, supa009, supa011, supa012];
 
 /** Rules that work from code facts (handlers, calls, ordering). Register new ones here, one line each. */
-export const codeRules: CodeRule[] = [pay001, pay003, pay009, edge001, edge003, supa007, llm001, llm002, llm003, pay006, race001, race003, race005, pay008, next002, next003, input001];
+export const codeRules: CodeRule[] = [pay001, pay003, pay009, edge001, edge003, supa007, llm001, llm002, llm003, pay006, race001, race003, race005, pay008, next002, next003, input001, pay010];
 
 /** Rules that read any project file (secrets, env files, manifests). Register new ones here, one line each. */
 export const projectRules: ProjectRule[] = [sec001, sec002, sec004, sec006, next001, auth001, auth002];
