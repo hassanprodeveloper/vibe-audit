@@ -25,3 +25,34 @@ describe("introspect: tables", () => {
     expect(findings[0]!.message).toContain("public.notes");
   });
 });
+
+describe("introspect: policies", () => {
+  it("derives policy facts from the deployed expressions, so SUPA-002 and SUPA-003 fire live", async () => {
+    const db = await testDb(`
+      create table public.profiles (id uuid primary key, user_id uuid, credits int);
+      alter table public.profiles enable row level security;
+      create policy "anyone reads" on public.profiles for select to anon using (true);
+      create policy "writer" on public.profiles for update to authenticated using (true) with check (true);
+    `);
+    const schema = await introspect(db, privileged);
+    const anyone = schema.policies.find((p) => p.name === "anyone reads")!;
+    expect(anyone).toMatchObject({ table: "public.profiles", command: "select", permissive: true, roles: ["anon"], usingTrue: true });
+    expect(schema.policies.find((p) => p.name === "writer")).toMatchObject({ command: "update", withCheckTrue: true });
+    expect(liveFindings(schema).map((f) => f.ruleId)).toContain("SUPA-002");
+  });
+
+  it("recognises auth.uid() ownership and login-only checks the way the migration parser does", async () => {
+    const db = await testDb(`
+      create schema auth;
+      create function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;
+      create table public.docs (id uuid primary key, user_id uuid);
+      alter table public.docs enable row level security;
+      create policy "own docs" on public.docs for select to authenticated using (user_id = (select auth.uid()));
+      create policy "any user" on public.docs for update to authenticated using (auth.uid() is not null);
+    `);
+    const schema = await introspect(db, privileged);
+    expect(schema.policies.find((p) => p.name === "own docs")).toMatchObject({ usingScopedToUser: true, usingOwnerColumn: "user_id" });
+    expect(schema.policies.find((p) => p.name === "any user")).toMatchObject({ usingAuthenticatedOnly: true });
+    expect(liveFindings(schema).map((f) => f.ruleId)).toContain("SUPA-003");
+  });
+});

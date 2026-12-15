@@ -1,4 +1,4 @@
-import type { Acl, Schema, TableDef } from "@vibe-audit/core";
+import { columnRefs, exprFacts, mentionsAuthUid, parseExpression, type Acl, type PolicyDef, type Schema, type TableDef } from "@vibe-audit/core";
 import type { Queryable } from "./queryable.js";
 
 export interface IntrospectOptions {
@@ -59,8 +59,46 @@ export async function introspect(db: Queryable, _options: IntrospectOptions = {}
     line: 1,
   }));
 
+  const policyRows = (
+    await db.query<{ table: string; name: string; cmd: string; permissive: boolean; roles: string[]; using: string | null; check: string | null; comment: string | null }>(`
+      select n.nspname || '.' || c.relname as table, p.polname::text as name, p.polcmd::text as cmd, p.polpermissive as permissive,
+             array(select case when o = 0 then 'public' else (select lower(rolname::text) from pg_roles where oid = o) end from unnest(p.polroles) o) as roles,
+             pg_get_expr(p.polqual, p.polrelid) as using, pg_get_expr(p.polwithcheck, p.polrelid) as check,
+             obj_description(p.oid, 'pg_policy') as comment
+      from pg_policy p join pg_class c on c.oid = p.polrelid join pg_namespace n on n.oid = c.relnamespace
+      where ${NOT_SYSTEM}
+      order by 1, 2`)
+  ).rows;
+  const COMMANDS: Record<string, string> = { r: "select", a: "insert", w: "update", d: "delete", "*": "all" };
+  const policies: PolicyDef[] = [];
+  for (const p of policyRows) {
+    const qual = await parseExpression(p.using);
+    const withCheck = await parseExpression(p.check);
+    const using = exprFacts(qual);
+    const check = exprFacts(withCheck);
+    policies.push({
+      table: p.table,
+      name: p.name,
+      command: COMMANDS[p.cmd] ?? "all",
+      permissive: p.permissive,
+      roles: p.roles,
+      usingScopedToUser: mentionsAuthUid(qual),
+      withCheckScopedToUser: mentionsAuthUid(withCheck),
+      withCheckColumns: columnRefs(withCheck),
+      usingTrue: using.isTrue,
+      withCheckTrue: check.isTrue,
+      usingOwnerColumn: using.ownerColumn,
+      usingAuthenticatedOnly: using.authenticatedOnly,
+      withCheckAuthenticatedOnly: check.authenticatedOnly,
+      mentionsServiceRole: using.mentionsServiceRole || check.mentionsServiceRole,
+      comments: p.comment ?? "",
+      file: `live:${p.table}#${p.name}`,
+      line: 1,
+    });
+  }
+
   return {
-    functions: [], defaultAcl: [], tables, views: [], policies: [], revokedColumnUpdates: [], triggers: [],
+    functions: [], defaultAcl: [], tables, views: [], policies, revokedColumnUpdates: [], triggers: [],
     exposedSchemas: ["public"], migrationCount: 0, hasSupabaseConfig: false,
   };
 }
