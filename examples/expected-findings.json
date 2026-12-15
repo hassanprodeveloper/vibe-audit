@@ -1,43 +1,246 @@
 {
-  "$comment": "Seeded issues in examples/vulnerable-lovable-saas and the expected result for examples/fixed-lovable-saas. 'seeded' rules must be detected today. 'pending' rules are seeded but their detection rule is not implemented yet; once a pending rule is implemented, move it to 'seeded' (the test fails until you do).",
+  "$comment": "Seeded issues in examples/vulnerable-lovable-saas and the expected result for examples/fixed-lovable-saas. 'seeded' rules must be detected (Tier 3 rules, off by default, are asserted by scanning with all rules enabled). 'pending' rules are seeded but not detected because no rule exists; once one is implemented the test fails until you move it to 'seeded'. 'excluded' rules are implemented or planned but deliberately not seeded.",
   "vulnerable": {
     "path": "examples/vulnerable-lovable-saas",
     "seeded": [
-      { "ruleId": "SUPA-009", "file": "supabase/migrations/20260101000000_init.sql" },
-      { "ruleId": "SUPA-008", "file": "supabase/migrations/20260101000000_init.sql" },
-      { "ruleId": "SUPA-005", "file": "supabase/migrations/20260101000000_init.sql" },
-      { "ruleId": "SUPA-001", "file": "supabase/migrations/20260101000000_init.sql" },
-      { "ruleId": "SUPA-002", "file": "supabase/migrations/20260101000000_init.sql" },
-      { "ruleId": "SUPA-003", "file": "supabase/migrations/20260101000000_init.sql" },
-      { "ruleId": "SUPA-012", "file": "supabase/migrations/20260101000000_init.sql" },
-      { "ruleId": "RACE-003", "file": "supabase/migrations/20260101000000_init.sql" },
-      { "ruleId": "RACE-005", "file": "supabase/migrations/20260101000000_init.sql" },
-      { "ruleId": "RACE-005", "file": "src/hooks/useCredits.ts" },
-      { "ruleId": "SUPA-011", "file": "src/hooks/useCredits.ts" },
-      { "ruleId": "PAY-008", "file": "src/pages/Premium.tsx" },
-      { "ruleId": "PAY-001", "file": "supabase/functions/stripe-webhook/index.ts" },
-      { "ruleId": "PAY-003", "file": "supabase/functions/stripe-webhook/index.ts" },
-      { "ruleId": "PAY-009", "file": "supabase/functions/stripe-webhook/index.ts" },
-      { "ruleId": "PAY-006", "file": "supabase/functions/create-checkout/index.ts" },
-      { "ruleId": "EDGE-001", "file": "supabase/functions/spend-credit/index.ts" },
-      { "ruleId": "EDGE-003", "file": "supabase/functions/spend-credit/index.ts" },
-      { "ruleId": "SUPA-007", "file": "supabase/functions/spend-credit/index.ts" },
-      { "ruleId": "RACE-001", "file": "supabase/functions/spend-credit/index.ts" },
-      { "ruleId": "LLM-001", "file": "supabase/functions/chat/index.ts" },
-      { "ruleId": "LLM-002", "file": "supabase/functions/chat/index.ts" },
-      { "ruleId": "LLM-003", "file": "supabase/functions/chat/index.ts" }
+      {
+        "ruleId": "AUTH-001",
+        "file": "src/pages/Admin.tsx"
+      },
+      {
+        "ruleId": "AUTH-002",
+        "file": "src/pages/Login.tsx"
+      },
+      {
+        "ruleId": "EDGE-001",
+        "file": "supabase/functions/spend-credit/index.ts"
+      },
+      {
+        "ruleId": "EDGE-001",
+        "file": "supabase/functions/stripe-webhook/index.ts"
+      },
+      {
+        "ruleId": "EDGE-003",
+        "file": "supabase/functions/spend-credit/index.ts"
+      },
+      {
+        "ruleId": "EDGE-003",
+        "file": "supabase/functions/stripe-webhook/index.ts"
+      },
+      {
+        "ruleId": "INPUT-001",
+        "file": "app/api/notes/route.ts"
+      },
+      {
+        "ruleId": "LLM-001",
+        "file": "app/api/assistant/route.ts"
+      },
+      {
+        "ruleId": "LLM-001",
+        "file": "supabase/functions/chat/index.ts"
+      },
+      {
+        "ruleId": "LLM-002",
+        "file": "supabase/functions/chat/index.ts"
+      },
+      {
+        "ruleId": "LLM-003",
+        "file": "supabase/functions/chat/index.ts"
+      },
+      {
+        "ruleId": "LLM-004",
+        "file": "app/api/assistant/route.ts"
+      },
+      {
+        "ruleId": "NEXT-001",
+        "file": "package.json"
+      },
+      {
+        "ruleId": "NEXT-002",
+        "file": "app/actions.ts"
+      },
+      {
+        "ruleId": "NEXT-002",
+        "file": "app/api/credits/route.ts"
+      },
+      {
+        "ruleId": "NEXT-003",
+        "file": "app/api/profile/route.ts"
+      },
+      {
+        "ruleId": "PAY-001",
+        "file": "supabase/functions/payments-webhook/index.ts"
+      },
+      {
+        "ruleId": "PAY-001",
+        "file": "supabase/functions/stripe-webhook/index.ts"
+      },
+      {
+        "ruleId": "PAY-002",
+        "file": "app/api/webhook/route.ts"
+      },
+      {
+        "ruleId": "PAY-003",
+        "file": "supabase/functions/stripe-webhook/index.ts"
+      },
+      {
+        "ruleId": "PAY-004",
+        "file": "supabase/functions/create-checkout/index.ts"
+      },
+      {
+        "ruleId": "PAY-006",
+        "file": "supabase/functions/create-checkout/index.ts"
+      },
+      {
+        "ruleId": "PAY-007",
+        "file": "src/lib/billing.ts"
+      },
+      {
+        "ruleId": "PAY-008",
+        "file": "src/pages/Premium.tsx"
+      },
+      {
+        "ruleId": "PAY-009",
+        "file": "supabase/functions/stripe-webhook/index.ts"
+      },
+      {
+        "ruleId": "PAY-010",
+        "file": "supabase/functions/payments-webhook/index.ts"
+      },
+      {
+        "ruleId": "RACE-001",
+        "file": "supabase/functions/spend-credit/index.ts"
+      },
+      {
+        "ruleId": "RACE-002",
+        "file": "app/api/generate/route.ts"
+      },
+      {
+        "ruleId": "RACE-003",
+        "file": "supabase/migrations/20260101000000_init.sql"
+      },
+      {
+        "ruleId": "RACE-005",
+        "file": "src/hooks/useCredits.ts"
+      },
+      {
+        "ruleId": "RACE-005",
+        "file": "supabase/migrations/20260101000000_init.sql"
+      },
+      {
+        "ruleId": "SEC-001",
+        "file": ".env"
+      },
+      {
+        "ruleId": "SEC-001",
+        "file": "src/lib/billing.ts"
+      },
+      {
+        "ruleId": "SEC-001",
+        "file": "supabase/functions/_shared/legacy-stripe.ts"
+      },
+      {
+        "ruleId": "SEC-002",
+        "file": ".env"
+      },
+      {
+        "ruleId": "SEC-004",
+        "file": ".env"
+      },
+      {
+        "ruleId": "SEC-006",
+        "file": ".env.backup"
+      },
+      {
+        "ruleId": "SEC-006",
+        "file": "supabase/migrations/20260101000100_nightly_digest.sql"
+      },
+      {
+        "ruleId": "SUPA-001",
+        "file": "supabase/migrations/20260101000000_init.sql"
+      },
+      {
+        "ruleId": "SUPA-002",
+        "file": "supabase/migrations/20260101000000_init.sql"
+      },
+      {
+        "ruleId": "SUPA-003",
+        "file": "supabase/migrations/20260101000000_init.sql"
+      },
+      {
+        "ruleId": "SUPA-005",
+        "file": "supabase/migrations/20260101000000_init.sql"
+      },
+      {
+        "ruleId": "SUPA-007",
+        "file": "supabase/functions/spend-credit/index.ts"
+      },
+      {
+        "ruleId": "SUPA-008",
+        "file": "supabase/migrations/20260101000000_init.sql"
+      },
+      {
+        "ruleId": "SUPA-009",
+        "file": "supabase/migrations/20260101000000_init.sql"
+      },
+      {
+        "ruleId": "SUPA-011",
+        "file": "src/hooks/useCredits.ts"
+      },
+      {
+        "ruleId": "SUPA-012",
+        "file": "supabase/migrations/20260101000000_init.sql"
+      }
     ],
     "pending": [
-      { "ruleId": "PAY-005", "file": "src/pages/CheckoutSuccess.tsx", "reason": "Tier 1 rule not implemented yet" },
-      { "ruleId": "AUTH-001", "file": "src/pages/Admin.tsx", "reason": "Tier 2 rule not implemented yet" },
-      { "ruleId": "SEC-002", "file": ".env", "reason": "Tier 2 rule not implemented yet (VITE_ prefixed secret)" },
-      { "ruleId": "SEC-004", "file": ".env", "reason": "Tier 2 rule not implemented yet (committed secret-bearing .env)" }
+      {
+        "ruleId": "PAY-005",
+        "file": "src/pages/CheckoutSuccess.tsx",
+        "reason": "Rule not implemented yet (entitlement granted from a success page)"
+      }
+    ],
+    "excluded": [
+      {
+        "ruleId": "DRIFT-001",
+        "reason": "Needs a live database connection; not a static scan"
+      },
+      {
+        "ruleId": "DRIFT-002",
+        "reason": "Needs a live database connection; not a static scan"
+      },
+      {
+        "ruleId": "DRIFT-003",
+        "reason": "Needs a live database connection; not a static scan"
+      },
+      {
+        "ruleId": "DRIFT-004",
+        "reason": "Needs a live database connection; not a static scan"
+      },
+      {
+        "ruleId": "SUPPRESSION-001",
+        "reason": "Tool rule about suppression comments, exercised by its own tests"
+      },
+      {
+        "ruleId": "SEC-005",
+        "reason": "Scans built output (dist/, .next/); the examples are not built"
+      },
+      {
+        "ruleId": "RACE-004",
+        "reason": "Fix template only; it never produces findings"
+      }
     ]
   },
   "fixed": {
     "path": "examples/fixed-lovable-saas",
     "maxSeverity": "low",
     "expected": [],
-    "residual": []
+    "residual": [
+      {
+        "ruleId": "PAY-010",
+        "file": "supabase/functions/payments-webhook/index.ts",
+        "severity": "low",
+        "reason": "Tier 3 Info: the signing secret is still chosen by a query parameter, but sandbox events never grant and the environment is stored with the grant"
+      }
+    ]
   }
 }
