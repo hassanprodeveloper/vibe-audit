@@ -4,18 +4,18 @@
 
 ## 1. Executive summary
 
-Scanning `examples/vulnerable-lovable-saas` reported **29 findings** from **22 distinct rules**, with a risk score of **167**. Scanning the fixed counterpart `examples/fixed-lovable-saas` reported **0 findings** (risk score 0).
+Scanning `examples/vulnerable-lovable-saas` reported **72 findings** from **38 distinct rules**, with a risk score of **435**. Scanning the fixed counterpart `examples/fixed-lovable-saas` reported **1 finding** (risk score 1).
 
-By severity in the vulnerable app: 8 critical, 15 high, 6 medium, 0 low.
+By severity in the vulnerable app: 24 critical, 35 high, 7 medium, 6 low.
 
-Rules that fired: EDGE-001 (Edge Function without JWT verification doing privileged work); EDGE-003 (Service-role client without auth check); LLM-001 (Unauthenticated LLM route); LLM-002 (No rate limit on LLM route); LLM-003 (No per-user quota or input bound on LLM route); PAY-001 (Webhook does not verify the Stripe signature); PAY-003 (Grant path without event-level dedupe); PAY-006 (Price or amount taken from the request); PAY-008 (Paywall enforced only in client code); PAY-009 (Webhook swallows errors or runs after responding); RACE-001 (Read-then-write balance update); RACE-003 (No CHECK constraint on balance columns); RACE-005 (Unsafe credit handling in client code or RPC); SUPA-001 (Table reachable without RLS); SUPA-002 (Permissive RLS policy); SUPA-003 (Policy checks only that the caller is authenticated); SUPA-005 (SECURITY DEFINER without pinned search_path); SUPA-007 (User id taken from the request body); SUPA-008 (Credit RPC callable by anyone); SUPA-009 (Owner-writable privileged column); SUPA-011 (RPC missing from committed SQL); SUPA-012 (Public SELECT on money or PII table).
+Rules that fired: AUTH-001 (Admin gating only in client code); AUTH-002 (Client-side credential comparison); EDGE-001 (Edge Function without JWT verification doing privileged work); EDGE-003 (Service-role client without auth check); INPUT-001 (No server-side validation); LLM-001 (Unauthenticated LLM route); LLM-002 (No rate limit on LLM route); LLM-003 (No per-user quota or input bound on LLM route); LLM-004 (Client-chosen model or parameters); NEXT-001 (Next.js version vulnerable to CVE-2025-29927); NEXT-002 (Auth only in middleware); NEXT-003 (Mass assignment with a service-role client); PAY-001 (Webhook does not verify the Stripe signature); PAY-002 (Body parsed before verification); PAY-003 (Grant path without event-level dedupe); PAY-004 (Stripe create without idempotencyKey); PAY-006 (Price or amount taken from the request); PAY-007 (Hardcoded or client-exposed webhook secret); PAY-008 (Paywall enforced only in client code); PAY-009 (Webhook swallows errors or runs after responding); PAY-010 (Webhook secret or environment chosen by request data); RACE-001 (Read-then-write balance update); RACE-002 (Deduction after the paid call); RACE-003 (No CHECK constraint on balance columns); RACE-005 (Unsafe credit handling in client code or RPC); SEC-001 (Stripe or Supabase secret in source or history); SEC-002 (Secret reaches the client bundle); SEC-004 (Secret-bearing .env committed); SEC-006 (Service-role secret in SQL migrations or backup env files); SUPA-001 (Table reachable without RLS); SUPA-002 (Permissive RLS policy); SUPA-003 (Policy checks only that the caller is authenticated); SUPA-005 (SECURITY DEFINER without pinned search_path); SUPA-007 (User id taken from the request body); SUPA-008 (Credit RPC callable by anyone); SUPA-009 (Owner-writable privileged column); SUPA-011 (RPC missing from committed SQL); SUPA-012 (Public SELECT on money or PII table).
 
 ## 2. Risk score, before and after
 
 | App | Critical | High | Medium | Low | Total | Risk score |
 |---|---|---|---|---|---|---|
-| Vulnerable (before) | 8 | 15 | 6 | 0 | 29 | 167 |
-| Fixed (after) | 0 | 0 | 0 | 0 | 0 | 0 |
+| Vulnerable (before) | 24 | 35 | 7 | 6 | 72 | 435 |
+| Fixed (after) | 0 | 0 | 0 | 1 | 1 | 1 |
 
 Risk score is a weighted sum (critical 10, high 5, medium 2, low 1 points per finding). It compares scans of one project; it is not a probability of loss.
 
@@ -23,50 +23,394 @@ Risk score is a weighted sum (critical 10, high 5, medium 2, low 1 points per fi
 
 | # | Severity | Confidence | Rule | Title | Location |
 |---|---|---|---|---|---|
-| 1 | Critical | high | LLM-001 | Unauthenticated LLM route | `supabase/functions/chat/index.ts:5` |
-| 2 | Critical | high | PAY-006 | Price or amount taken from the request | `supabase/functions/create-checkout/index.ts:12` |
-| 3 | Critical | high | PAY-001 | Webhook does not verify the Stripe signature | `supabase/functions/stripe-webhook/index.ts:7` |
-| 4 | Critical | high | SUPA-009 | Owner-writable privileged column | `supabase/migrations/20260101000000_init.sql:16` |
-| 5 | Critical | high | SUPA-009 | Owner-writable privileged column | `supabase/migrations/20260101000000_init.sql:25` |
-| 6 | Critical | high | SUPA-008 | Credit RPC callable by anyone | `supabase/migrations/20260101000000_init.sql:47` |
-| 7 | Critical | high | SUPA-001 | Table reachable without RLS | `supabase/migrations/20260101000000_init.sql:75` |
-| 8 | Critical | high | SUPA-002 | Permissive RLS policy | `supabase/migrations/20260101000000_init.sql:87` |
-| 9 | High | high | RACE-005 | Unsafe credit handling in client code or RPC | `src/hooks/useCredits.ts:5` |
-| 10 | High | high | LLM-002 | No rate limit on LLM route | `supabase/functions/chat/index.ts:5` |
-| 11 | High | high | LLM-003 | No per-user quota or input bound on LLM route | `supabase/functions/chat/index.ts:5` |
-| 12 | High | high | EDGE-001 | Edge Function without JWT verification doing privileged work | `supabase/functions/spend-credit/index.ts:6` |
-| 13 | High | high | EDGE-003 | Service-role client without auth check | `supabase/functions/spend-credit/index.ts:6` |
-| 14 | High | high | SUPA-007 | User id taken from the request body | `supabase/functions/spend-credit/index.ts:7` |
-| 15 | High | medium | RACE-001 | Read-then-write balance update | `supabase/functions/spend-credit/index.ts:11` |
-| 16 | High | high | EDGE-001 | Edge Function without JWT verification doing privileged work | `supabase/functions/stripe-webhook/index.ts:6` |
-| 17 | High | high | EDGE-003 | Service-role client without auth check | `supabase/functions/stripe-webhook/index.ts:6` |
-| 18 | High | high | PAY-003 | Grant path without event-level dedupe | `supabase/functions/stripe-webhook/index.ts:15` |
-| 19 | High | high | SUPA-012 | Public SELECT on money or PII table | `supabase/migrations/20260101000000_init.sql:44` |
-| 20 | High | high | RACE-005 | Unsafe credit handling in client code or RPC | `supabase/migrations/20260101000000_init.sql:47` |
-| 21 | High | high | SUPA-005 | SECURITY DEFINER without pinned search_path | `supabase/migrations/20260101000000_init.sql:47` |
-| 22 | High | high | RACE-005 | Unsafe credit handling in client code or RPC | `supabase/migrations/20260101000000_init.sql:58` |
-| 23 | High | high | SUPA-003 | Policy checks only that the caller is authenticated | `supabase/migrations/20260101000000_init.sql:97` |
-| 24 | Medium | high | SUPA-011 | RPC missing from committed SQL | `src/hooks/useCredits.ts:10` |
-| 25 | Medium | medium | PAY-008 | Paywall enforced only in client code | `src/pages/Premium.tsx:14` |
-| 26 | Medium | high | PAY-009 | Webhook swallows errors or runs after responding | `supabase/functions/stripe-webhook/index.ts:19` |
-| 27 | Medium | high | RACE-003 | No CHECK constraint on balance columns | `supabase/migrations/20260101000000_init.sql:6` |
-| 28 | Medium | high | RACE-003 | No CHECK constraint on balance columns | `supabase/migrations/20260101000000_init.sql:21` |
-| 29 | Medium | high | RACE-003 | No CHECK constraint on balance columns | `supabase/migrations/20260101000000_init.sql:39` |
+| 1 | Critical | high | SEC-001 | Stripe or Supabase secret in source or history | `.env:5` |
+| 2 | Critical | high | SEC-001 | Stripe or Supabase secret in source or history | `.env:6` |
+| 3 | Critical | high | SEC-001 | Stripe or Supabase secret in source or history | `.env:8` |
+| 4 | Critical | high | SEC-002 | Secret reaches the client bundle | `.env:8` |
+| 5 | Critical | high | SEC-001 | Stripe or Supabase secret in source or history | `.env.backup:2` |
+| 6 | Critical | high | SEC-006 | Service-role secret in SQL migrations or backup env files | `.env.backup:2` |
+| 7 | Critical | high | LLM-001 | Unauthenticated LLM route | `app/api/assistant/route.ts:8` |
+| 8 | Critical | high | LLM-001 | Unauthenticated LLM route | `app/api/generate/route.ts:10` |
+| 9 | Critical | high | PAY-007 | Hardcoded or client-exposed webhook secret | `src/lib/billing.ts:4` |
+| 10 | Critical | high | SEC-001 | Stripe or Supabase secret in source or history | `src/lib/billing.ts:4` |
+| 11 | Critical | high | PAY-007 | Hardcoded or client-exposed webhook secret | `src/lib/billing.ts:5` |
+| 12 | Critical | high | SEC-002 | Secret reaches the client bundle | `src/lib/billing.ts:5` |
+| 13 | Critical | high | SEC-001 | Stripe or Supabase secret in source or history | `supabase/functions/_shared/legacy-stripe.ts:5` |
+| 14 | Critical | high | LLM-001 | Unauthenticated LLM route | `supabase/functions/chat/index.ts:5` |
+| 15 | Critical | high | PAY-006 | Price or amount taken from the request | `supabase/functions/create-checkout/index.ts:12` |
+| 16 | Critical | medium | PAY-001 | Webhook does not verify the Stripe signature | `supabase/functions/payments-webhook/index.ts:6` |
+| 17 | Critical | high | PAY-001 | Webhook does not verify the Stripe signature | `supabase/functions/stripe-webhook/index.ts:7` |
+| 18 | Critical | high | SUPA-009 | Owner-writable privileged column | `supabase/migrations/20260101000000_init.sql:16` |
+| 19 | Critical | high | SUPA-009 | Owner-writable privileged column | `supabase/migrations/20260101000000_init.sql:25` |
+| 20 | Critical | high | SUPA-008 | Credit RPC callable by anyone | `supabase/migrations/20260101000000_init.sql:47` |
+| 21 | Critical | high | SUPA-001 | Table reachable without RLS | `supabase/migrations/20260101000000_init.sql:75` |
+| 22 | Critical | high | SUPA-002 | Permissive RLS policy | `supabase/migrations/20260101000000_init.sql:87` |
+| 23 | Critical | high | SEC-001 | Stripe or Supabase secret in source or history | `supabase/migrations/20260101000100_nightly_digest.sql:14` |
+| 24 | Critical | high | SEC-006 | Service-role secret in SQL migrations or backup env files | `supabase/migrations/20260101000100_nightly_digest.sql:14` |
+| 25 | High | high | SEC-004 | Secret-bearing .env committed | `.env:5` |
+| 26 | High | high | EDGE-003 | Service-role client without auth check | `app/actions.ts:6` |
+| 27 | High | high | NEXT-002 | Auth only in middleware | `app/actions.ts:6` |
+| 28 | High | high | LLM-002 | No rate limit on LLM route | `app/api/assistant/route.ts:8` |
+| 29 | High | high | LLM-003 | No per-user quota or input bound on LLM route | `app/api/assistant/route.ts:8` |
+| 30 | High | high | EDGE-003 | Service-role client without auth check | `app/api/credits/route.ts:4` |
+| 31 | High | medium | NEXT-002 | Auth only in middleware | `app/api/credits/route.ts:4` |
+| 32 | High | high | SUPA-007 | User id taken from the request body | `app/api/credits/route.ts:5` |
+| 33 | High | high | RACE-005 | Unsafe credit handling in client code or RPC | `app/api/credits/route.ts:6` |
+| 34 | High | medium | NEXT-002 | Auth only in middleware | `app/api/generate/route.ts:8` |
+| 35 | High | high | LLM-002 | No rate limit on LLM route | `app/api/generate/route.ts:10` |
+| 36 | High | high | LLM-003 | No per-user quota or input bound on LLM route | `app/api/generate/route.ts:10` |
+| 37 | High | medium | NEXT-002 | Auth only in middleware | `app/api/notes/route.ts:4` |
+| 38 | High | high | NEXT-003 | Mass assignment with a service-role client | `app/api/profile/route.ts:8` |
+| 39 | High | high | NEXT-001 | Next.js version vulnerable to CVE-2025-29927 | `package.json:16` |
+| 40 | High | high | RACE-005 | Unsafe credit handling in client code or RPC | `src/hooks/useCredits.ts:5` |
+| 41 | High | medium | AUTH-001 | Admin gating only in client code | `src/pages/Admin.tsx:8` |
+| 42 | High | high | AUTH-002 | Client-side credential comparison | `src/pages/Login.tsx:11` |
+| 43 | High | medium | AUTH-002 | Client-side credential comparison | `src/pages/Login.tsx:12` |
+| 44 | High | high | LLM-002 | No rate limit on LLM route | `supabase/functions/chat/index.ts:5` |
+| 45 | High | high | LLM-003 | No per-user quota or input bound on LLM route | `supabase/functions/chat/index.ts:5` |
+| 46 | High | high | EDGE-003 | Service-role client without auth check | `supabase/functions/payments-webhook/index.ts:18` |
+| 47 | High | high | EDGE-001 | Edge Function without JWT verification doing privileged work | `supabase/functions/spend-credit/index.ts:6` |
+| 48 | High | high | EDGE-003 | Service-role client without auth check | `supabase/functions/spend-credit/index.ts:6` |
+| 49 | High | high | SUPA-007 | User id taken from the request body | `supabase/functions/spend-credit/index.ts:7` |
+| 50 | High | medium | RACE-001 | Read-then-write balance update | `supabase/functions/spend-credit/index.ts:11` |
+| 51 | High | high | EDGE-001 | Edge Function without JWT verification doing privileged work | `supabase/functions/stripe-webhook/index.ts:6` |
+| 52 | High | high | EDGE-003 | Service-role client without auth check | `supabase/functions/stripe-webhook/index.ts:6` |
+| 53 | High | high | PAY-003 | Grant path without event-level dedupe | `supabase/functions/stripe-webhook/index.ts:15` |
+| 54 | High | high | SUPA-012 | Public SELECT on money or PII table | `supabase/migrations/20260101000000_init.sql:44` |
+| 55 | High | high | RACE-005 | Unsafe credit handling in client code or RPC | `supabase/migrations/20260101000000_init.sql:47` |
+| 56 | High | high | SUPA-005 | SECURITY DEFINER without pinned search_path | `supabase/migrations/20260101000000_init.sql:47` |
+| 57 | High | high | RACE-005 | Unsafe credit handling in client code or RPC | `supabase/migrations/20260101000000_init.sql:58` |
+| 58 | High | high | SUPA-003 | Policy checks only that the caller is authenticated | `supabase/migrations/20260101000000_init.sql:97` |
+| 59 | High | high | SUPA-003 | Policy checks only that the caller is authenticated | `supabase/migrations/20260101000200_admin.sql:5` |
+| 60 | Medium | high | SUPA-011 | RPC missing from committed SQL | `src/hooks/useCredits.ts:10` |
+| 61 | Medium | medium | PAY-008 | Paywall enforced only in client code | `src/pages/Premium.tsx:14` |
+| 62 | Medium | medium | PAY-010 | Webhook secret or environment chosen by request data | `supabase/functions/payments-webhook/index.ts:19` |
+| 63 | Medium | high | PAY-009 | Webhook swallows errors or runs after responding | `supabase/functions/stripe-webhook/index.ts:19` |
+| 64 | Medium | high | RACE-003 | No CHECK constraint on balance columns | `supabase/migrations/20260101000000_init.sql:6` |
+| 65 | Medium | high | RACE-003 | No CHECK constraint on balance columns | `supabase/migrations/20260101000000_init.sql:21` |
+| 66 | Medium | high | RACE-003 | No CHECK constraint on balance columns | `supabase/migrations/20260101000000_init.sql:39` |
+| 67 | Low | medium | LLM-004 | Client-chosen model or parameters | `app/api/assistant/route.ts:8` |
+| 68 | Low | medium | RACE-002 | Deduction after the paid call | `app/api/generate/route.ts:11` |
+| 69 | Low | medium | INPUT-001 | No server-side validation | `app/api/notes/route.ts:7` |
+| 70 | Low | medium | INPUT-001 | No server-side validation | `app/api/profile/route.ts:8` |
+| 71 | Low | high | PAY-002 | Body parsed before verification | `app/api/webhook/route.ts:7` |
+| 72 | Low | medium | PAY-004 | Stripe create without idempotencyKey | `supabase/functions/create-checkout/index.ts:9` |
 
 ### Seeded but not detected yet
 
 These issues are seeded in the vulnerable app, but their rules are not implemented yet, so they do not appear above:
 
-- PAY-005 in `src/pages/CheckoutSuccess.tsx`: Tier 1 rule not implemented yet
-- AUTH-001 in `src/pages/Admin.tsx`: Tier 2 rule not implemented yet
-- SEC-002 in `.env`: Tier 2 rule not implemented yet (VITE_ prefixed secret)
-- SEC-004 in `.env`: Tier 2 rule not implemented yet (committed secret-bearing .env)
+- PAY-005 in `src/pages/CheckoutSuccess.tsx`: Rule not implemented yet (entitlement granted from a success page)
 
 ## 4. Evidence and fixes
 
 Each block shows the file and line the scanner reported, up to four source lines starting there (secret-looking tokens redacted to their first 4 characters), and the fix the scanner proposes.
 
-### 4.1 LLM-001: Unauthenticated LLM route
+### 4.1 SEC-001: Stripe or Supabase secret in source or history
+
+- **Severity:** Critical (confidence: high)
+- **Evidence:** `.env:5`
+
+Supabase service_role JWT (eyJh...RE) is committed in .env. Anyone with repository access has it, so treat it as compromised.
+
+```ts
+  5  SUPABASE_SERVICE_ROLE_KEY=eyJh[redacted]
+  6  STRIPE_SECRET_KEY=sk_l[redacted]
+  7  # Secret placed in a VITE_ variable on purpose: Vite ships VITE_ values to the browser (SEC-002).
+  8  VITE_STRIPE_SECRET_KEY=sk_l[redacted]
+```
+
+**Why it matters.** A leaked secret key gives full access to the account it belongs to.
+
+**Fix (TS):**
+
+```ts
+// 1. Rotate the key in the provider dashboard: it must be treated as compromised.
+// 2. Read it from the environment instead of source:
+const key = process.env.STRIPE_SECRET_KEY!; // Deno: Deno.env.get("STRIPE_SECRET_KEY")
+// 3. Remove it from git history (git filter-repo) if the repository was ever shared.
+```
+
+### 4.2 SEC-001: Stripe or Supabase secret in source or history
+
+- **Severity:** Critical (confidence: high)
+- **Evidence:** `.env:6`
+
+Stripe live secret key (sk_l...XX) is committed in .env. Anyone with repository access has it, so treat it as compromised.
+
+```ts
+  6  STRIPE_SECRET_KEY=sk_l[redacted]
+  7  # Secret placed in a VITE_ variable on purpose: Vite ships VITE_ values to the browser (SEC-002).
+  8  VITE_STRIPE_SECRET_KEY=sk_l[redacted]
+  9  
+```
+
+**Why it matters.** A leaked secret key gives full access to the account it belongs to.
+
+**Fix (TS):**
+
+```ts
+// 1. Rotate the key in the provider dashboard: it must be treated as compromised.
+// 2. Read it from the environment instead of source:
+const key = process.env.STRIPE_SECRET_KEY!; // Deno: Deno.env.get("STRIPE_SECRET_KEY")
+// 3. Remove it from git history (git filter-repo) if the repository was ever shared.
+```
+
+### 4.3 SEC-001: Stripe or Supabase secret in source or history
+
+- **Severity:** Critical (confidence: high)
+- **Evidence:** `.env:8`
+
+Stripe live secret key (sk_l...XX) is committed in .env. Anyone with repository access has it, so treat it as compromised.
+
+```ts
+  8  VITE_STRIPE_SECRET_KEY=sk_l[redacted]
+  9  
+```
+
+**Why it matters.** A leaked secret key gives full access to the account it belongs to.
+
+**Fix (TS):**
+
+```ts
+// 1. Rotate the key in the provider dashboard: it must be treated as compromised.
+// 2. Read it from the environment instead of source:
+const key = process.env.STRIPE_SECRET_KEY!; // Deno: Deno.env.get("STRIPE_SECRET_KEY")
+// 3. Remove it from git history (git filter-repo) if the repository was ever shared.
+```
+
+### 4.4 SEC-002: Secret reaches the client bundle
+
+- **Severity:** Critical (confidence: high)
+- **Evidence:** `.env:8`
+
+VITE_STRIPE_SECRET_KEY is defined with a public prefix, so the build inlines its value into the browser bundle. Secrets must not use NEXT_PUBLIC_/VITE_ names.
+
+```ts
+  8  VITE_STRIPE_SECRET_KEY=sk_l[redacted]
+  9  
+```
+
+**Why it matters.** Anything in the client bundle is public.
+
+**Fix (TS):**
+
+```ts
+// Keep secrets on the server. Rename the variable without the public prefix and read it only in server code:
+//   STRIPE_SECRET_KEY=...            (not NEXT_PUBLIC_/VITE_)
+// Call the provider from a route handler, Server Action or Edge Function, never from a component.
+// If the key was ever shipped, rotate it.
+```
+
+### 4.5 SEC-001: Stripe or Supabase secret in source or history
+
+- **Severity:** Critical (confidence: high)
+- **Evidence:** `.env.backup:2`
+
+Supabase service_role JWT (eyJh...RE) is committed in .env.backup. Anyone with repository access has it, so treat it as compromised.
+
+```ts
+  2  SUPABASE_SERVICE_ROLE_KEY=eyJh[redacted]
+  3  
+```
+
+**Why it matters.** A leaked secret key gives full access to the account it belongs to.
+
+**Fix (TS):**
+
+```ts
+// 1. Rotate the key in the provider dashboard: it must be treated as compromised.
+// 2. Read it from the environment instead of source:
+const key = process.env.STRIPE_SECRET_KEY!; // Deno: Deno.env.get("STRIPE_SECRET_KEY")
+// 3. Remove it from git history (git filter-repo) if the repository was ever shared.
+```
+
+### 4.6 SEC-006: Service-role secret in SQL migrations or backup env files
+
+- **Severity:** Critical (confidence: high)
+- **Evidence:** `.env.backup:2`
+
+Backup env file .env.backup is committed and holds SUPABASE_SERVICE_ROLE_KEY. Backup copies of .env files escape .gitignore patterns such as `.env` and keep real secrets in the repository.
+
+```ts
+  2  SUPABASE_SERVICE_ROLE_KEY=eyJh[redacted]
+  3  
+```
+
+**Why it matters.** Committed service-role keys bypass every access rule.
+
+**Fix (TS):**
+
+```ts
+git rm --cached .env.backup
+echo ".env*.backup\n.env*.bak\n.env*.old" >> .gitignore
+# then rotate every secret that was in it
+```
+
+### 4.7 LLM-001: Unauthenticated LLM route
+
+- **Severity:** Critical (confidence: high)
+- **Evidence:** `app/api/assistant/route.ts:8`
+
+Handler calls an LLM provider without authenticating the caller, so anyone can spend your provider budget. It forwards arbitrary prompt, model from the request body, making it an open proxy.
+
+```ts
+  8    const completion = await openai.chat.completions.create({ model, max_tokens: maxTokens, messages: [{ role: "user", content: prompt }] });
+  9    return Response.json({ text: completion.choices[0]?.message.content });
+ 10  }
+ 11  
+```
+
+**Why it matters.** Anyone can spend the owner's API budget.
+
+**Fix (TS):**
+
+```ts
+const token = req.headers.get("Authorization")?.replace("Bearer ", "") ?? "";
+const { data: { user }, error } = await supabase.auth.getUser(token);
+if (error || !user) return new Response("Unauthorized", { status: 401 });
+// then pin the model and system prompt server-side and cap the input before calling the provider
+```
+
+### 4.8 LLM-001: Unauthenticated LLM route
+
+- **Severity:** Critical (confidence: high)
+- **Evidence:** `app/api/generate/route.ts:10`
+
+Handler calls an LLM provider without authenticating the caller, so anyone can spend your provider budget. It forwards arbitrary prompt from the request body, making it an open proxy.
+
+```ts
+ 10    const completion = await openai.chat.completions.create({ model: "gpt-4o-mini", messages: [{ role: "user", content: prompt }] });
+ 11    await supabase.rpc("deduct_credits", { p_user_id: userId, p_amount: 1 });
+ 12    return Response.json({ text: completion.choices[0]?.message.content });
+ 13  }
+```
+
+**Why it matters.** Anyone can spend the owner's API budget.
+
+**Fix (TS):**
+
+```ts
+const token = req.headers.get("Authorization")?.replace("Bearer ", "") ?? "";
+const { data: { user }, error } = await supabase.auth.getUser(token);
+if (error || !user) return new Response("Unauthorized", { status: 401 });
+// then pin the model and system prompt server-side and cap the input before calling the provider
+```
+
+### 4.9 PAY-007: Hardcoded or client-exposed webhook secret
+
+- **Severity:** Critical (confidence: high)
+- **Evidence:** `src/lib/billing.ts:4`
+
+Stripe webhook signing secret (whse...XX) is hardcoded in src/lib/billing.ts. Anyone who reads the repository can forge webhooks.
+
+```ts
+  4  export const endpointSecret = "whse[redacted]";
+  5  export const webhookSecretFromEnv = import.meta.env.VITE_STRIPE_WEBHOOK_SECRET;
+  6  
+```
+
+**Why it matters.** Whoever has the secret can forge webhooks.
+
+**Fix (TS):**
+
+```ts
+// Read it server-side only, from a non-public variable:
+const secret = process.env.STRIPE_WEBHOOK_SECRET!; // rotate the exposed one in the Stripe dashboard
+```
+
+### 4.10 SEC-001: Stripe or Supabase secret in source or history
+
+- **Severity:** Critical (confidence: high)
+- **Evidence:** `src/lib/billing.ts:4`
+
+Stripe webhook signing secret (whse...XX) is committed in src/lib/billing.ts. Anyone with repository access has it, so treat it as compromised.
+
+```ts
+  4  export const endpointSecret = "whse[redacted]";
+  5  export const webhookSecretFromEnv = import.meta.env.VITE_STRIPE_WEBHOOK_SECRET;
+  6  
+```
+
+**Why it matters.** A leaked secret key gives full access to the account it belongs to.
+
+**Fix (TS):**
+
+```ts
+// 1. Rotate the key in the provider dashboard: it must be treated as compromised.
+// 2. Read it from the environment instead of source:
+const key = process.env.STRIPE_SECRET_KEY!; // Deno: Deno.env.get("STRIPE_SECRET_KEY")
+// 3. Remove it from git history (git filter-repo) if the repository was ever shared.
+```
+
+### 4.11 PAY-007: Hardcoded or client-exposed webhook secret
+
+- **Severity:** Critical (confidence: high)
+- **Evidence:** `src/lib/billing.ts:5`
+
+VITE_STRIPE_WEBHOOK_SECRET carries a public prefix, so the build ships the webhook secret to every browser.
+
+```ts
+  5  export const webhookSecretFromEnv = import.meta.env.VITE_STRIPE_WEBHOOK_SECRET;
+  6  
+```
+
+**Why it matters.** Whoever has the secret can forge webhooks.
+
+**Fix (TS):**
+
+```ts
+// Read it server-side only, from a non-public variable:
+const secret = process.env.STRIPE_WEBHOOK_SECRET!; // rotate the exposed one in the Stripe dashboard
+```
+
+### 4.12 SEC-002: Secret reaches the client bundle
+
+- **Severity:** Critical (confidence: high)
+- **Evidence:** `src/lib/billing.ts:5`
+
+VITE_STRIPE_WEBHOOK_SECRET carries a public prefix, so its value is inlined into the browser bundle. Secrets must not use NEXT_PUBLIC_/VITE_ names.
+
+```ts
+  5  export const webhookSecretFromEnv = import.meta.env.VITE_STRIPE_WEBHOOK_SECRET;
+  6  
+```
+
+**Why it matters.** Anything in the client bundle is public.
+
+**Fix (TS):**
+
+```ts
+// Keep secrets on the server. Rename the variable without the public prefix and read it only in server code:
+//   STRIPE_SECRET_KEY=...            (not NEXT_PUBLIC_/VITE_)
+// Call the provider from a route handler, Server Action or Edge Function, never from a component.
+// If the key was ever shipped, rotate it.
+```
+
+### 4.13 SEC-001: Stripe or Supabase secret in source or history
+
+- **Severity:** Critical (confidence: high)
+- **Evidence:** `supabase/functions/_shared/legacy-stripe.ts:5`
+
+Stripe live secret key (sk_l...XX) is committed in supabase/functions/_shared/legacy-stripe.ts. Anyone with repository access has it, so treat it as compromised.
+
+```ts
+  5  export const legacyStripe = new Stripe("sk_l[redacted]");
+  6  
+```
+
+**Why it matters.** A leaked secret key gives full access to the account it belongs to.
+
+**Fix (TS):**
+
+```ts
+// 1. Rotate the key in the provider dashboard: it must be treated as compromised.
+// 2. Read it from the environment instead of source:
+const key = process.env.STRIPE_SECRET_KEY!; // Deno: Deno.env.get("STRIPE_SECRET_KEY")
+// 3. Remove it from git history (git filter-repo) if the repository was ever shared.
+```
+
+### 4.14 LLM-001: Unauthenticated LLM route
 
 - **Severity:** Critical (confidence: high)
 - **Evidence:** `supabase/functions/chat/index.ts:5`
@@ -91,7 +435,7 @@ if (error || !user) return new Response("Unauthorized", { status: 401 });
 // then pin the model and system prompt server-side and cap the input before calling the provider
 ```
 
-### 4.2 PAY-006: Price or amount taken from the request
+### 4.15 PAY-006: Price or amount taken from the request
 
 - **Severity:** Critical (confidence: high)
 - **Evidence:** `supabase/functions/create-checkout/index.ts:12`
@@ -117,7 +461,37 @@ if (!pack) return new Response("Unknown package", { status: 400 });
 // ...create the session with unit_amount: pack.priceCents and metadata: { credits: String(pack.credits) }
 ```
 
-### 4.3 PAY-001: Webhook does not verify the Stripe signature
+### 4.16 PAY-001: Webhook does not verify the Stripe signature
+
+- **Severity:** Critical (confidence: medium)
+- **Evidence:** `supabase/functions/payments-webhook/index.ts:6`
+
+Stripe webhook reads the stripe-signature header but never verifies it (no constructEvent/constructEventAsync, no HMAC with a timing-safe compare), so anyone can post forged events.
+
+```ts
+  6    const signature = req.headers.get("stripe-signature");
+  7    const body = await req.text();
+  8    const secret = env === "sandbox" ? Deno.env.get("PAYMENTS_SANDBOX_WEBHOOK_SECRET") : Deno.env.get("PAYMENTS_LIVE_WEBHOOK_SECRET");
+  9    if (!secret || !signature) throw new Error("Missing secret or signature");
+```
+
+**Why it matters.** Anyone can POST a forged event and trigger a grant or upgrade.
+
+**Fix (TS):**
+
+```ts
+const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { httpClient: Stripe.createFetchHttpClient() });
+const body = await req.text();
+const event = await stripe.webhooks.constructEventAsync(
+  body,
+  req.headers.get("stripe-signature")!,
+  Deno.env.get("STRIPE_WEBHOOK_SECRET")!,
+  undefined,
+  Stripe.createSubtleCryptoProvider(),
+);
+```
+
+### 4.17 PAY-001: Webhook does not verify the Stripe signature
 
 - **Severity:** Critical (confidence: high)
 - **Evidence:** `supabase/functions/stripe-webhook/index.ts:7`
@@ -147,7 +521,7 @@ const event = await stripe.webhooks.constructEventAsync(
 );
 ```
 
-### 4.4 SUPA-009: Owner-writable privileged column
+### 4.18 SUPA-009: Owner-writable privileged column
 
 - **Severity:** Critical (confidence: high)
 - **Evidence:** `supabase/migrations/20260101000000_init.sql:16`
@@ -171,7 +545,7 @@ grant update (display_name, stripe_customer_id) on public.profiles to authentica
 -- credits and plan should only change through a service_role function or webhook.
 ```
 
-### 4.5 SUPA-009: Owner-writable privileged column
+### 4.19 SUPA-009: Owner-writable privileged column
 
 - **Severity:** Critical (confidence: high)
 - **Evidence:** `supabase/migrations/20260101000000_init.sql:25`
@@ -195,7 +569,7 @@ grant update (user_id) on public.user_credits to authenticated;
 -- credits_balance and used_credits should only change through a service_role function or webhook.
 ```
 
-### 4.6 SUPA-008: Credit RPC callable by anyone
+### 4.20 SUPA-008: Credit RPC callable by anyone
 
 - **Severity:** Critical (confidence: high)
 - **Evidence:** `supabase/migrations/20260101000000_init.sql:47`
@@ -217,7 +591,7 @@ SECURITY DEFINER function public.add_credits changes credits or plans and is exe
 revoke execute on function public.add_credits(uuid, integer) from public, anon, authenticated;
 ```
 
-### 4.7 SUPA-001: Table reachable without RLS
+### 4.21 SUPA-001: Table reachable without RLS
 
 - **Severity:** Critical (confidence: high)
 - **Evidence:** `supabase/migrations/20260101000000_init.sql:75`
@@ -241,7 +615,7 @@ alter table public.guest_usage enable row level security;
 revoke all on public.guest_usage from anon, authenticated;
 ```
 
-### 4.8 SUPA-002: Permissive RLS policy
+### 4.22 SUPA-002: Permissive RLS policy
 
 - **Severity:** Critical (confidence: high)
 - **Evidence:** `supabase/migrations/20260101000000_init.sql:87`
@@ -265,7 +639,430 @@ drop policy "Service role can manage sessions" on public.analytics_sessions;
 create policy "Service role can manage sessions" on public.analytics_sessions for all to service_role using (true) with check (true);
 ```
 
-### 4.9 RACE-005: Unsafe credit handling in client code or RPC
+### 4.23 SEC-001: Stripe or Supabase secret in source or history
+
+- **Severity:** Critical (confidence: high)
+- **Evidence:** `supabase/migrations/20260101000100_nightly_digest.sql:14`
+
+Supabase service_role JWT (eyJh...RE) is committed in supabase/migrations/20260101000100_nightly_digest.sql. Anyone with repository access has it, so treat it as compromised.
+
+```sql
+ 14        'Authorization', 'Bearer eyJh[redacted]'
+ 15      ),
+ 16      body := '{}'::jsonb
+ 17    );
+```
+
+**Why it matters.** A leaked secret key gives full access to the account it belongs to.
+
+**Fix (TS):**
+
+```ts
+// 1. Rotate the key in the provider dashboard: it must be treated as compromised.
+// 2. Read it from the environment instead of source:
+const key = process.env.STRIPE_SECRET_KEY!; // Deno: Deno.env.get("STRIPE_SECRET_KEY")
+// 3. Remove it from git history (git filter-repo) if the repository was ever shared.
+```
+
+### 4.24 SEC-006: Service-role secret in SQL migrations or backup env files
+
+- **Severity:** Critical (confidence: high)
+- **Evidence:** `supabase/migrations/20260101000100_nightly_digest.sql:14`
+
+Supabase service_role JWT (eyJh...RE) is embedded in SQL (pg_cron/pg_net job). Migrations are committed and replayed everywhere, so every developer and every database restore carries the key.
+
+```sql
+ 14        'Authorization', 'Bearer eyJh[redacted]'
+ 15      ),
+ 16      body := '{}'::jsonb
+ 17    );
+```
+
+**Why it matters.** Committed service-role keys bypass every access rule.
+
+**Fix (SQL):**
+
+```sql
+-- Rotate the leaked key first. Then read secrets from Vault instead of embedding them:
+--   select vault.create_secret('<new service role key>', 'service_role_key');
+select net.http_post(
+  url := 'https://<project>.supabase.co/functions/v1/<fn>',
+  headers := jsonb_build_object('Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'service_role_key'))
+);
+```
+
+### 4.25 SEC-004: Secret-bearing .env committed
+
+- **Severity:** High (confidence: high)
+- **Evidence:** `.env:5`
+
+.env is committed (not git-ignored) and holds secrets: SUPABASE_SERVICE_ROLE_KEY, STRIPE_SECRET_KEY, VITE_STRIPE_SECRET_KEY. Anyone with repository access can read them.
+
+```ts
+  5  SUPABASE_SERVICE_ROLE_KEY=eyJh[redacted]
+  6  STRIPE_SECRET_KEY=sk_l[redacted]
+  7  # Secret placed in a VITE_ variable on purpose: Vite ships VITE_ values to the browser (SEC-002).
+  8  VITE_STRIPE_SECRET_KEY=sk_l[redacted]
+```
+
+**Why it matters.** Committed environment files leak credentials to everyone with repository access.
+
+**Fix (TS):**
+
+```ts
+# 1. Stop tracking the file and ignore it from now on:
+git rm --cached .env
+echo ".env" >> .gitignore
+# 2. Rotate every secret that was in it, and set them in your hosting provider instead.
+# Only the public Supabase URL and publishable/anon key are safe to commit.
+```
+
+### 4.26 EDGE-003: Service-role client without auth check
+
+- **Severity:** High (confidence: high)
+- **Evidence:** `app/actions.ts:6`
+
+Handler uses a service-role client (which bypasses RLS) but never calls auth.getUser()/auth.getClaims() or any helper that does, so any caller can act with full database access.
+
+```ts
+  6  export async function deleteAccount(userId: string) {
+  7    await admin().from("profiles").delete().eq("id", userId);
+  8  }
+  9  
+```
+
+**Why it matters.** The service role bypasses RLS, so every caller acts with full database rights.
+
+**Fix (TS):**
+
+```ts
+const { data: { user }, error } = await supabase.auth.getUser(token); // or auth.getClaims(token)
+if (error || !user) return new Response("Unauthorized", { status: 401 });
+// use user.id for every query; keep the service-role client for work RLS cannot express
+```
+
+### 4.27 NEXT-002: Auth only in middleware
+
+- **Severity:** High (confidence: high)
+- **Evidence:** `app/actions.ts:6`
+
+Server Action writes data but never checks the caller. Authentication lives only in middleware, whose matcher does not cover Server Actions and can be bypassed (CVE-2025-29927). Add a session check inside the handler, or list the route as public in the middleware.
+
+```ts
+  6  export async function deleteAccount(userId: string) {
+  7    await admin().from("profiles").delete().eq("id", userId);
+  8  }
+  9  
+```
+
+**Why it matters.** Middleware matchers do not cover Server Actions, so unauthenticated calls reach them.
+
+**Fix (TS):**
+
+```ts
+// Middleware is a first gate, not the only one (CVE-2025-29927 showed it can be skipped, and matchers do not cover Server Actions).
+const { data: { user } } = await supabase.auth.getUser();
+if (!user) return new Response("Unauthorized", { status: 401 }); // Server Action: throw new Error("Unauthorized")
+```
+
+### 4.28 LLM-002: No rate limit on LLM route
+
+- **Severity:** High (confidence: high)
+- **Evidence:** `app/api/assistant/route.ts:8`
+
+LLM route has no rate limit (anonymous), so a single caller can burn your provider budget with a burst of requests.
+
+```ts
+  8    const completion = await openai.chat.completions.create({ model, max_tokens: maxTokens, messages: [{ role: "user", content: prompt }] });
+  9    return Response.json({ text: completion.choices[0]?.message.content });
+ 10  }
+ 11  
+```
+
+**Why it matters.** Unthrottled callers can exhaust the budget quickly.
+
+**Fix (TS):**
+
+```ts
+import { Ratelimit } from "@upstash/ratelimit";
+import { Redis } from "@upstash/redis";
+
+const limiter = new Ratelimit({ redis: Redis.fromEnv(), limiter: Ratelimit.slidingWindow(10, "1 m") });
+const { success } = await limiter.limit(user?.id ?? req.headers.get("x-forwarded-for") ?? "anon");
+if (!success) return new Response("Too many requests", { status: 429 });
+```
+
+### 4.29 LLM-003: No per-user quota or input bound on LLM route
+
+- **Severity:** High (confidence: high)
+- **Evidence:** `app/api/assistant/route.ts:8`
+
+LLM route has no per-user quota or credit check before the provider call and sends unbounded input (message count and length are not capped), so one user can spend unlimited budget.
+
+```ts
+  8    const completion = await openai.chat.completions.create({ model, max_tokens: maxTokens, messages: [{ role: "user", content: prompt }] });
+  9    return Response.json({ text: completion.choices[0]?.message.content });
+ 10  }
+ 11  
+```
+
+**Why it matters.** A single signed-in user can run up the provider bill.
+
+**Fix (TS):**
+
+```ts
+const { error } = await supabase.rpc("reserve_credits", { p_user_id: user.id, p_amount: 1 });
+if (error) return new Response("Insufficient credits", { status: 402 });
+const messages = body.messages.slice(-20).map((m) => ({ role: m.role, content: String(m.content).slice(0, 4000) }));
+// then call the provider with the capped messages and a server-chosen model
+```
+
+### 4.30 EDGE-003: Service-role client without auth check
+
+- **Severity:** High (confidence: high)
+- **Evidence:** `app/api/credits/route.ts:4`
+
+Handler uses a service-role client (which bypasses RLS) but never calls auth.getUser()/auth.getClaims() or any helper that does, so any caller can act with full database access.
+
+```ts
+  4  export async function POST(req: Request) {
+  5    const { userId, amount } = await req.json();
+  6    const { error } = await admin().from("wallets").update({ balance: amount }).eq("user_id", userId);
+  7    return Response.json({ ok: !error });
+```
+
+**Why it matters.** The service role bypasses RLS, so every caller acts with full database rights.
+
+**Fix (TS):**
+
+```ts
+const { data: { user }, error } = await supabase.auth.getUser(token); // or auth.getClaims(token)
+if (error || !user) return new Response("Unauthorized", { status: 401 });
+// use user.id for every query; keep the service-role client for work RLS cannot express
+```
+
+### 4.31 NEXT-002: Auth only in middleware
+
+- **Severity:** High (confidence: medium)
+- **Evidence:** `app/api/credits/route.ts:4`
+
+route handler POST writes data but never checks the caller. Authentication lives only in middleware, whose matcher does not cover Server Actions and can be bypassed (CVE-2025-29927). Add a session check inside the handler, or list the route as public in the middleware.
+
+```ts
+  4  export async function POST(req: Request) {
+  5    const { userId, amount } = await req.json();
+  6    const { error } = await admin().from("wallets").update({ balance: amount }).eq("user_id", userId);
+  7    return Response.json({ ok: !error });
+```
+
+**Why it matters.** Middleware matchers do not cover Server Actions, so unauthenticated calls reach them.
+
+**Fix (TS):**
+
+```ts
+// Middleware is a first gate, not the only one (CVE-2025-29927 showed it can be skipped, and matchers do not cover Server Actions).
+const { data: { user } } = await supabase.auth.getUser();
+if (!user) return new Response("Unauthorized", { status: 401 }); // Server Action: throw new Error("Unauthorized")
+```
+
+### 4.32 SUPA-007: User id taken from the request body
+
+- **Severity:** High (confidence: high)
+- **Evidence:** `app/api/credits/route.ts:5`
+
+The request body supplies "userId" and the handler uses it with a service-role client, which bypasses RLS. Any caller can act as any user.
+
+```ts
+  5    const { userId, amount } = await req.json();
+  6    const { error } = await admin().from("wallets").update({ balance: amount }).eq("user_id", userId);
+  7    return Response.json({ ok: !error });
+  8  }
+```
+
+**Why it matters.** Callers can act as any other user.
+
+**Fix (TS):**
+
+```ts
+const { data: { user } } = await supabase.auth.getUser(token);
+if (!user) return new Response("Unauthorized", { status: 401 });
+const userId = user.id; // never read the user id from the request body
+```
+
+### 4.33 RACE-005: Unsafe credit handling in client code or RPC
+
+- **Severity:** High (confidence: high)
+- **Evidence:** `app/api/credits/route.ts:6`
+
+The credit amount written to wallets.balance derives from the request body (amount), so the caller chooses its own cost. A negative or zero value grants credits.
+
+```ts
+  6    const { error } = await admin().from("wallets").update({ balance: amount }).eq("user_id", userId);
+  7    return Response.json({ ok: !error });
+  8  }
+  9  
+```
+
+**Why it matters.** Users can change their balance directly, spend negative amounts, or skip the check when it errors.
+
+**Fix (TS):**
+
+```ts
+const COSTS = { basic: 1, premium: 4 } as const; // server-side price list
+const creditCost = COSTS[body.plan as keyof typeof COSTS];
+if (!creditCost) return new Response("Unknown plan", { status: 400 });
+await supabase.rpc("deduct_credits", { p_user_id: user.id, p_amount: creditCost });
+```
+
+### 4.34 NEXT-002: Auth only in middleware
+
+- **Severity:** High (confidence: medium)
+- **Evidence:** `app/api/generate/route.ts:8`
+
+route handler POST writes data but never checks the caller. Authentication lives only in middleware, whose matcher does not cover Server Actions and can be bypassed (CVE-2025-29927). Add a session check inside the handler, or list the route as public in the middleware.
+
+```ts
+  8  export async function POST(req: Request) {
+  9    const { userId, prompt } = await req.json();
+ 10    const completion = await openai.chat.completions.create({ model: "gpt-4o-mini", messages: [{ role: "user", content: prompt }] });
+ 11    await supabase.rpc("deduct_credits", { p_user_id: userId, p_amount: 1 });
+```
+
+**Why it matters.** Middleware matchers do not cover Server Actions, so unauthenticated calls reach them.
+
+**Fix (TS):**
+
+```ts
+// Middleware is a first gate, not the only one (CVE-2025-29927 showed it can be skipped, and matchers do not cover Server Actions).
+const { data: { user } } = await supabase.auth.getUser();
+if (!user) return new Response("Unauthorized", { status: 401 }); // Server Action: throw new Error("Unauthorized")
+```
+
+### 4.35 LLM-002: No rate limit on LLM route
+
+- **Severity:** High (confidence: high)
+- **Evidence:** `app/api/generate/route.ts:10`
+
+LLM route has no rate limit (anonymous), so a single caller can burn your provider budget with a burst of requests.
+
+```ts
+ 10    const completion = await openai.chat.completions.create({ model: "gpt-4o-mini", messages: [{ role: "user", content: prompt }] });
+ 11    await supabase.rpc("deduct_credits", { p_user_id: userId, p_amount: 1 });
+ 12    return Response.json({ text: completion.choices[0]?.message.content });
+ 13  }
+```
+
+**Why it matters.** Unthrottled callers can exhaust the budget quickly.
+
+**Fix (TS):**
+
+```ts
+import { Ratelimit } from "@upstash/ratelimit";
+import { Redis } from "@upstash/redis";
+
+const limiter = new Ratelimit({ redis: Redis.fromEnv(), limiter: Ratelimit.slidingWindow(10, "1 m") });
+const { success } = await limiter.limit(user?.id ?? req.headers.get("x-forwarded-for") ?? "anon");
+if (!success) return new Response("Too many requests", { status: 429 });
+```
+
+### 4.36 LLM-003: No per-user quota or input bound on LLM route
+
+- **Severity:** High (confidence: high)
+- **Evidence:** `app/api/generate/route.ts:10`
+
+LLM route has no per-user quota or credit check before the provider call and sends unbounded input (message count and length are not capped), so one user can spend unlimited budget.
+
+```ts
+ 10    const completion = await openai.chat.completions.create({ model: "gpt-4o-mini", messages: [{ role: "user", content: prompt }] });
+ 11    await supabase.rpc("deduct_credits", { p_user_id: userId, p_amount: 1 });
+ 12    return Response.json({ text: completion.choices[0]?.message.content });
+ 13  }
+```
+
+**Why it matters.** A single signed-in user can run up the provider bill.
+
+**Fix (TS):**
+
+```ts
+const { error } = await supabase.rpc("reserve_credits", { p_user_id: user.id, p_amount: 1 });
+if (error) return new Response("Insufficient credits", { status: 402 });
+const messages = body.messages.slice(-20).map((m) => ({ role: m.role, content: String(m.content).slice(0, 4000) }));
+// then call the provider with the capped messages and a server-chosen model
+```
+
+### 4.37 NEXT-002: Auth only in middleware
+
+- **Severity:** High (confidence: medium)
+- **Evidence:** `app/api/notes/route.ts:4`
+
+route handler POST writes data but never checks the caller. Authentication lives only in middleware, whose matcher does not cover Server Actions and can be bypassed (CVE-2025-29927). Add a session check inside the handler, or list the route as public in the middleware.
+
+```ts
+  4  export async function POST(req: Request) {
+  5    const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+  6    const note = await req.json();
+  7    await supabase.from("notes").upsert({ ...note });
+```
+
+**Why it matters.** Middleware matchers do not cover Server Actions, so unauthenticated calls reach them.
+
+**Fix (TS):**
+
+```ts
+// Middleware is a first gate, not the only one (CVE-2025-29927 showed it can be skipped, and matchers do not cover Server Actions).
+const { data: { user } } = await supabase.auth.getUser();
+if (!user) return new Response("Unauthorized", { status: 401 }); // Server Action: throw new Error("Unauthorized")
+```
+
+### 4.38 NEXT-003: Mass assignment with a service-role client
+
+- **Severity:** High (confidence: high)
+- **Evidence:** `app/api/profile/route.ts:8`
+
+Request data (body) is written straight into "profiles" with a service-role client, which bypasses RLS and column grants. A caller can set any column, such as role, plan or credits (mass assignment).
+
+```ts
+  8    const { error } = await admin().from("profiles").update(body).eq("id", user.id);
+  9    return Response.json({ ok: !error });
+ 10  }
+ 11  
+```
+
+**Why it matters.** Callers can set any column, including privileged ones.
+
+**Fix (TS):**
+
+```ts
+// Pick the columns a caller may set; never pass the request body through.
+const { display_name, avatar_url } = await req.json();
+await admin.from("profiles").update({ display_name, avatar_url }).eq("id", user.id);
+// or validate with a schema that rejects unknown keys: Schema.strict().parse(body)
+```
+
+### 4.39 NEXT-001: Next.js version vulnerable to CVE-2025-29927
+
+- **Severity:** High (confidence: high)
+- **Evidence:** `package.json:16`
+
+package.json declares next 15.2.2, which is vulnerable to CVE-2025-29927: a forged x-middleware-subrequest header skips middleware, so any authorization done only in middleware is bypassed. Upgrade to 15.2.3 or later in your line (fixed in 15.2.3, 14.2.25, 13.5.9, 12.3.5).
+
+```ts
+ 16      "next": "15.2.2",
+ 17      "stripe": "17.0.0",
+ 18      "openai": "4.0.0"
+ 19    },
+```
+
+**Why it matters.** The middleware authorization bypass applies to those versions.
+
+**Fix (TS):**
+
+```ts
+npm install next@15.2.3
+# also block the header at your proxy: x-middleware-subrequest
+```
+
+### 4.40 RACE-005: Unsafe credit handling in client code or RPC
 
 - **Severity:** High (confidence: high)
 - **Evidence:** `src/hooks/useCredits.ts:5`
@@ -288,7 +1085,83 @@ Browser code writes a credit column on user_credits. Anyone can call the same AP
 const { data, error } = await supabase.functions.invoke("generate", { body: { prompt } });
 ```
 
-### 4.10 LLM-002: No rate limit on LLM route
+### 4.41 AUTH-001: Admin gating only in client code
+
+- **Severity:** High (confidence: medium)
+- **Evidence:** `src/pages/Admin.tsx:8`
+
+Admin access is decided in browser code only, but table orders, RPC admin_list_users() can be reached by any signed-in user through the Supabase API. Skipping the UI (or editing the isAdmin check in devtools) exposes the admin data. Enforce the role in RLS and in the RPC body.
+
+```ts
+  8    if (!isAdmin) return <Navigate to="/" />;
+  9  
+ 10    const orders = supabase.from("orders").select("*");
+ 11    const users = supabase.rpc("admin_list_users");
+```
+
+**Why it matters.** Users can reach admin data by skipping the UI.
+
+**Fix (SQL):**
+
+```sql
+create or replace function public.has_role(uid uuid, r text) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.user_roles where user_id = uid and role = r)
+$$;
+create policy "Admins only" on public.orders for select to authenticated using (public.has_role(auth.uid(), 'admin'));
+-- inside admin_list_users(): if not public.has_role(auth.uid(), 'admin') then raise exception 'forbidden'; end if;
+```
+
+### 4.42 AUTH-002: Client-side credential comparison
+
+- **Severity:** High (confidence: high)
+- **Evidence:** `src/pages/Login.tsx:11`
+
+A credential is compared in browser code, so it ships in the JavaScript bundle and anyone can read it or skip the check. Authenticate on the server.
+
+```ts
+ 11      if (username === "admin" && password === "letmein2024") {
+ 12        localStorage.setItem("isAuthenticated", "true");
+ 13        navigate("/admin");
+ 14      }
+```
+
+**Why it matters.** Anyone can edit the flag or read the credential in the bundle.
+
+**Fix (TS):**
+
+```ts
+// Authenticate on the server and let the platform hold the session:
+const { error } = await supabase.auth.signInWithPassword({ email, password });
+// Authorise in RLS / the server (never from a flag the user can edit in devtools):
+//   using (public.has_role(auth.uid(), 'admin'))
+```
+
+### 4.43 AUTH-002: Client-side credential comparison
+
+- **Severity:** High (confidence: medium)
+- **Evidence:** `src/pages/Login.tsx:12`
+
+Login state is a localStorage/sessionStorage flag that any visitor can set in devtools (localStorage.setItem("isAdmin", "true")). Use a server-issued session and enforce access in RLS or the server.
+
+```ts
+ 12        localStorage.setItem("isAuthenticated", "true");
+ 13        navigate("/admin");
+ 14      }
+ 15    };
+```
+
+**Why it matters.** Anyone can edit the flag or read the credential in the bundle.
+
+**Fix (TS):**
+
+```ts
+// Authenticate on the server and let the platform hold the session:
+const { error } = await supabase.auth.signInWithPassword({ email, password });
+// Authorise in RLS / the server (never from a flag the user can edit in devtools):
+//   using (public.has_role(auth.uid(), 'admin'))
+```
+
+### 4.44 LLM-002: No rate limit on LLM route
 
 - **Severity:** High (confidence: high)
 - **Evidence:** `supabase/functions/chat/index.ts:5`
@@ -315,7 +1188,7 @@ const { success } = await limiter.limit(user?.id ?? req.headers.get("x-forwarded
 if (!success) return new Response("Too many requests", { status: 429 });
 ```
 
-### 4.11 LLM-003: No per-user quota or input bound on LLM route
+### 4.45 LLM-003: No per-user quota or input bound on LLM route
 
 - **Severity:** High (confidence: high)
 - **Evidence:** `supabase/functions/chat/index.ts:5`
@@ -340,7 +1213,31 @@ const messages = body.messages.slice(-20).map((m) => ({ role: m.role, content: S
 // then call the provider with the capped messages and a server-chosen model
 ```
 
-### 4.12 EDGE-001: Edge Function without JWT verification doing privileged work
+### 4.46 EDGE-003: Service-role client without auth check
+
+- **Severity:** High (confidence: high)
+- **Evidence:** `supabase/functions/payments-webhook/index.ts:18`
+
+Handler uses a service-role client (which bypasses RLS) but never calls auth.getUser()/auth.getClaims() or any helper that does, so any caller can act with full database access.
+
+```ts
+ 18  Deno.serve(async (req) => {
+ 19    const rawEnv = new URL(req.url).searchParams.get("env");
+ 20    if (rawEnv !== "sandbox" && rawEnv !== "live") return Response.json({ received: true, ignored: "invalid env" });
+ 21    const event = await verify(req, rawEnv);
+```
+
+**Why it matters.** The service role bypasses RLS, so every caller acts with full database rights.
+
+**Fix (TS):**
+
+```ts
+const { data: { user }, error } = await supabase.auth.getUser(token); // or auth.getClaims(token)
+if (error || !user) return new Response("Unauthorized", { status: 401 });
+// use user.id for every query; keep the service-role client for work RLS cannot express
+```
+
+### 4.47 EDGE-001: Edge Function without JWT verification doing privileged work
 
 - **Severity:** High (confidence: high)
 - **Evidence:** `supabase/functions/spend-credit/index.ts:6`
@@ -365,7 +1262,7 @@ if (error || !user) return new Response("Unauthorized", { status: 401 });
 // then scope every query to user.id; never trust an id from the request body
 ```
 
-### 4.13 EDGE-003: Service-role client without auth check
+### 4.48 EDGE-003: Service-role client without auth check
 
 - **Severity:** High (confidence: high)
 - **Evidence:** `supabase/functions/spend-credit/index.ts:6`
@@ -389,7 +1286,7 @@ if (error || !user) return new Response("Unauthorized", { status: 401 });
 // use user.id for every query; keep the service-role client for work RLS cannot express
 ```
 
-### 4.14 SUPA-007: User id taken from the request body
+### 4.49 SUPA-007: User id taken from the request body
 
 - **Severity:** High (confidence: high)
 - **Evidence:** `supabase/functions/spend-credit/index.ts:7`
@@ -413,7 +1310,7 @@ if (!user) return new Response("Unauthorized", { status: 401 });
 const userId = user.id; // never read the user id from the request body
 ```
 
-### 4.15 RACE-001: Read-then-write balance update
+### 4.50 RACE-001: Read-then-write balance update
 
 - **Severity:** High (confidence: medium)
 - **Evidence:** `supabase/functions/spend-credit/index.ts:11`
@@ -438,7 +1335,7 @@ const { data, error } = await supabase.rpc("deduct_credits", { p_user_id: user.i
 --       where id = p_user_id and credits >= p_amount returning credits;
 ```
 
-### 4.16 EDGE-001: Edge Function without JWT verification doing privileged work
+### 4.51 EDGE-001: Edge Function without JWT verification doing privileged work
 
 - **Severity:** High (confidence: high)
 - **Evidence:** `supabase/functions/stripe-webhook/index.ts:6`
@@ -463,7 +1360,7 @@ if (error || !user) return new Response("Unauthorized", { status: 401 });
 // then scope every query to user.id; never trust an id from the request body
 ```
 
-### 4.17 EDGE-003: Service-role client without auth check
+### 4.52 EDGE-003: Service-role client without auth check
 
 - **Severity:** High (confidence: high)
 - **Evidence:** `supabase/functions/stripe-webhook/index.ts:6`
@@ -487,7 +1384,7 @@ if (error || !user) return new Response("Unauthorized", { status: 401 });
 // use user.id for every query; keep the service-role client for work RLS cannot express
 ```
 
-### 4.18 PAY-003: Grant path without event-level dedupe
+### 4.53 PAY-003: Grant path without event-level dedupe
 
 - **Severity:** High (confidence: high)
 - **Evidence:** `supabase/functions/stripe-webhook/index.ts:15`
@@ -517,7 +1414,7 @@ try {
 }
 ```
 
-### 4.19 SUPA-012: Public SELECT on money or PII table
+### 4.54 SUPA-012: Public SELECT on money or PII table
 
 - **Severity:** High (confidence: high)
 - **Evidence:** `supabase/migrations/20260101000000_init.sql:44`
@@ -541,7 +1438,7 @@ create policy "Anyone reads wallets" on public.wallets for select to authenticat
 -- To publish some fields, expose only the non-sensitive columns through a view or RPC instead.
 ```
 
-### 4.20 RACE-005: Unsafe credit handling in client code or RPC
+### 4.55 RACE-005: Unsafe credit handling in client code or RPC
 
 - **Severity:** High (confidence: high)
 - **Evidence:** `supabase/migrations/20260101000000_init.sql:47`
@@ -565,7 +1462,7 @@ if p_amount is null or p_amount <= 0 then
 end if;
 ```
 
-### 4.21 SUPA-005: SECURITY DEFINER without pinned search_path
+### 4.56 SUPA-005: SECURITY DEFINER without pinned search_path
 
 - **Severity:** High (confidence: high)
 - **Evidence:** `supabase/migrations/20260101000000_init.sql:47`
@@ -587,7 +1484,7 @@ SECURITY DEFINER function public.add_credits(uuid, integer) does not pin search_
 alter function public.add_credits(uuid, integer) set search_path = '';
 ```
 
-### 4.22 RACE-005: Unsafe credit handling in client code or RPC
+### 4.57 RACE-005: Unsafe credit handling in client code or RPC
 
 - **Severity:** High (confidence: high)
 - **Evidence:** `supabase/migrations/20260101000000_init.sql:58`
@@ -611,7 +1508,7 @@ if p_amount is null or p_amount <= 0 then
 end if;
 ```
 
-### 4.23 SUPA-003: Policy checks only that the caller is authenticated
+### 4.58 SUPA-003: Policy checks only that the caller is authenticated
 
 - **Severity:** High (confidence: high)
 - **Evidence:** `supabase/migrations/20260101000000_init.sql:97`
@@ -634,7 +1531,30 @@ drop policy "Logged in users read documents" on public.documents;
 create policy "Logged in users read documents" on public.documents for select to authenticated using (auth.uid() = owner_id);
 ```
 
-### 4.24 SUPA-011: RPC missing from committed SQL
+### 4.59 SUPA-003: Policy checks only that the caller is authenticated
+
+- **Severity:** High (confidence: high)
+- **Evidence:** `supabase/migrations/20260101000200_admin.sql:5`
+
+Policy "Signed in users read orders" on public.orders lets any signed-in user select every row: it only checks that the caller is logged in, although the table has an owner column (user_id).
+
+```sql
+  5  create policy "Signed in users read orders" on public.orders for select to authenticated using (auth.role() = 'authenticated');
+  6  
+  7  create function public.admin_list_users() returns setof auth.users language sql security definer set search_path = '' as $$ select * from auth.users $$;
+  8  revoke execute on function public.admin_list_users() from public, anon;
+```
+
+**Why it matters.** Any signed-in user can read or change every other user's rows.
+
+**Fix (SQL):**
+
+```sql
+drop policy "Signed in users read orders" on public.orders;
+create policy "Signed in users read orders" on public.orders for select to authenticated using (auth.uid() = user_id);
+```
+
+### 4.60 SUPA-011: RPC missing from committed SQL
 
 - **Severity:** Medium (confidence: high)
 - **Evidence:** `src/hooks/useCredits.ts:10`
@@ -657,7 +1577,7 @@ revoke execute on function public.get_balance_summary from public, anon, authent
 grant execute on function public.get_balance_summary to service_role;
 ```
 
-### 4.25 PAY-008: Paywall enforced only in client code
+### 4.61 PAY-008: Paywall enforced only in client code
 
 - **Severity:** Medium (confidence: medium)
 - **Evidence:** `src/pages/Premium.tsx:14`
@@ -680,7 +1600,31 @@ create policy "Subscribers can read premium_reports" on public.premium_reports f
   using (exists (select 1 from public.subscriptions s where s.user_id = auth.uid() and s.status = 'active'));
 ```
 
-### 4.26 PAY-009: Webhook swallows errors or runs after responding
+### 4.62 PAY-010: Webhook secret or environment chosen by request data
+
+- **Severity:** Medium (confidence: medium)
+- **Evidence:** `supabase/functions/payments-webhook/index.ts:19`
+
+The Stripe environment is chosen by the request (rawEnv from the query string) and the grant that follows does not record or filter by it, so a webhook signed with a leaked sandbox secret can upgrade a live account.
+
+```ts
+ 19    const rawEnv = new URL(req.url).searchParams.get("env");
+ 20    if (rawEnv !== "sandbox" && rawEnv !== "live") return Response.json({ received: true, ignored: "invalid env" });
+ 21    const event = await verify(req, rawEnv);
+ 22    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+```
+
+**Why it matters.** An attacker can steer verification toward a secret they control.
+
+**Fix (TS):**
+
+```ts
+// Keep sandbox and live apart: store `environment` with every grant and filter reads by it,
+// or deploy separate endpoints per environment instead of switching on a query parameter.
+await supabaseAdmin.from("subscriptions").upsert({ ...row, environment: env }, { onConflict: "stripe_subscription_id" });
+```
+
+### 4.63 PAY-009: Webhook swallows errors or runs after responding
 
 - **Severity:** Medium (confidence: high)
 - **Evidence:** `supabase/functions/stripe-webhook/index.ts:19`
@@ -708,7 +1652,7 @@ try {
 return new Response("ok", { status: 200 });
 ```
 
-### 4.27 RACE-003: No CHECK constraint on balance columns
+### 4.64 RACE-003: No CHECK constraint on balance columns
 
 - **Severity:** Medium (confidence: high)
 - **Evidence:** `supabase/migrations/20260101000000_init.sql:6`
@@ -730,7 +1674,7 @@ Column profiles.credits stores a balance but has no CHECK (credits >= 0). A race
 alter table public.profiles add constraint profiles_credits_nonneg check (credits >= 0);
 ```
 
-### 4.28 RACE-003: No CHECK constraint on balance columns
+### 4.65 RACE-003: No CHECK constraint on balance columns
 
 - **Severity:** Medium (confidence: high)
 - **Evidence:** `supabase/migrations/20260101000000_init.sql:21`
@@ -752,7 +1696,7 @@ Column user_credits.credits_balance stores a balance but has no CHECK (credits_b
 alter table public.user_credits add constraint user_credits_credits_balance_nonneg check (credits_balance >= 0);
 ```
 
-### 4.29 RACE-003: No CHECK constraint on balance columns
+### 4.66 RACE-003: No CHECK constraint on balance columns
 
 - **Severity:** Medium (confidence: high)
 - **Evidence:** `supabase/migrations/20260101000000_init.sql:39`
@@ -774,27 +1718,210 @@ Column wallets.balance stores a balance but has no CHECK (balance >= 0). A race 
 alter table public.wallets add constraint wallets_balance_nonneg check (balance >= 0);
 ```
 
+### 4.67 LLM-004: Client-chosen model or parameters
+
+- **Severity:** Low (confidence: medium)
+- **Evidence:** `app/api/assistant/route.ts:8`
+
+The client chooses max_tokens, model for the LLM call. A caller can pick the most expensive model or the largest output. Map a tier name to a server-owned model and limits.
+
+```ts
+  8    const completion = await openai.chat.completions.create({ model, max_tokens: maxTokens, messages: [{ role: "user", content: prompt }] });
+  9    return Response.json({ text: completion.choices[0]?.message.content });
+ 10  }
+ 11  
+```
+
+**Why it matters.** Clients can select expensive models. Evidence is weak, so the rule is off by default.
+
+**Fix (TS):**
+
+```ts
+const MODELS = { fast: "gpt-4o-mini", smart: "gpt-4o" } as const;
+const model = tier === "smart" ? MODELS.smart : MODELS.fast; // the client sends a tier name, never a model id
+await openai.chat.completions.create({ model, max_tokens: 500, messages });
+```
+
+### 4.68 RACE-002: Deduction after the paid call
+
+- **Severity:** Low (confidence: medium)
+- **Evidence:** `app/api/generate/route.ts:11`
+
+Credits are deducted after the paid LLM call, so a request that fails, times out or is aborted after the provider call still costs you money and is never charged. Deduct (or reserve) first and refund on failure.
+
+```ts
+ 11    await supabase.rpc("deduct_credits", { p_user_id: userId, p_amount: 1 });
+ 12    return Response.json({ text: completion.choices[0]?.message.content });
+ 13  }
+ 14  
+```
+
+**Why it matters.** Failures can give away paid calls for free. Evidence for this pattern is weak, so the rule is off by default.
+
+**Fix (TS):**
+
+```ts
+// Reserve first, call second, refund on failure:
+const { error } = await supabase.rpc("deduct_credits", { p_amount: cost }); // atomic, fails when the balance is too low
+if (error) return new Response("Insufficient credits", { status: 402 });
+try { /* paid LLM call */ } catch (e) { await supabase.rpc("refund_credits", { p_amount: cost }); throw e; }
+```
+
+### 4.69 INPUT-001: No server-side validation
+
+- **Severity:** Low (confidence: medium)
+- **Evidence:** `app/api/notes/route.ts:7`
+
+The request body is written to "notes" without server-side validation (no schema parse, no field allow-list). Unexpected columns, types and sizes reach the database.
+
+```ts
+  7    await supabase.from("notes").upsert({ ...note });
+  8    return Response.json({ ok: true });
+  9  }
+ 10  
+```
+
+**Why it matters.** Unvalidated input can break invariants.
+
+**Fix (TS):**
+
+```ts
+import { z } from "zod";
+const Input = z.object({ title: z.string().max(200), body: z.string().max(10_000) }).strict();
+const parsed = Input.safeParse(await req.json());
+if (!parsed.success) return new Response("Bad request", { status: 400 });
+await supabase.from("posts").insert(parsed.data);
+```
+
+### 4.70 INPUT-001: No server-side validation
+
+- **Severity:** Low (confidence: medium)
+- **Evidence:** `app/api/profile/route.ts:8`
+
+The request body is written to "profiles" without server-side validation (no schema parse, no field allow-list). Unexpected columns, types and sizes reach the database.
+
+```ts
+  8    const { error } = await admin().from("profiles").update(body).eq("id", user.id);
+  9    return Response.json({ ok: !error });
+ 10  }
+ 11  
+```
+
+**Why it matters.** Unvalidated input can break invariants.
+
+**Fix (TS):**
+
+```ts
+import { z } from "zod";
+const Input = z.object({ title: z.string().max(200), body: z.string().max(10_000) }).strict();
+const parsed = Input.safeParse(await req.json());
+if (!parsed.success) return new Response("Bad request", { status: 400 });
+await supabase.from("posts").insert(parsed.data);
+```
+
+### 4.71 PAY-002: Body parsed before verification
+
+- **Severity:** Low (confidence: high)
+- **Evidence:** `app/api/webhook/route.ts:7`
+
+The webhook body is parsed as JSON before the signature is verified. Re-serialising a parsed body changes the bytes Stripe signed, so verification fails (closed) and valid events are rejected. Read the raw text first.
+
+```ts
+  7    const payload = await req.json();
+  8    const event = stripe.webhooks.constructEvent(JSON.stringify(payload), req.headers.get("stripe-signature")!, process.env.STRIPE_WEBHOOK_SECRET!);
+  9    return Response.json({ type: event.type });
+ 10  }
+```
+
+**Why it matters.** Verification fails closed, so this is a correctness issue more than a loss risk.
+
+**Fix (TS):**
+
+```ts
+const raw = await req.text(); // the exact bytes Stripe signed
+const event = stripe.webhooks.constructEvent(raw, req.headers.get("stripe-signature")!, process.env.STRIPE_WEBHOOK_SECRET!);
+// parse or use event.data only after verification
+```
+
+### 4.72 PAY-004: Stripe create without idempotencyKey
+
+- **Severity:** Low (confidence: medium)
+- **Evidence:** `supabase/functions/create-checkout/index.ts:9`
+
+checkout.sessions.create is called without an idempotencyKey, so a retried request can create the object twice.
+
+```ts
+  9    const session = await stripe.checkout.sessions.create({
+ 10      mode: "payment",
+ 11      line_items: [{
+ 12        price_data: { currency: "usd", product_data: { name }, unit_amount: priceUsd * 100 },
+```
+
+**Why it matters.** Retries can create duplicate objects.
+
+**Fix (TS):**
+
+```ts
+await stripe.checkout.sessions.create(params, { idempotencyKey: `checkout:${user.id}:${cartId}` });
+// derive the key from the business action, not a fresh random value, so a retry reuses it
+```
+
 ## 5. Before and after comparison
 
 Findings are matched by fingerprint (rule, file, normalized message), so a moved line does not count as new.
 
 ### Summary
 
-Risk score: 167 -> 0 (-167)
+Risk score: 435 -> 1 (-434)
 
-#### Resolved (29)
+#### Resolved (72)
 
+- **Critical** SEC-001: Supabase service_role JWT (eyJh...RE) is committed in .env. Anyone with repository access has it, so treat it as compromised. (`.env:5`)
+- **Critical** SEC-001: Stripe live secret key (sk_l...XX) is committed in .env. Anyone with repository access has it, so treat it as compromised. (`.env:6`)
+- **Critical** SEC-001: Stripe live secret key (sk_l...XX) is committed in .env. Anyone with repository access has it, so treat it as compromised. (`.env:8`)
+- **Critical** SEC-002: VITE_STRIPE_SECRET_KEY is defined with a public prefix, so the build inlines its value into the browser bundle. Secrets must not use NEXT_PUBLIC_/VITE_ names. (`.env:8`)
+- **Critical** SEC-001: Supabase service_role JWT (eyJh...RE) is committed in .env.backup. Anyone with repository access has it, so treat it as compromised. (`.env.backup:2`)
+- **Critical** SEC-006: Backup env file .env.backup is committed and holds SUPABASE_SERVICE_ROLE_KEY. Backup copies of .env files escape .gitignore patterns such as `.env` and keep real secrets in the repository. (`.env.backup:2`)
+- **Critical** LLM-001: Handler calls an LLM provider without authenticating the caller, so anyone can spend your provider budget. It forwards arbitrary prompt, model from the request body, making it an open proxy. (`app/api/assistant/route.ts:8`)
+- **Critical** LLM-001: Handler calls an LLM provider without authenticating the caller, so anyone can spend your provider budget. It forwards arbitrary prompt from the request body, making it an open proxy. (`app/api/generate/route.ts:10`)
+- **Critical** PAY-007: Stripe webhook signing secret (whse...XX) is hardcoded in src/lib/billing.ts. Anyone who reads the repository can forge webhooks. (`src/lib/billing.ts:4`)
+- **Critical** SEC-001: Stripe webhook signing secret (whse...XX) is committed in src/lib/billing.ts. Anyone with repository access has it, so treat it as compromised. (`src/lib/billing.ts:4`)
+- **Critical** PAY-007: VITE_STRIPE_WEBHOOK_SECRET carries a public prefix, so the build ships the webhook secret to every browser. (`src/lib/billing.ts:5`)
+- **Critical** SEC-002: VITE_STRIPE_WEBHOOK_SECRET carries a public prefix, so its value is inlined into the browser bundle. Secrets must not use NEXT_PUBLIC_/VITE_ names. (`src/lib/billing.ts:5`)
+- **Critical** SEC-001: Stripe live secret key (sk_l...XX) is committed in supabase/functions/_shared/legacy-stripe.ts. Anyone with repository access has it, so treat it as compromised. (`supabase/functions/_shared/legacy-stripe.ts:5`)
 - **Critical** LLM-001: Handler calls an LLM provider without authenticating the caller, so anyone can spend your provider budget. It forwards arbitrary messages from the request body, making it an open proxy. (`supabase/functions/chat/index.ts:5`)
 - **Critical** PAY-006: "unit_amount" sent to Stripe comes from the request body (priceUsd * 100), so the client chooses what it pays or how many credits it receives. Price it from a server catalog or a Stripe price lookup. (`supabase/functions/create-checkout/index.ts:12`)
+- **Critical** PAY-001: Stripe webhook reads the stripe-signature header but never verifies it (no constructEvent/constructEventAsync, no HMAC with a timing-safe compare), so anyone can post forged events. (`supabase/functions/payments-webhook/index.ts:6`)
 - **Critical** PAY-001: Stripe webhook reads the stripe-signature header but never verifies it (no constructEvent/constructEventAsync, no HMAC with a timing-safe compare), so anyone can post forged events. (`supabase/functions/stripe-webhook/index.ts:7`)
 - **Critical** SUPA-009: Policy "Users update own profile" lets a row owner update public.profiles, which also stores credits, plan. Users can edit their own entitlements. (`supabase/migrations/20260101000000_init.sql:16`)
 - **Critical** SUPA-009: Policy "Users manage own credits" lets a row owner update public.user_credits, which also stores credits_balance, used_credits. Users can edit their own entitlements. (`supabase/migrations/20260101000000_init.sql:25`)
 - **Critical** SUPA-008: SECURITY DEFINER function public.add_credits changes credits or plans and is executable by anon and authenticated users. (`supabase/migrations/20260101000000_init.sql:47`)
 - **Critical** SUPA-001: Table public.guest_usage has row level security disabled and anon/authenticated can select, insert, update, delete it through the Supabase API. (`supabase/migrations/20260101000000_init.sql:75`)
 - **Critical** SUPA-002: Policy "Service role can manage sessions" on public.analytics_sessions allows every operation with no row restriction for anyone, including anonymous visitors. Its name says service role, but it has no TO service_role clause and no auth.role() check, so it applies to everyone. (`supabase/migrations/20260101000000_init.sql:87`)
+- **Critical** SEC-001: Supabase service_role JWT (eyJh...RE) is committed in supabase/migrations/20260101000100_nightly_digest.sql. Anyone with repository access has it, so treat it as compromised. (`supabase/migrations/20260101000100_nightly_digest.sql:14`)
+- **Critical** SEC-006: Supabase service_role JWT (eyJh...RE) is embedded in SQL (pg_cron/pg_net job). Migrations are committed and replayed everywhere, so every developer and every database restore carries the key. (`supabase/migrations/20260101000100_nightly_digest.sql:14`)
+- **High** SEC-004: .env is committed (not git-ignored) and holds secrets: SUPABASE_SERVICE_ROLE_KEY, STRIPE_SECRET_KEY, VITE_STRIPE_SECRET_KEY. Anyone with repository access can read them. (`.env:5`)
+- **High** EDGE-003: Handler uses a service-role client (which bypasses RLS) but never calls auth.getUser()/auth.getClaims() or any helper that does, so any caller can act with full database access. (`app/actions.ts:6`)
+- **High** NEXT-002: Server Action writes data but never checks the caller. Authentication lives only in middleware, whose matcher does not cover Server Actions and can be bypassed (CVE-2025-29927). Add a session check inside the handler, or list the route as public in the middleware. (`app/actions.ts:6`)
+- **High** LLM-002: LLM route has no rate limit (anonymous), so a single caller can burn your provider budget with a burst of requests. (`app/api/assistant/route.ts:8`)
+- **High** LLM-003: LLM route has no per-user quota or credit check before the provider call and sends unbounded input (message count and length are not capped), so one user can spend unlimited budget. (`app/api/assistant/route.ts:8`)
+- **High** EDGE-003: Handler uses a service-role client (which bypasses RLS) but never calls auth.getUser()/auth.getClaims() or any helper that does, so any caller can act with full database access. (`app/api/credits/route.ts:4`)
+- **High** NEXT-002: route handler POST writes data but never checks the caller. Authentication lives only in middleware, whose matcher does not cover Server Actions and can be bypassed (CVE-2025-29927). Add a session check inside the handler, or list the route as public in the middleware. (`app/api/credits/route.ts:4`)
+- **High** SUPA-007: The request body supplies "userId" and the handler uses it with a service-role client, which bypasses RLS. Any caller can act as any user. (`app/api/credits/route.ts:5`)
+- **High** RACE-005: The credit amount written to wallets.balance derives from the request body (amount), so the caller chooses its own cost. A negative or zero value grants credits. (`app/api/credits/route.ts:6`)
+- **High** NEXT-002: route handler POST writes data but never checks the caller. Authentication lives only in middleware, whose matcher does not cover Server Actions and can be bypassed (CVE-2025-29927). Add a session check inside the handler, or list the route as public in the middleware. (`app/api/generate/route.ts:8`)
+- **High** LLM-002: LLM route has no rate limit (anonymous), so a single caller can burn your provider budget with a burst of requests. (`app/api/generate/route.ts:10`)
+- **High** LLM-003: LLM route has no per-user quota or credit check before the provider call and sends unbounded input (message count and length are not capped), so one user can spend unlimited budget. (`app/api/generate/route.ts:10`)
+- **High** NEXT-002: route handler POST writes data but never checks the caller. Authentication lives only in middleware, whose matcher does not cover Server Actions and can be bypassed (CVE-2025-29927). Add a session check inside the handler, or list the route as public in the middleware. (`app/api/notes/route.ts:4`)
+- **High** NEXT-003: Request data (body) is written straight into "profiles" with a service-role client, which bypasses RLS and column grants. A caller can set any column, such as role, plan or credits (mass assignment). (`app/api/profile/route.ts:8`)
+- **High** NEXT-001: package.json declares next 15.2.2, which is vulnerable to CVE-2025-29927: a forged x-middleware-subrequest header skips middleware, so any authorization done only in middleware is bypassed. Upgrade to 15.2.3 or later in your line (fixed in 15.2.3, 14.2.25, 13.5.9, 12.3.5). (`package.json:16`)
 - **High** RACE-005: Browser code writes a credit column on user_credits. Anyone can call the same API from the console and set their own balance; metering must happen on the server. (`src/hooks/useCredits.ts:5`)
+- **High** AUTH-001: Admin access is decided in browser code only, but table orders, RPC admin_list_users() can be reached by any signed-in user through the Supabase API. Skipping the UI (or editing the isAdmin check in devtools) exposes the admin data. Enforce the role in RLS and in the RPC body. (`src/pages/Admin.tsx:8`)
+- **High** AUTH-002: A credential is compared in browser code, so it ships in the JavaScript bundle and anyone can read it or skip the check. Authenticate on the server. (`src/pages/Login.tsx:11`)
+- **High** AUTH-002: Login state is a localStorage/sessionStorage flag that any visitor can set in devtools (localStorage.setItem("isAdmin", "true")). Use a server-issued session and enforce access in RLS or the server. (`src/pages/Login.tsx:12`)
 - **High** LLM-002: LLM route has no rate limit (anonymous), so a single caller can burn your provider budget with a burst of requests. (`supabase/functions/chat/index.ts:5`)
 - **High** LLM-003: LLM route has no per-user quota or credit check before the provider call and sends unbounded input (message count and length are not capped), so one user can spend unlimited budget. (`supabase/functions/chat/index.ts:5`)
+- **High** EDGE-003: Handler uses a service-role client (which bypasses RLS) but never calls auth.getUser()/auth.getClaims() or any helper that does, so any caller can act with full database access. (`supabase/functions/payments-webhook/index.ts:18`)
 - **High** EDGE-001: Edge Function "spend-credit" sets verify_jwt = false and does privileged work without checking the caller (no auth.getUser/getClaims, signature or shared secret). Note that the anon key is itself a valid JWT, so even verify_jwt = true would not prove a signed-in user; authenticate inside the function. (`supabase/functions/spend-credit/index.ts:6`)
 - **High** EDGE-003: Handler uses a service-role client (which bypasses RLS) but never calls auth.getUser()/auth.getClaims() or any helper that does, so any caller can act with full database access. (`supabase/functions/spend-credit/index.ts:6`)
 - **High** SUPA-007: The request body supplies "userId" and the handler uses it with a service-role client, which bypasses RLS. Any caller can act as any user. (`supabase/functions/spend-credit/index.ts:7`)
@@ -807,16 +1934,24 @@ Risk score: 167 -> 0 (-167)
 - **High** SUPA-005: SECURITY DEFINER function public.add_credits(uuid, integer) does not pin search_path, so a caller can shadow objects it uses and run code with the owner's privileges. (`supabase/migrations/20260101000000_init.sql:47`)
 - **High** RACE-005: RPC deduct_credits changes a balance by p_amount without checking p_amount > 0. A negative amount reverses the operation (a deduct becomes a grant). (`supabase/migrations/20260101000000_init.sql:58`)
 - **High** SUPA-003: Policy "Logged in users read documents" on public.documents lets any signed-in user select every row: it only checks that the caller is logged in, although the table has an owner column (owner_id). (`supabase/migrations/20260101000000_init.sql:97`)
+- **High** SUPA-003: Policy "Signed in users read orders" on public.orders lets any signed-in user select every row: it only checks that the caller is logged in, although the table has an owner column (user_id). (`supabase/migrations/20260101000200_admin.sql:5`)
 - **Medium** SUPA-011: Code calls supabase.rpc("get_balance_summary") (1 call site) but no committed migration defines public.get_balance_summary. Its access control is unknown and the database may have drifted from the repository. (`src/hooks/useCredits.ts:10`)
 - **Medium** PAY-008: Paywall check (profile?.plan !== "pro") runs only in the browser, but premium_reports is read directly through the Supabase client and its RLS policies do not look at the user's plan. Anyone can skip the UI and query the table. (`src/pages/Premium.tsx:14`)
+- **Medium** PAY-010: The Stripe environment is chosen by the request (rawEnv from the query string) and the grant that follows does not record or filter by it, so a webhook signed with a leaked sandbox secret can upgrade a live account. (`supabase/functions/payments-webhook/index.ts:19`)
 - **Medium** PAY-009: Webhook starts handleWebhookEvent() without awaiting it, so the response is sent first and failures are never reported to Stripe (fire-and-forget). Lost events are not retried. (`supabase/functions/stripe-webhook/index.ts:19`)
 - **Medium** RACE-003: Column profiles.credits stores a balance but has no CHECK (credits >= 0). A race or a bad RPC can drive it negative and the database will accept it. (`supabase/migrations/20260101000000_init.sql:6`)
 - **Medium** RACE-003: Column user_credits.credits_balance stores a balance but has no CHECK (credits_balance >= 0). A race or a bad RPC can drive it negative and the database will accept it. (`supabase/migrations/20260101000000_init.sql:21`)
 - **Medium** RACE-003: Column wallets.balance stores a balance but has no CHECK (balance >= 0). A race or a bad RPC can drive it negative and the database will accept it. (`supabase/migrations/20260101000000_init.sql:39`)
+- **Low** LLM-004: The client chooses max_tokens, model for the LLM call. A caller can pick the most expensive model or the largest output. Map a tier name to a server-owned model and limits. (`app/api/assistant/route.ts:8`)
+- **Low** RACE-002: Credits are deducted after the paid LLM call, so a request that fails, times out or is aborted after the provider call still costs you money and is never charged. Deduct (or reserve) first and refund on failure. (`app/api/generate/route.ts:11`)
+- **Low** INPUT-001: The request body is written to "notes" without server-side validation (no schema parse, no field allow-list). Unexpected columns, types and sizes reach the database. (`app/api/notes/route.ts:7`)
+- **Low** INPUT-001: The request body is written to "profiles" without server-side validation (no schema parse, no field allow-list). Unexpected columns, types and sizes reach the database. (`app/api/profile/route.ts:8`)
+- **Low** PAY-002: The webhook body is parsed as JSON before the signature is verified. Re-serialising a parsed body changes the bytes Stripe signed, so verification fails (closed) and valid events are rejected. Read the raw text first. (`app/api/webhook/route.ts:7`)
+- **Low** PAY-004: checkout.sessions.create is called without an idempotencyKey, so a retried request can create the object twice. (`supabase/functions/create-checkout/index.ts:9`)
 
-#### New (0)
+#### New (1)
 
-None.
+- **Low** PAY-010: Info: the webhook picks its signing secret from request data (rawEnv from the query string, the sandbox/live shape Lovable generates). It cannot be forged without the matching secret, and the environment is stored with the data, but a leaked sandbox secret can still post to the live endpoint. (`supabase/functions/payments-webhook/index.ts:18`)
 
 #### Unchanged (0)
 
@@ -898,7 +2033,8 @@ Race note: a plain loop of concurrent requests is only a lower bound for race co
 - **Synthetic subject.** The vulnerable app was written by the maintainers alongside the rules, from shapes catalogued in `research/09`. Finding every seeded issue is a regression check, not a measured detection rate or false-positive rate on real projects.
 - **A clean scan is not a security guarantee.** The fixed app produces no findings from the current rule set. That says nothing about issues no rule covers, business-logic flaws, or its behaviour on a live system.
 - **Some seeded issues may not be detected yet** (see "Seeded but not detected yet" in section 3). They are labelled, not hidden.
-- **SUPA-009 and the proposed column-grant fix.** In this example the SUPA-009 rule kept reporting the profiles policy after a table-level `REVOKE UPDATE` plus a column `GRANT UPDATE`, which is the fix the scanner itself proposes. The fixed app additionally uses a guard trigger, which the rule recognizes. This is a rule gap, not a claim that the grant approach is unsafe.
+- **Scan configuration.** Both apps were scanned with all rules enabled (Tier 3 rules are off by default). A default scan would not show the Tier 3 findings (PAY-002, PAY-004, PAY-007, PAY-010, RACE-002, LLM-004, INPUT-001). Live-database `DRIFT-*` rules were not run because no database was used.
+- **Mixed stack.** The vulnerable app includes a small Next.js console next to the Vite app so the Next.js rules have something to find. Real Lovable projects are usually one stack.
 - **Evidence strength differs by rule.** Documented losses in this space are mostly exposed API keys and unprotected LLM paths. Webhook forgery, credit races and entitlement tampering are proven vulnerability classes, but no verified vibe-coded victim was found. See the README rules table.
 - **Confidence matters.** Race and paywall findings are reported with medium confidence and need human confirmation.
 - **No manual review.** This is an automated report, not a penetration test or a manual code review.

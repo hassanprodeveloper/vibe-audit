@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { getRuleMetadata, scanWithDiagnostics, type Severity } from "@vibe-audit/core";
+import { applyConfig, getRuleMetadata, scanWithDiagnostics, type Severity } from "@vibe-audit/core";
 import {
   SEVERITY_WEIGHTS, TOOL_VERSION, buildReport, compareReports, renderComparisonMarkdown, type ScanReport,
 } from "@vibe-audit/report";
@@ -23,7 +23,8 @@ export function redact(text: string): string {
 
 async function scanApp(path: string): Promise<ScanReport> {
   const { findings, diagnostics } = await scanWithDiagnostics(`${repoRoot}${path}`);
-  return buildReport(findings, diagnostics);
+  // All rules enabled, so Tier 3 rules that are off by default are included.
+  return buildReport(applyConfig(findings, {}, { allRules: true }), diagnostics);
 }
 
 function snippet(app: string, file: string, line: number): string {
@@ -44,7 +45,7 @@ function generated(before: ScanReport, after: ScanReport, expected: Expected): s
   out.push(
     "## 1. Executive summary", "",
     `Scanning \`${vulnApp}\` reported **${before.summary.total} findings** from **${rules.length} distinct rules**, with a risk score of **${before.summary.riskScore}**. ` +
-      `Scanning the fixed counterpart \`${expected.fixed.path}\` reported **${after.summary.total} findings** (risk score ${after.summary.riskScore}).`,
+      `Scanning the fixed counterpart \`${expected.fixed.path}\` reported **${after.summary.total} ${after.summary.total === 1 ? "finding" : "findings"}** (risk score ${after.summary.riskScore}).`,
     "",
     `By severity in the vulnerable app: ${SEVERITIES.map((s) => `${before.summary.bySeverity[s]} ${s}`).join(", ")}.`,
     "",
@@ -169,7 +170,8 @@ const LIMITATIONS = `## 7. Limitations
 - **Synthetic subject.** The vulnerable app was written by the maintainers alongside the rules, from shapes catalogued in \`research/09\`. Finding every seeded issue is a regression check, not a measured detection rate or false-positive rate on real projects.
 - **A clean scan is not a security guarantee.** The fixed app produces no findings from the current rule set. That says nothing about issues no rule covers, business-logic flaws, or its behaviour on a live system.
 - **Some seeded issues may not be detected yet** (see "Seeded but not detected yet" in section 3). They are labelled, not hidden.
-- **SUPA-009 and the proposed column-grant fix.** In this example the SUPA-009 rule kept reporting the profiles policy after a table-level \`REVOKE UPDATE\` plus a column \`GRANT UPDATE\`, which is the fix the scanner itself proposes. The fixed app additionally uses a guard trigger, which the rule recognizes. This is a rule gap, not a claim that the grant approach is unsafe.
+- **Scan configuration.** Both apps were scanned with all rules enabled (Tier 3 rules are off by default). A default scan would not show the Tier 3 findings (PAY-002, PAY-004, PAY-007, PAY-010, RACE-002, LLM-004, INPUT-001). Live-database \`DRIFT-*\` rules were not run because no database was used.
+- **Mixed stack.** The vulnerable app includes a small Next.js console next to the Vite app so the Next.js rules have something to find. Real Lovable projects are usually one stack.
 - **Evidence strength differs by rule.** Documented losses in this space are mostly exposed API keys and unprotected LLM paths. Webhook forgery, credit races and entitlement tampering are proven vulnerability classes, but no verified vibe-coded victim was found. See the README rules table.
 - **Confidence matters.** Race and paywall findings are reported with medium confidence and need human confirmation.
 - **No manual review.** This is an automated report, not a penetration test or a manual code review.
