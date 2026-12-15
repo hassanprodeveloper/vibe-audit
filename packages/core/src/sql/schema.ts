@@ -107,6 +107,8 @@ export interface Schema {
   hasSupabaseConfig: boolean;
   /** Column-level UPDATE privileges revoked from a role: `schema.table` -> role -> columns. */
   revokedColumnUpdates: { table: string; role: string; columns: string[] }[];
+  /** Column-level grants (`GRANT UPDATE (a, b) ON t TO role`), per privilege. */
+  columnGrants: { table: string; role: string; privilege: string; columns: string[] }[];
   triggers: TriggerDef[];
 }
 
@@ -130,6 +132,19 @@ function lineOf(sql: string, location: number): number {
   let i = location;
   while (i < sql.length && /\s/.test(sql[i]!)) i++;
   return sql.slice(0, i).split("\n").length;
+}
+
+function applyColumnGrant(schema: Schema, grant: Node): void {
+  if (grant.is_grant !== true || grant.objtype !== "OBJECT_TABLE") return;
+  for (const priv of (grant.privileges as { AccessPriv: Node }[]) ?? []) {
+    const columns = ((priv.AccessPriv.cols as unknown[]) ?? []).map(str);
+    if (columns.length === 0) continue;
+    for (const target of (grant.objects as { RangeVar: { schemaname?: string; relname: string } }[]) ?? []) {
+      for (const role of roleNames(grant)) {
+        schema.columnGrants.push({ table: `${target.RangeVar.schemaname ?? "public"}.${target.RangeVar.relname}`, role, privilege: String(priv.AccessPriv.priv_name), columns });
+      }
+    }
+  }
 }
 
 function applyColumnRevoke(schema: Schema, grant: Node): void {
@@ -258,6 +273,7 @@ export async function buildSchema(root: string): Promise<Schema> {
     views: [],
     policies: [],
     revokedColumnUpdates: [],
+    columnGrants: [],
     triggers: [],
     exposedSchemas: parseSchemas(config),
     migrationCount: names.length,
@@ -288,6 +304,7 @@ export async function buildSchema(root: string): Promise<Schema> {
       const grant = stmt.GrantStmt as Node | undefined;
       if (grant) {
         applyColumnRevoke(schema, grant);
+        applyColumnGrant(schema, grant);
         applyFunctionGrant(schema, grant);
         applyTableGrant(schema, grant);
         continue;

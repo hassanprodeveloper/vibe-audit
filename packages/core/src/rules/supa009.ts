@@ -1,5 +1,6 @@
 import type { Finding } from "../types.js";
 import type { PolicyDef, Schema, TriggerDef } from "../sql/schema.js";
+import { hasPrivilege } from "../sql/acl.js";
 import { isPrivilegedColumn } from "./privileged.js";
 
 const EVENTS_BY_COMMAND: Record<string, TriggerDef["events"]> = { update: ["update"], insert: ["insert"], all: ["insert", "update"] };
@@ -18,9 +19,16 @@ export function supa009(schema: Schema): Finding[] {
     const revoked = schema.revokedColumnUpdates
       .filter((r) => r.table === policy.table && ["authenticated", "public"].includes(r.role))
       .flatMap((r) => r.columns);
+    const verbName = policy.command === "insert" ? "insert" : "update";
+    // Table-wide privilege revoked from signed-in users: only explicitly granted columns stay writable.
+    const tableWideRevoked = table !== undefined && !hasPrivilege(table.acl, "authenticated", verbName) && !table.acl.public.has(verbName);
+    const granted = schema.columnGrants
+      .filter((g) => g.table === policy.table && g.privilege === verbName && ["authenticated", "public"].includes(g.role))
+      .flatMap((g) => g.columns);
     const privileged = (table?.columns.filter(isPrivilegedColumn) ?? []).filter(
       (c) =>
         !revoked.includes(c) &&
+        !(tableWideRevoked && !granted.includes(c)) &&
         !policy.withCheckColumns.includes(c) &&
         !triggerBodies.some((body) => new RegExp(`\\b${c}\\b`, "i").test(body)),
     );

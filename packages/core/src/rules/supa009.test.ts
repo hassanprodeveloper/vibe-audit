@@ -22,6 +22,7 @@ describe("SUPA-009: owner-writable privileged columns", () => {
     ["revokes column-level UPDATE on credits and plan", "supa-009/safe-column-revoke"],
     ["guards the columns with a BEFORE UPDATE trigger", "supa-009/safe-guard-trigger"],
     ["has no owner UPDATE policy at all", "supa-009/safe-no-owner-update"],
+    ["revokes table-level UPDATE and grants UPDATE only on harmless columns", "supa-009/safe-table-revoke-column-grant"],
   ])("does not flag a table that %s", async (_label, dir) => {
     expect(await scanFor(fixture(dir), "SUPA-009")).toEqual([]);
   });
@@ -76,5 +77,13 @@ describe("SUPA-009: owner-writable privileged columns", () => {
     it("does not treat stripe_customer_id as privileged", async () => {
       expect(await run("safe-stripe-customer-id")).toEqual([]);
     });
+  });
+
+  it("still flags a column grant that includes a privileged column", async () => {
+    const findings = await scanFor(fixture("supa-009/vulnerable-column-grant-includes-privileged"), "SUPA-009");
+
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.message).toContain("plan");
+    expect(findings[0]?.message).not.toContain("credits");
   });
 });
