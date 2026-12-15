@@ -162,7 +162,7 @@ const rows: Row[] = [
     "Auth enforced only in middleware or proxy.ts while route handlers and Server Actions have no check of their own.",
     "Middleware matchers do not cover Server Actions, so unauthenticated calls reach them.",
     ["A01:2025", "API5:2023"], ["CWE-862"], ["SP 800-53 AC-3"]],
-  ["NEXT-003", "Mass assignment with a service-role client", 2, "high", false,
+  ["NEXT-003", "Mass assignment with a service-role client", 2, "high", true,
     ".update(body) or .insert(body) with a service-role client in a route handler.",
     "Callers can set any column, including privileged ones.",
     ["A01:2025", "API3:2023"], ["CWE-915", "CWE-602"]],
