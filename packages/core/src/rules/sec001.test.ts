@@ -32,3 +32,34 @@ describe("SEC-001: Stripe or Supabase secret in source", () => {
     expect(await sec001("sec-001/must-not-fire")).toEqual([]);
   });
 });
+
+describe("SEC-001: gitleaks report ingestion", () => {
+  const ingest = async (report: string) =>
+    (await scan(fixture("sec-001/gitleaks-project"), { gitleaksReport: fixture(`sec-001/gitleaks-reports/${report}`) })).filter((f) => f.ruleId === "SEC-001");
+
+  it("maps gitleaks JSON results for Stripe, Supabase and generic secrets into redacted findings", async () => {
+    const findings = await ingest("report.json");
+
+    expect(findings.map((f) => `${f.file}:${f.line}:${f.confidence}`)).toEqual([
+      "config/settings.ts:3:medium",
+      "src/billing.ts:12:high",
+      "supabase/migrations/20250101_cron.sql:7:high",
+    ]);
+    expect(findings.every((f) => f.severity === "critical")).toBe(true);
+    const stripe = findings.find((f) => f.file === "src/billing.ts");
+    expect(stripe?.message).toContain("sk_l...XX");
+    expect(stripe?.message).toContain("commit 01234567");
+    expect(JSON.stringify(findings)).not.toMatch(/XXXXXXXX|k9Xq2mZ7/);
+  });
+
+  it("maps gitleaks SARIF results and skips unrelated rules", async () => {
+    const findings = await ingest("report.sarif.json");
+
+    expect(findings.map((f) => `${f.file}:${f.line}`)).toEqual(["src/billing.ts:12"]);
+    expect(findings[0]?.message).toContain("sk_l...XX");
+  });
+
+  it("rejects a report that is not gitleaks JSON or SARIF", async () => {
+    await expect(scan(fixture("sec-001/gitleaks-project"), { gitleaksReport: fixture("sec-001/gitleaks-project/package.json") })).rejects.toThrow(/gitleaks/);
+  });
+});

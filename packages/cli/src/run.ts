@@ -67,7 +67,7 @@ async function readSources(root: string): Promise<Map<string, string>> {
   return sources;
 }
 
-async function scanCommand(path: string, opts: { format: string; failOn: string; config?: string; baseline?: string; writeBaseline?: string; output?: string }, io: Io): Promise<number> {
+async function scanCommand(path: string, opts: { format: string; failOn: string; config?: string; baseline?: string; writeBaseline?: string; output?: string; gitleaksReport?: string }, io: Io): Promise<number> {
   if (!(FORMATS as readonly string[]).includes(opts.format)) throw new ToolError(`unknown --format "${opts.format}" (use ${FORMATS.join(", ")})`);
   if (!(FAIL_ON as readonly string[]).includes(opts.failOn)) throw new ToolError(`unknown --fail-on "${opts.failOn}" (use ${FAIL_ON.join(", ")})`);
   const format = opts.format as Format;
@@ -77,7 +77,15 @@ async function scanCommand(path: string, opts: { format: string; failOn: string;
   const config = await loadConfig(root, opts.config, io.cwd);
   const baseline = opts.baseline ? parseBaselineFile(await readJson(resolve(io.cwd, opts.baseline), "baseline file")) : undefined;
 
-  const scanned = await scanWithDiagnostics(root);
+  const gitleaksReport = opts.gitleaksReport ? resolve(io.cwd, opts.gitleaksReport) : undefined;
+  if (gitleaksReport && !existsSync(gitleaksReport)) throw new ToolError(`cannot read gitleaks report: ${opts.gitleaksReport}`);
+  let scanned;
+  try {
+    scanned = await scanWithDiagnostics(root, { gitleaksReport });
+  } catch (error) {
+    if (gitleaksReport) throw new ToolError(`invalid gitleaks report ${opts.gitleaksReport}: ${(error as Error).message}`);
+    throw error;
+  }
   const sources = await readSources(root);
   const configured = applyConfig(scanned.findings, config);
   const { findings: afterSuppression } = applySuppressions(configured, (f) => sources.get(f), [...sources.keys()].filter((f) => !isIgnored(f, config)));
@@ -167,6 +175,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
     .option("--config <file>", `config file (default: ${CONFIG_NAME} in the project)`)
     .option("--baseline <file>", "hide findings already recorded in this baseline file")
     .option("--write-baseline <file>", "record current findings as a baseline and exit")
+    .option("--gitleaks-report <file>", "ingest a gitleaks JSON or SARIF report as SEC-001 findings (gitleaks is not run)")
     .option("-o, --output <file>", "write the report to a file instead of stdout")
     .action(async (path: string, opts) => {
       code = await scanCommand(path, opts, io);

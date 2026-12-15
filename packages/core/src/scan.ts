@@ -5,12 +5,16 @@ import { codeRules, projectRules, schemaRules } from "./rules/index.js";
 import { collectProjectFiles, gitIgnoreMatcher } from "./project-files.js";
 import { collectSourceFiles, type SourceFile } from "./source-files.js";
 import { sortFindings } from "./order.js";
+import { gitleaksFindings } from "./gitleaks.js";
+import { readFile } from "node:fs/promises";
 import { getRuleMetadata, referencesFor } from "./rules/metadata.js";
 import type { Finding, ScanResult } from "./types.js";
 
 export interface ScanOptions {
   /** Source files for rules that read code. When omitted, `src/**` and `supabase/functions/**` are read from `root`. */
   sourceFiles?: SourceFile[];
+  /** Path of a gitleaks JSON or SARIF report to ingest as SEC-001 findings. gitleaks itself is never run. */
+  gitleaksReport?: string | undefined;
 }
 
 function enrich(f: Finding): Finding {
@@ -29,11 +33,14 @@ export async function scanWithDiagnostics(root: string, options: ScanOptions = {
     collectProjectFiles(root),
   ]);
   const project = { root, files: projectFiles, facts, isGitIgnored: gitIgnoreMatcher(projectFiles.find((f) => f.path === ".gitignore")?.text) };
-  const findings = sortFindings([
+  const leaks = options.gitleaksReport ? gitleaksFindings(await readFile(options.gitleaksReport, "utf8"), root) : [];
+  const builtIn = [
     ...schemaRules.flatMap((rule) => rule(schema, sourceFiles)),
     ...codeRules.flatMap((rule) => rule(facts)),
     ...projectRules.flatMap((rule) => rule(project)),
-  ]).map(enrich);
+  ];
+  const seen = new Set(builtIn.map((f) => `${f.ruleId}:${f.file}:${f.line}`));
+  const findings = sortFindings([...builtIn, ...leaks.filter((f) => !seen.has(`${f.ruleId}:${f.file}:${f.line}`))]).map(enrich);
   return { findings, diagnostics };
 }
 
