@@ -175,6 +175,11 @@ Each rule has a page under [`docs/rules/`](docs/rules/) with what it detects, wh
 | [PAY-010](docs/rules/PAY-010.md) | Webhook secret or environment chosen by request data | 3 | Medium | Planned |
 | [SUPPRESSION-001](docs/rules/SUPPRESSION-001.md) | Suppression without a reason | tool | Medium | Implemented |
 
+## Live database and exploit harness
+
+- `vibe-audit scan --db-url <postgres url>` (or `VIBE_AUDIT_DB_URL`) reads the deployed schema read-only, runs the schema rules on it and reports drift from your migrations. See [docs/live-mode.md](docs/live-mode.md).
+- `vibe-audit exploit webhook|race|idor` reproduces findings against targets you own. Opt-in, never part of the Action. Read [docs/exploit-harness.md](docs/exploit-harness.md) first.
+
 ## Development
 
 ```sh
