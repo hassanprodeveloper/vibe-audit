@@ -14,6 +14,7 @@ import { llm002 } from "./llm002.js";
 import { llm003 } from "./llm003.js";
 import { pay006 } from "./pay006.js";
 import { race001 } from "./race001.js";
+import { race003 } from "./race003.js";
 
 /** A rule that only needs the replayed database schema. */
 export type SchemaRule = (schema: Schema) => Finding[];
@@ -22,4 +23,4 @@ export type SchemaRule = (schema: Schema) => Finding[];
 export const schemaRules: SchemaRule[] = [supa008, supa009];
 
 /** Rules that work from code facts (handlers, calls, ordering). Register new ones here, one line each. */
-export const codeRules: CodeRule[] = [pay001, pay003, pay009, edge001, edge003, supa007, llm001, llm002, llm003, pay006, race001];
+export const codeRules: CodeRule[] = [pay001, pay003, pay009, edge001, edge003, supa007, llm001, llm002, llm003, pay006, race001, race003];
