@@ -1,0 +1,11 @@
+# WARNING: deliberately vulnerable example. Do not deploy.
+project_id = "vulnerable-lovable-saas"
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.chat]
+verify_jwt = false
+
+[functions.spend-credit]
+verify_jwt = false

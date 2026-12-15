@@ -1,0 +1,43 @@
+{
+  "$comment": "Seeded issues in examples/vulnerable-lovable-saas and the expected result for examples/fixed-lovable-saas. 'seeded' rules must be detected today. 'pending' rules are seeded but their detection rule is not implemented yet; once a pending rule is implemented, move it to 'seeded' (the test fails until you do).",
+  "vulnerable": {
+    "path": "examples/vulnerable-lovable-saas",
+    "seeded": [
+      { "ruleId": "SUPA-009", "file": "supabase/migrations/20260101000000_init.sql" },
+      { "ruleId": "SUPA-008", "file": "supabase/migrations/20260101000000_init.sql" },
+      { "ruleId": "SUPA-005", "file": "supabase/migrations/20260101000000_init.sql" },
+      { "ruleId": "SUPA-001", "file": "supabase/migrations/20260101000000_init.sql" },
+      { "ruleId": "SUPA-002", "file": "supabase/migrations/20260101000000_init.sql" },
+      { "ruleId": "SUPA-003", "file": "supabase/migrations/20260101000000_init.sql" },
+      { "ruleId": "SUPA-012", "file": "supabase/migrations/20260101000000_init.sql" },
+      { "ruleId": "RACE-003", "file": "supabase/migrations/20260101000000_init.sql" },
+      { "ruleId": "RACE-005", "file": "supabase/migrations/20260101000000_init.sql" },
+      { "ruleId": "RACE-005", "file": "src/hooks/useCredits.ts" },
+      { "ruleId": "SUPA-011", "file": "src/hooks/useCredits.ts" },
+      { "ruleId": "PAY-008", "file": "src/pages/Premium.tsx" },
+      { "ruleId": "PAY-001", "file": "supabase/functions/stripe-webhook/index.ts" },
+      { "ruleId": "PAY-003", "file": "supabase/functions/stripe-webhook/index.ts" },
+      { "ruleId": "PAY-009", "file": "supabase/functions/stripe-webhook/index.ts" },
+      { "ruleId": "PAY-006", "file": "supabase/functions/create-checkout/index.ts" },
+      { "ruleId": "EDGE-001", "file": "supabase/functions/spend-credit/index.ts" },
+      { "ruleId": "EDGE-003", "file": "supabase/functions/spend-credit/index.ts" },
+      { "ruleId": "SUPA-007", "file": "supabase/functions/spend-credit/index.ts" },
+      { "ruleId": "RACE-001", "file": "supabase/functions/spend-credit/index.ts" },
+      { "ruleId": "LLM-001", "file": "supabase/functions/chat/index.ts" },
+      { "ruleId": "LLM-002", "file": "supabase/functions/chat/index.ts" },
+      { "ruleId": "LLM-003", "file": "supabase/functions/chat/index.ts" }
+    ],
+    "pending": [
+      { "ruleId": "PAY-005", "file": "src/pages/CheckoutSuccess.tsx", "reason": "Tier 1 rule not implemented yet" },
+      { "ruleId": "AUTH-001", "file": "src/pages/Admin.tsx", "reason": "Tier 2 rule not implemented yet" },
+      { "ruleId": "SEC-002", "file": ".env", "reason": "Tier 2 rule not implemented yet (VITE_ prefixed secret)" },
+      { "ruleId": "SEC-004", "file": ".env", "reason": "Tier 2 rule not implemented yet (committed secret-bearing .env)" }
+    ]
+  },
+  "fixed": {
+    "path": "examples/fixed-lovable-saas",
+    "maxSeverity": "low",
+    "expected": [],
+    "residual": []
+  }
+}

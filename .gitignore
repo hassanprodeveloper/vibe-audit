@@ -6,3 +6,7 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Fixture and example env files are fake and must be tracked
+!fixtures/**/.env*
+!examples/**/.env*

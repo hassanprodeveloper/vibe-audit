@@ -1,0 +1,10 @@
+# Fixed counterpart of examples/vulnerable-lovable-saas. Example app, not production-reviewed.
+project_id = "fixed-lovable-saas"
+
+# Stripe cannot send a Supabase JWT, so this function authenticates the caller
+# by verifying the Stripe signature in code (constructEventAsync).
+[functions.stripe-webhook]
+verify_jwt = false
+
+# chat and spend-credit keep the platform default (verify_jwt = true) and also call
+# auth.getUser() in code, because the anon key is itself a valid JWT.
