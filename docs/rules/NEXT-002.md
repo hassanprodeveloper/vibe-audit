@@ -12,6 +12,16 @@ Auth enforced only in middleware or proxy.ts while route handlers and Server Act
 
 Middleware matchers do not cover Server Actions, so unauthenticated calls reach them.
 
+## Severity and counterevidence
+
+**Why High.** Middleware does not cover Server Actions, so an unauthenticated call can reach them.
+
+**Strongest case against a finding.** The handler may call an auth helper the scan does not recognize, or the matcher may cover the action route.
+
+**Raise severity when:** The handler writes data or uses a service-role client.
+
+**Lower severity, or dismiss, when:** Each handler checks the session itself, or the matcher demonstrably covers it.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

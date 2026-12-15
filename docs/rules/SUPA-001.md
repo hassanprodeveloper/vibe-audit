@@ -12,6 +12,16 @@ A table reachable by anon or authenticated, taking GRANT and REVOKE into account
 
 Without RLS every row is readable and writable through the public API by anyone with the anon key.
 
+## Severity and counterevidence
+
+**Why Critical.** Without RLS every row is readable and writable through the public API by anyone with the anon key.
+
+**Strongest case against a finding.** The table may be in a schema that is not exposed by the API, or access may be limited by REVOKE rules in a migration the scan could not replay.
+
+**Raise severity when:** The table holds PII, money or entitlements, or the live database confirms it is exposed.
+
+**Lower severity, or dismiss, when:** The schema is not in the API's exposed schemas, or the live database shows RLS enabled.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

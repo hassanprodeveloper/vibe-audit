@@ -12,6 +12,16 @@ No CHECK (balance >= 0) on balance or credit columns.
 
 Nothing in the database stops a balance from going negative.
 
+## Severity and counterevidence
+
+**Why Medium.** A missing constraint removes a safety net; it is not itself an exploit.
+
+**Strongest case against a finding.** Application code or an RPC may already keep the balance non-negative.
+
+**Raise severity when:** A race rule (RACE-001, RACE-005) also fires on the same column.
+
+**Lower severity, or dismiss, when:** All writes go through one atomic RPC that enforces the bound.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

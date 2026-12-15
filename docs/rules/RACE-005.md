@@ -12,6 +12,16 @@ Balance mutated from browser code, credit cost from the request body, an RPC mis
 
 Users can change their balance directly, spend negative amounts, or skip the check when it errors.
 
+## Severity and counterevidence
+
+**Why High.** Users can edit or skip the balance logic directly.
+
+**Strongest case against a finding.** The browser write may be rejected by RLS or a trigger, and the RPC guard may exist in a wrapper.
+
+**Raise severity when:** The balance is writable by the user (see SUPA-009) or a negative p_amount credits the caller.
+
+**Lower severity, or dismiss, when:** RLS or a trigger blocks the write, or the RPC validates the amount upstream.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

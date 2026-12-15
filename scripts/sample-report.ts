@@ -85,6 +85,7 @@ function generated(before: ScanReport, after: ScanReport, expected: Expected): s
       "```" + (f.file.endsWith(".sql") ? "sql" : "ts"), snippet(vulnApp, f.file, f.line), "```", "",
     );
     if (f.whyItMatters) out.push(`**Why it matters.** ${f.whyItMatters}`, "");
+    if (f.calibration) out.push(`**Counterevidence.** ${f.calibration.counterevidence}`, "", `**Severity.** ${f.calibration.rationale}`, "");
     if (f.fix) out.push(`**Fix (${f.fix.type.toUpperCase()}):**`, "", "```" + f.fix.type, f.fix.code, "```", "");
   });
 

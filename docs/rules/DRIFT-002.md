@@ -12,6 +12,16 @@ A table has row level security enabled in the committed migrations but disabled 
 
 The repository looks safe while the deployed table is open to every caller of the public API.
 
+## Severity and counterevidence
+
+**Why Critical.** The repository looks safe while the live table is open to every caller of the public API.
+
+**Strongest case against a finding.** The introspected database may be a different environment from production.
+
+**Raise severity when:** The table holds PII, money or entitlements.
+
+**Lower severity, or dismiss, when:** The connected database is a scratch or development copy.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

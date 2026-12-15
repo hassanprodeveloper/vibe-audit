@@ -12,6 +12,16 @@ Request JSON written straight to the database. Off by default because it is nois
 
 Unvalidated input can break invariants.
 
+## Severity and counterevidence
+
+**Why Low.** Noisy and without a demonstrated path to loss.
+
+**Strongest case against a finding.** Database constraints, RLS or types may already restrict the written values.
+
+**Raise severity when:** The written columns include privileged ones (see NEXT-003).
+
+**Lower severity, or dismiss, when:** Constraints or policies enforce the invariants.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

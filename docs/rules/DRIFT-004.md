@@ -12,6 +12,16 @@ A table or function in an exposed schema exists in the live database but in no c
 
 Objects created by hand in a dashboard or SQL editor are never reviewed, versioned or recreated by CI.
 
+## Severity and counterevidence
+
+**Why Medium.** Unreviewed objects are an unknown, not a demonstrated exposure.
+
+**Strongest case against a finding.** The object may be created by an extension or platform feature, not by a person.
+
+**Raise severity when:** The object is a table with no RLS or a function that is executable by anon.
+
+**Lower severity, or dismiss, when:** The object belongs to an extension or a managed schema.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

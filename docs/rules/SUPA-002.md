@@ -12,6 +12,16 @@ USING (true) or WITH CHECK (true), anon writes, or a policy named for the servic
 
 A policy that looks restricted by name but applies to every role exposes the table to every API caller.
 
+## Severity and counterevidence
+
+**Why Critical.** A policy that applies to every role exposes the table to anyone with the anon key.
+
+**Strongest case against a finding.** The table may hold intentionally public data (a catalog, public profiles), or the permissive policy may be shadowed by a RESTRICTIVE policy or revoked table grants.
+
+**Raise severity when:** The table holds PII, money or entitlements, or anon can write.
+
+**Lower severity, or dismiss, when:** The table is intentionally public read-only data and anon has no write grant.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

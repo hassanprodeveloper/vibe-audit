@@ -12,6 +12,16 @@ user_id read from the request body instead of the verified session.
 
 Callers can act as any other user.
 
+## Severity and counterevidence
+
+**Why High.** Callers can act as any other user whose id they know or guess.
+
+**Strongest case against a finding.** The handler may compare the body id with the verified session id before use, or the id may be one the caller is entitled to name.
+
+**Raise severity when:** User ids are enumerable and the action reads or writes private data.
+
+**Lower severity, or dismiss, when:** The id is checked against the session, or only the caller's own data is reachable.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

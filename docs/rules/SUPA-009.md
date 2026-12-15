@@ -12,6 +12,16 @@ An UPDATE or INSERT policy lets the row owner set credits, plan, role or similar
 
 A signed-in user can edit their own balance, plan or role with a single API call from the browser.
 
+## Severity and counterevidence
+
+**Why Critical.** A user can rewrite their own balance, plan or role from the browser with one authenticated API call.
+
+**Strongest case against a finding.** A guard trigger, column-level REVOKE or a policy WITH CHECK the scan could not parse may already pin the column, or the column may not actually carry entitlement meaning.
+
+**Raise severity when:** The column is a role or admin flag, or the app reads it to grant access without re-checking server-side.
+
+**Lower severity, or dismiss, when:** The column is cosmetic or derived and recomputed from a trusted source, or a trigger rejects client writes.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

@@ -1,4 +1,5 @@
 import type { RuleMetadata } from "./metadata.js";
+import { getCalibration } from "./calibration.js";
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -24,6 +25,7 @@ export function renderRuleDoc(rule: RuleMetadata, fixtureDir?: string): string {
     "",
     rule.whyItMatters,
     "",
+    ...calibrationSection(rule),
     "## Standards mapping",
     "",
     "Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.",
@@ -63,4 +65,21 @@ export function renderRuleDoc(rule: RuleMetadata, fixtureDir?: string): string {
     "",
   );
   return out.join("\n");
+}
+
+function calibrationSection(rule: RuleMetadata): string[] {
+  const c = getCalibration(rule.id);
+  if (!c || !rule.implemented) return [];
+  return [
+    "## Severity and counterevidence",
+    "",
+    `**Why ${cap(rule.severity)}.** ${c.rationale}`,
+    "",
+    `**Strongest case against a finding.** ${c.counterevidence}`,
+    "",
+    `**Raise severity when:** ${c.raiseWhen}`,
+    "",
+    `**Lower severity, or dismiss, when:** ${c.lowerWhen}`,
+    "",
+  ];
 }

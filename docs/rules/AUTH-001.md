@@ -12,6 +12,16 @@ Admin or role gating only in client code, with admin data reachable through RLS 
 
 Users can reach admin data by skipping the UI.
 
+## Severity and counterevidence
+
+**Why High.** Users can reach admin data by skipping the UI, if the data really is reachable.
+
+**Strongest case against a finding.** RLS may already restrict the admin data by role in a way the scan could not link to the client check.
+
+**Raise severity when:** A direct API read as a normal user returns admin data.
+
+**Lower severity, or dismiss, when:** RLS or an RPC checks the role.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.

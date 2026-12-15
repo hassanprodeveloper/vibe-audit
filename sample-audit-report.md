@@ -122,6 +122,10 @@ Supabase service_role JWT (eyJh...RE) is committed in .env. Anyone with reposito
 
 **Why it matters.** A leaked secret key gives full access to the account it belongs to.
 
+**Counterevidence.** The value may be a test-mode key, a revoked key, a placeholder, or a documentation example.
+
+**Severity.** A leaked secret key gives full access to its account for anyone who can read the source or history.
+
 **Fix (TS):**
 
 ```ts
@@ -147,6 +151,10 @@ Stripe live secret key (sk_l...XX) is committed in .env. Anyone with repository 
 
 **Why it matters.** A leaked secret key gives full access to the account it belongs to.
 
+**Counterevidence.** The value may be a test-mode key, a revoked key, a placeholder, or a documentation example.
+
+**Severity.** A leaked secret key gives full access to its account for anyone who can read the source or history.
+
 **Fix (TS):**
 
 ```ts
@@ -169,6 +177,10 @@ Stripe live secret key (sk_l...XX) is committed in .env. Anyone with repository 
 ```
 
 **Why it matters.** A leaked secret key gives full access to the account it belongs to.
+
+**Counterevidence.** The value may be a test-mode key, a revoked key, a placeholder, or a documentation example.
+
+**Severity.** A leaked secret key gives full access to its account for anyone who can read the source or history.
 
 **Fix (TS):**
 
@@ -193,6 +205,10 @@ VITE_STRIPE_SECRET_KEY is defined with a public prefix, so the build inlines its
 
 **Why it matters.** Anything in the client bundle is public.
 
+**Counterevidence.** The variable name may be misleading: some NEXT_PUBLIC_ and VITE_ values are meant to be public (publishable keys, anon keys).
+
+**Severity.** Anything in the client bundle is public, so the secret is effectively published.
+
 **Fix (TS):**
 
 ```ts
@@ -215,6 +231,10 @@ Supabase service_role JWT (eyJh...RE) is committed in .env.backup. Anyone with r
 ```
 
 **Why it matters.** A leaked secret key gives full access to the account it belongs to.
+
+**Counterevidence.** The value may be a test-mode key, a revoked key, a placeholder, or a documentation example.
+
+**Severity.** A leaked secret key gives full access to its account for anyone who can read the source or history.
 
 **Fix (TS):**
 
@@ -239,6 +259,10 @@ Backup env file .env.backup is committed and holds SUPABASE_SERVICE_ROLE_KEY. Ba
 
 **Why it matters.** Committed service-role keys bypass every access rule.
 
+**Counterevidence.** The key may be a rotated one left in an old migration, or a local-development key.
+
+**Severity.** A committed service-role key bypasses every access rule.
+
 **Fix (TS):**
 
 ```ts
@@ -262,6 +286,10 @@ Handler calls an LLM provider without authenticating the caller, so anyone can s
 ```
 
 **Why it matters.** Anyone can spend the owner's API budget.
+
+**Counterevidence.** A gateway, WAF or per-IP limit in front of the function may cap abuse, and the route may be intentionally public with a small budget.
+
+**Severity.** Anyone can spend the owner's provider budget with no account.
 
 **Fix (TS):**
 
@@ -288,6 +316,10 @@ Handler calls an LLM provider without authenticating the caller, so anyone can s
 
 **Why it matters.** Anyone can spend the owner's API budget.
 
+**Counterevidence.** A gateway, WAF or per-IP limit in front of the function may cap abuse, and the route may be intentionally public with a small budget.
+
+**Severity.** Anyone can spend the owner's provider budget with no account.
+
 **Fix (TS):**
 
 ```ts
@@ -312,6 +344,10 @@ Stripe webhook signing secret (whse...XX) is hardcoded in src/lib/billing.ts. An
 
 **Why it matters.** Whoever has the secret can forge webhooks.
 
+**Counterevidence.** The value may be a test-mode secret, rotated, or a placeholder.
+
+**Severity.** Whoever has the secret can forge any webhook.
+
 **Fix (TS):**
 
 ```ts
@@ -333,6 +369,10 @@ Stripe webhook signing secret (whse...XX) is committed in src/lib/billing.ts. An
 ```
 
 **Why it matters.** A leaked secret key gives full access to the account it belongs to.
+
+**Counterevidence.** The value may be a test-mode key, a revoked key, a placeholder, or a documentation example.
+
+**Severity.** A leaked secret key gives full access to its account for anyone who can read the source or history.
 
 **Fix (TS):**
 
@@ -357,6 +397,10 @@ VITE_STRIPE_WEBHOOK_SECRET carries a public prefix, so the build ships the webho
 
 **Why it matters.** Whoever has the secret can forge webhooks.
 
+**Counterevidence.** The value may be a test-mode secret, rotated, or a placeholder.
+
+**Severity.** Whoever has the secret can forge any webhook.
+
 **Fix (TS):**
 
 ```ts
@@ -377,6 +421,10 @@ VITE_STRIPE_WEBHOOK_SECRET carries a public prefix, so its value is inlined into
 ```
 
 **Why it matters.** Anything in the client bundle is public.
+
+**Counterevidence.** The variable name may be misleading: some NEXT_PUBLIC_ and VITE_ values are meant to be public (publishable keys, anon keys).
+
+**Severity.** Anything in the client bundle is public, so the secret is effectively published.
 
 **Fix (TS):**
 
@@ -400,6 +448,10 @@ Stripe live secret key (sk_l...XX) is committed in supabase/functions/_shared/le
 ```
 
 **Why it matters.** A leaked secret key gives full access to the account it belongs to.
+
+**Counterevidence.** The value may be a test-mode key, a revoked key, a placeholder, or a documentation example.
+
+**Severity.** A leaked secret key gives full access to its account for anyone who can read the source or history.
 
 **Fix (TS):**
 
@@ -426,6 +478,10 @@ Handler calls an LLM provider without authenticating the caller, so anyone can s
 
 **Why it matters.** Anyone can spend the owner's API budget.
 
+**Counterevidence.** A gateway, WAF or per-IP limit in front of the function may cap abuse, and the route may be intentionally public with a small budget.
+
+**Severity.** Anyone can spend the owner's provider budget with no account.
+
 **Fix (TS):**
 
 ```ts
@@ -450,6 +506,10 @@ if (error || !user) return new Response("Unauthorized", { status: 401 });
 ```
 
 **Why it matters.** A buyer can choose their own price or cost.
+
+**Counterevidence.** The request value may be only a selector that is validated against a server catalog before use.
+
+**Severity.** The buyer chooses what to pay or what an action costs.
 
 **Fix (TS):**
 
@@ -476,6 +536,10 @@ Stripe webhook reads the stripe-signature header but never verifies it (no const
 ```
 
 **Why it matters.** Anyone can POST a forged event and trigger a grant or upgrade.
+
+**Counterevidence.** Verification may happen in shared middleware, a wrapper or a gateway in front of the function that the scan does not follow.
+
+**Severity.** A forged event reaches the grant path, so anyone who knows the URL can trigger an upgrade.
 
 **Fix (TS):**
 
@@ -507,6 +571,10 @@ Stripe webhook reads the stripe-signature header but never verifies it (no const
 
 **Why it matters.** Anyone can POST a forged event and trigger a grant or upgrade.
 
+**Counterevidence.** Verification may happen in shared middleware, a wrapper or a gateway in front of the function that the scan does not follow.
+
+**Severity.** A forged event reaches the grant path, so anyone who knows the URL can trigger an upgrade.
+
 **Fix (TS):**
 
 ```ts
@@ -537,6 +605,10 @@ Policy "Users update own profile" lets a row owner update public.profiles, which
 
 **Why it matters.** A signed-in user can edit their own balance, plan or role with a single API call from the browser.
 
+**Counterevidence.** A guard trigger, column-level REVOKE or a policy WITH CHECK the scan could not parse may already pin the column, or the column may not actually carry entitlement meaning.
+
+**Severity.** A user can rewrite their own balance, plan or role from the browser with one authenticated API call.
+
 **Fix (SQL):**
 
 ```sql
@@ -560,6 +632,10 @@ Policy "Users manage own credits" lets a row owner update public.user_credits, w
 ```
 
 **Why it matters.** A signed-in user can edit their own balance, plan or role with a single API call from the browser.
+
+**Counterevidence.** A guard trigger, column-level REVOKE or a policy WITH CHECK the scan could not parse may already pin the column, or the column may not actually carry entitlement meaning.
+
+**Severity.** A user can rewrite their own balance, plan or role from the browser with one authenticated API call.
 
 **Fix (SQL):**
 
@@ -585,6 +661,10 @@ SECURITY DEFINER function public.add_credits changes credits or plans and is exe
 
 **Why it matters.** Anyone holding the public anon key can call the function through the Supabase API and grant themselves credits or a plan.
 
+**Counterevidence.** The function may only be reachable through a role the scan cannot see (a grant made outside the migrations), or it may check auth.uid() and the caller's own plan inside the body.
+
+**Severity.** The anon key ships in every browser bundle, so a callable credit-granting function lets anyone mint credits or plans with one request.
+
 **Fix (SQL):**
 
 ```sql
@@ -606,6 +686,10 @@ Table public.guest_usage has row level security disabled and anon/authenticated 
 ```
 
 **Why it matters.** Without RLS every row is readable and writable through the public API by anyone with the anon key.
+
+**Counterevidence.** The table may be in a schema that is not exposed by the API, or access may be limited by REVOKE rules in a migration the scan could not replay.
+
+**Severity.** Without RLS every row is readable and writable through the public API by anyone with the anon key.
 
 **Fix (SQL):**
 
@@ -631,6 +715,10 @@ Policy "Service role can manage sessions" on public.analytics_sessions allows ev
 
 **Why it matters.** A policy that looks restricted by name but applies to every role exposes the table to every API caller.
 
+**Counterevidence.** The table may hold intentionally public data (a catalog, public profiles), or the permissive policy may be shadowed by a RESTRICTIVE policy or revoked table grants.
+
+**Severity.** A policy that applies to every role exposes the table to anyone with the anon key.
+
 **Fix (SQL):**
 
 ```sql
@@ -654,6 +742,10 @@ Supabase service_role JWT (eyJh...RE) is committed in supabase/migrations/202601
 ```
 
 **Why it matters.** A leaked secret key gives full access to the account it belongs to.
+
+**Counterevidence.** The value may be a test-mode key, a revoked key, a placeholder, or a documentation example.
+
+**Severity.** A leaked secret key gives full access to its account for anyone who can read the source or history.
 
 **Fix (TS):**
 
@@ -679,6 +771,10 @@ Supabase service_role JWT (eyJh...RE) is embedded in SQL (pg_cron/pg_net job). M
 ```
 
 **Why it matters.** Committed service-role keys bypass every access rule.
+
+**Counterevidence.** The key may be a rotated one left in an old migration, or a local-development key.
+
+**Severity.** A committed service-role key bypasses every access rule.
 
 **Fix (SQL):**
 
@@ -707,6 +803,10 @@ select net.http_post(
 
 **Why it matters.** Committed environment files leak credentials to everyone with repository access.
 
+**Counterevidence.** The file may contain only placeholders or local-development values.
+
+**Severity.** Everyone with repository access gets the credentials, but only if the file holds real secrets.
+
 **Fix (TS):**
 
 ```ts
@@ -733,6 +833,10 @@ Handler uses a service-role client (which bypasses RLS) but never calls auth.get
 
 **Why it matters.** The service role bypasses RLS, so every caller acts with full database rights.
 
+**Counterevidence.** The handler may be reachable only from another trusted function, or may authenticate through a path the scan does not recognize.
+
+**Severity.** The service role bypasses RLS, so a missing caller check hands out full database rights.
+
 **Fix (TS):**
 
 ```ts
@@ -757,6 +861,10 @@ Server Action writes data but never checks the caller. Authentication lives only
 
 **Why it matters.** Middleware matchers do not cover Server Actions, so unauthenticated calls reach them.
 
+**Counterevidence.** The handler may call an auth helper the scan does not recognize, or the matcher may cover the action route.
+
+**Severity.** Middleware does not cover Server Actions, so an unauthenticated call can reach them.
+
 **Fix (TS):**
 
 ```ts
@@ -780,6 +888,10 @@ LLM route has no rate limit (anonymous), so a single caller can burn your provid
 ```
 
 **Why it matters.** Unthrottled callers can exhaust the budget quickly.
+
+**Counterevidence.** Rate limiting may exist at the CDN, platform or gateway layer.
+
+**Severity.** Missing throttling speeds up abuse but does not create it on its own.
 
 **Fix (TS):**
 
@@ -808,6 +920,10 @@ LLM route has no per-user quota or credit check before the provider call and sen
 
 **Why it matters.** A single signed-in user can run up the provider bill.
 
+**Counterevidence.** Quotas may be enforced by the provider key's budget, an API gateway or a billing plan limit outside the code.
+
+**Severity.** One signed-in user can run up the bill; sign-up is usually open.
+
 **Fix (TS):**
 
 ```ts
@@ -833,6 +949,10 @@ Handler uses a service-role client (which bypasses RLS) but never calls auth.get
 
 **Why it matters.** The service role bypasses RLS, so every caller acts with full database rights.
 
+**Counterevidence.** The handler may be reachable only from another trusted function, or may authenticate through a path the scan does not recognize.
+
+**Severity.** The service role bypasses RLS, so a missing caller check hands out full database rights.
+
 **Fix (TS):**
 
 ```ts
@@ -856,6 +976,10 @@ route handler POST writes data but never checks the caller. Authentication lives
 ```
 
 **Why it matters.** Middleware matchers do not cover Server Actions, so unauthenticated calls reach them.
+
+**Counterevidence.** The handler may call an auth helper the scan does not recognize, or the matcher may cover the action route.
+
+**Severity.** Middleware does not cover Server Actions, so an unauthenticated call can reach them.
 
 **Fix (TS):**
 
@@ -881,6 +1005,10 @@ The request body supplies "userId" and the handler uses it with a service-role c
 
 **Why it matters.** Callers can act as any other user.
 
+**Counterevidence.** The handler may compare the body id with the verified session id before use, or the id may be one the caller is entitled to name.
+
+**Severity.** Callers can act as any other user whose id they know or guess.
+
 **Fix (TS):**
 
 ```ts
@@ -904,6 +1032,10 @@ The credit amount written to wallets.balance derives from the request body (amou
 ```
 
 **Why it matters.** Users can change their balance directly, spend negative amounts, or skip the check when it errors.
+
+**Counterevidence.** The browser write may be rejected by RLS or a trigger, and the RPC guard may exist in a wrapper.
+
+**Severity.** Users can edit or skip the balance logic directly.
 
 **Fix (TS):**
 
@@ -930,6 +1062,10 @@ route handler POST writes data but never checks the caller. Authentication lives
 
 **Why it matters.** Middleware matchers do not cover Server Actions, so unauthenticated calls reach them.
 
+**Counterevidence.** The handler may call an auth helper the scan does not recognize, or the matcher may cover the action route.
+
+**Severity.** Middleware does not cover Server Actions, so an unauthenticated call can reach them.
+
 **Fix (TS):**
 
 ```ts
@@ -953,6 +1089,10 @@ LLM route has no rate limit (anonymous), so a single caller can burn your provid
 ```
 
 **Why it matters.** Unthrottled callers can exhaust the budget quickly.
+
+**Counterevidence.** Rate limiting may exist at the CDN, platform or gateway layer.
+
+**Severity.** Missing throttling speeds up abuse but does not create it on its own.
 
 **Fix (TS):**
 
@@ -981,6 +1121,10 @@ LLM route has no per-user quota or credit check before the provider call and sen
 
 **Why it matters.** A single signed-in user can run up the provider bill.
 
+**Counterevidence.** Quotas may be enforced by the provider key's budget, an API gateway or a billing plan limit outside the code.
+
+**Severity.** One signed-in user can run up the bill; sign-up is usually open.
+
 **Fix (TS):**
 
 ```ts
@@ -1006,6 +1150,10 @@ route handler POST writes data but never checks the caller. Authentication lives
 
 **Why it matters.** Middleware matchers do not cover Server Actions, so unauthenticated calls reach them.
 
+**Counterevidence.** The handler may call an auth helper the scan does not recognize, or the matcher may cover the action route.
+
+**Severity.** Middleware does not cover Server Actions, so an unauthenticated call can reach them.
+
 **Fix (TS):**
 
 ```ts
@@ -1029,6 +1177,10 @@ Request data (body) is written straight into "profiles" with a service-role clie
 ```
 
 **Why it matters.** Callers can set any column, including privileged ones.
+
+**Counterevidence.** The body may be validated or filtered to an allowlist before it reaches the query.
+
+**Severity.** A caller can set any column, including privileged ones, with the service role's reach.
 
 **Fix (TS):**
 
@@ -1055,6 +1207,10 @@ package.json declares next 15.2.2, which is vulnerable to CVE-2025-29927: a forg
 
 **Why it matters.** The middleware authorization bypass applies to those versions.
 
+**Counterevidence.** The deployed version may differ from the lockfile, the host may strip the bypass header, or auth may not rely on middleware.
+
+**Severity.** A published CVE with a known bypass of middleware authorization, but only if the app relies on middleware for auth.
+
 **Fix (TS):**
 
 ```ts
@@ -1078,6 +1234,10 @@ Browser code writes a credit column on user_credits. Anyone can call the same AP
 
 **Why it matters.** Users can change their balance directly, spend negative amounts, or skip the check when it errors.
 
+**Counterevidence.** The browser write may be rejected by RLS or a trigger, and the RPC guard may exist in a wrapper.
+
+**Severity.** Users can edit or skip the balance logic directly.
+
 **Fix (TS):**
 
 ```ts
@@ -1100,6 +1260,10 @@ Admin access is decided in browser code only, but table orders, RPC admin_list_u
 ```
 
 **Why it matters.** Users can reach admin data by skipping the UI.
+
+**Counterevidence.** RLS may already restrict the admin data by role in a way the scan could not link to the client check.
+
+**Severity.** Users can reach admin data by skipping the UI, if the data really is reachable.
 
 **Fix (SQL):**
 
@@ -1127,6 +1291,10 @@ A credential is compared in browser code, so it ships in the JavaScript bundle a
 
 **Why it matters.** Anyone can edit the flag or read the credential in the bundle.
 
+**Counterevidence.** The check may be only a UI convenience in front of a real server check.
+
+**Severity.** Anyone can edit the flag or read the credential in the bundle.
+
 **Fix (TS):**
 
 ```ts
@@ -1152,6 +1320,10 @@ Login state is a localStorage/sessionStorage flag that any visitor can set in de
 
 **Why it matters.** Anyone can edit the flag or read the credential in the bundle.
 
+**Counterevidence.** The check may be only a UI convenience in front of a real server check.
+
+**Severity.** Anyone can edit the flag or read the credential in the bundle.
+
 **Fix (TS):**
 
 ```ts
@@ -1176,6 +1348,10 @@ LLM route has no rate limit (anonymous), so a single caller can burn your provid
 ```
 
 **Why it matters.** Unthrottled callers can exhaust the budget quickly.
+
+**Counterevidence.** Rate limiting may exist at the CDN, platform or gateway layer.
+
+**Severity.** Missing throttling speeds up abuse but does not create it on its own.
 
 **Fix (TS):**
 
@@ -1204,6 +1380,10 @@ LLM route has no per-user quota or credit check before the provider call and sen
 
 **Why it matters.** A single signed-in user can run up the provider bill.
 
+**Counterevidence.** Quotas may be enforced by the provider key's budget, an API gateway or a billing plan limit outside the code.
+
+**Severity.** One signed-in user can run up the bill; sign-up is usually open.
+
 **Fix (TS):**
 
 ```ts
@@ -1229,6 +1409,10 @@ Handler uses a service-role client (which bypasses RLS) but never calls auth.get
 
 **Why it matters.** The service role bypasses RLS, so every caller acts with full database rights.
 
+**Counterevidence.** The handler may be reachable only from another trusted function, or may authenticate through a path the scan does not recognize.
+
+**Severity.** The service role bypasses RLS, so a missing caller check hands out full database rights.
+
 **Fix (TS):**
 
 ```ts
@@ -1252,6 +1436,10 @@ Edge Function "spend-credit" sets verify_jwt = false and does privileged work wi
 ```
 
 **Why it matters.** Anyone on the internet can invoke privileged server code.
+
+**Counterevidence.** The function may do nothing privileged, or may verify the caller in a helper the scan did not follow. Note that verify_jwt = true is also satisfied by the public anon key.
+
+**Severity.** Anyone on the internet can invoke privileged server code, but harm depends on what the function does.
 
 **Fix (TS):**
 
@@ -1278,6 +1466,10 @@ Handler uses a service-role client (which bypasses RLS) but never calls auth.get
 
 **Why it matters.** The service role bypasses RLS, so every caller acts with full database rights.
 
+**Counterevidence.** The handler may be reachable only from another trusted function, or may authenticate through a path the scan does not recognize.
+
+**Severity.** The service role bypasses RLS, so a missing caller check hands out full database rights.
+
 **Fix (TS):**
 
 ```ts
@@ -1302,6 +1494,10 @@ The request body supplies "userId" and the handler uses it with a service-role c
 
 **Why it matters.** Callers can act as any other user.
 
+**Counterevidence.** The handler may compare the body id with the verified session id before use, or the id may be one the caller is entitled to name.
+
+**Severity.** Callers can act as any other user whose id they know or guess.
+
 **Fix (TS):**
 
 ```ts
@@ -1325,6 +1521,10 @@ Read-then-write on credits.used_credits (grant path): the value is read in one q
 ```
 
 **Why it matters.** Parallel requests can spend or grant the same balance twice.
+
+**Counterevidence.** A row lock, an advisory lock, a serializable transaction or a single-writer queue may serialize the sequence outside what the scan sees.
+
+**Severity.** Parallel requests can spend or grant one balance twice, and any signed-in user can send parallel requests.
 
 **Fix (TS):**
 
@@ -1351,6 +1551,10 @@ Edge Function "stripe-webhook" sets verify_jwt = false and does privileged work 
 
 **Why it matters.** Anyone on the internet can invoke privileged server code.
 
+**Counterevidence.** The function may do nothing privileged, or may verify the caller in a helper the scan did not follow. Note that verify_jwt = true is also satisfied by the public anon key.
+
+**Severity.** Anyone on the internet can invoke privileged server code, but harm depends on what the function does.
+
 **Fix (TS):**
 
 ```ts
@@ -1376,6 +1580,10 @@ Handler uses a service-role client (which bypasses RLS) but never calls auth.get
 
 **Why it matters.** The service role bypasses RLS, so every caller acts with full database rights.
 
+**Counterevidence.** The handler may be reachable only from another trusted function, or may authenticate through a path the scan does not recognize.
+
+**Severity.** The service role bypasses RLS, so a missing caller check hands out full database rights.
+
 **Fix (TS):**
 
 ```ts
@@ -1399,6 +1607,10 @@ Webhook grants credits without recording the processed Stripe event. Stripe deli
 ```
 
 **Why it matters.** Stripe delivers events at least once, so a redelivery can grant credits twice.
+
+**Counterevidence.** The grant may be idempotent by construction (set plan = X rather than credits += N), or deduped by a unique constraint the scan could not tie to the event.
+
+**Severity.** Stripe delivers at least once, so a redelivery double-grants without any attacker.
 
 **Fix (TS):**
 
@@ -1430,6 +1642,10 @@ Policy "Anyone reads wallets" lets anyone, including anonymous visitors, read ev
 
 **Why it matters.** Anonymous callers can read sensitive data.
 
+**Counterevidence.** Column names such as price or email may describe public catalog data, not private data.
+
+**Severity.** Anonymous callers can read sensitive columns.
+
 **Fix (SQL):**
 
 ```sql
@@ -1453,6 +1669,10 @@ RPC add_credits changes a balance by p_amount without checking p_amount > 0. A n
 ```
 
 **Why it matters.** Users can change their balance directly, spend negative amounts, or skip the check when it errors.
+
+**Counterevidence.** The browser write may be rejected by RLS or a trigger, and the RPC guard may exist in a wrapper.
+
+**Severity.** Users can edit or skip the balance logic directly.
 
 **Fix (SQL):**
 
@@ -1478,6 +1698,10 @@ SECURITY DEFINER function public.add_credits(uuid, integer) does not pin search_
 
 **Why it matters.** Privileged code can be redirected to attacker-controlled objects.
 
+**Counterevidence.** Functions run by trusted roles only, or with no unqualified object references, are not practically redirectable.
+
+**Severity.** A privileged function can be redirected to attacker-controlled objects, but that needs a schema the attacker can create objects in.
+
 **Fix (SQL):**
 
 ```sql
@@ -1499,6 +1723,10 @@ RPC deduct_credits changes a balance by p_amount without checking p_amount > 0. 
 ```
 
 **Why it matters.** Users can change their balance directly, spend negative amounts, or skip the check when it errors.
+
+**Counterevidence.** The browser write may be rejected by RLS or a trigger, and the RPC guard may exist in a wrapper.
+
+**Severity.** Users can edit or skip the balance logic directly.
 
 **Fix (SQL):**
 
@@ -1524,6 +1752,10 @@ Policy "Logged in users read documents" on public.documents lets any signed-in u
 
 **Why it matters.** Any signed-in user can read or change every other user's rows.
 
+**Counterevidence.** A single-tenant or admin-only app where every authenticated user is trusted, or an owner check enforced in a separate policy or view.
+
+**Severity.** Any signed-in user, which sign-up makes trivial, can read or change every other user's rows.
+
 **Fix (SQL):**
 
 ```sql
@@ -1547,6 +1779,10 @@ Policy "Signed in users read orders" on public.orders lets any signed-in user se
 
 **Why it matters.** Any signed-in user can read or change every other user's rows.
 
+**Counterevidence.** A single-tenant or admin-only app where every authenticated user is trusted, or an owner check enforced in a separate policy or view.
+
+**Severity.** Any signed-in user, which sign-up makes trivial, can read or change every other user's rows.
+
 **Fix (SQL):**
 
 ```sql
@@ -1568,6 +1804,10 @@ Code calls supabase.rpc("get_balance_summary") (1 call site) but no committed mi
 ```
 
 **Why it matters.** The security posture of the deployed function is unknown and can drift from the repository.
+
+**Counterevidence.** The function may live in an extension, or in a migration directory outside the scanned root.
+
+**Severity.** The deployed function's security is unknown, so risk is unquantified rather than demonstrated.
 
 **Fix (SQL):**
 
@@ -1592,6 +1832,10 @@ The checkout success URL grants the plan or credits itself. Anyone can open the 
 ```
 
 **Why it matters.** A user can open the success URL without paying.
+
+**Counterevidence.** The page may only display state while a webhook does the grant, or it may verify the session with Stripe before writing.
+
+**Severity.** A user opening the success URL gets the entitlement, but only if the grant really runs from that page.
 
 **Fix (TS):**
 
@@ -1618,6 +1862,10 @@ Paywall check (profile?.plan !== "pro") runs only in the browser, but premium_re
 
 **Why it matters.** Users can read paid data without paying by skipping the UI.
 
+**Counterevidence.** RLS or an RPC may already restrict the paid data by plan in a way the scan could not link to the paywall.
+
+**Severity.** Skipping the UI works only if the paid data is also readable through the client, which the scan infers rather than proves.
+
 **Fix (SQL):**
 
 ```sql
@@ -1640,6 +1888,10 @@ The Stripe environment is chosen by the request (rawEnv from the query string) a
 ```
 
 **Why it matters.** An attacker can steer verification toward a secret they control.
+
+**Counterevidence.** The switch may select between two server-held secrets, and sandbox events may grant nothing in production.
+
+**Severity.** An attacker may steer verification, but only toward a secret that exists on the server.
 
 **Fix (TS):**
 
@@ -1664,6 +1916,10 @@ Webhook starts handleWebhookEvent() without awaiting it, so the response is sent
 ```
 
 **Why it matters.** Failed grants are never retried by Stripe, so paying customers are not credited.
+
+**Counterevidence.** Errors may be logged and retried by a queue or job outside the handler.
+
+**Severity.** Paying customers are lost silently rather than an attacker gaining anything.
 
 **Fix (TS):**
 
@@ -1693,6 +1949,10 @@ Column profiles.credits stores a balance but has no CHECK (credits >= 0). A race
 
 **Why it matters.** Nothing in the database stops a balance from going negative.
 
+**Counterevidence.** Application code or an RPC may already keep the balance non-negative.
+
+**Severity.** A missing constraint removes a safety net; it is not itself an exploit.
+
 **Fix (SQL):**
 
 ```sql
@@ -1714,6 +1974,10 @@ Column user_credits.credits_balance stores a balance but has no CHECK (credits_b
 ```
 
 **Why it matters.** Nothing in the database stops a balance from going negative.
+
+**Counterevidence.** Application code or an RPC may already keep the balance non-negative.
+
+**Severity.** A missing constraint removes a safety net; it is not itself an exploit.
 
 **Fix (SQL):**
 
@@ -1737,6 +2001,10 @@ Column wallets.balance stores a balance but has no CHECK (balance >= 0). A race 
 
 **Why it matters.** Nothing in the database stops a balance from going negative.
 
+**Counterevidence.** Application code or an RPC may already keep the balance non-negative.
+
+**Severity.** A missing constraint removes a safety net; it is not itself an exploit.
+
 **Fix (SQL):**
 
 ```sql
@@ -1758,6 +2026,10 @@ The client chooses max_tokens, model for the LLM call. A caller can pick the mos
 ```
 
 **Why it matters.** Clients can select expensive models. Evidence is weak, so the rule is off by default.
+
+**Counterevidence.** The provider key may only have access to cheap models, or the value may be validated against an allowlist the scan missed.
+
+**Severity.** Weak evidence; clients picking an expensive model is a cost issue, not a breach.
 
 **Fix (TS):**
 
@@ -1783,6 +2055,10 @@ Credits are deducted after the paid LLM call, so a request that fails, times out
 
 **Why it matters.** Failures can give away paid calls for free. Evidence for this pattern is weak, so the rule is off by default.
 
+**Counterevidence.** Charging after success is often the intended product behavior, so free failures may be by design.
+
+**Severity.** Evidence for this pattern is weak and the loss per event is one call.
+
 **Fix (TS):**
 
 ```ts
@@ -1807,6 +2083,10 @@ The request body is written to "notes" without server-side validation (no schema
 ```
 
 **Why it matters.** Unvalidated input can break invariants.
+
+**Counterevidence.** Database constraints, RLS or types may already restrict the written values.
+
+**Severity.** Noisy and without a demonstrated path to loss.
 
 **Fix (TS):**
 
@@ -1834,6 +2114,10 @@ The request body is written to "profiles" without server-side validation (no sch
 
 **Why it matters.** Unvalidated input can break invariants.
 
+**Counterevidence.** Database constraints, RLS or types may already restrict the written values.
+
+**Severity.** Noisy and without a demonstrated path to loss.
+
 **Fix (TS):**
 
 ```ts
@@ -1860,6 +2144,10 @@ The webhook body is parsed as JSON before the signature is verified. Re-serialis
 
 **Why it matters.** Verification fails closed, so this is a correctness issue more than a loss risk.
 
+**Counterevidence.** The body may be re-read as raw text before verification in a way the scan does not see.
+
+**Severity.** Verification fails closed, so it is a correctness issue, not a loss path.
+
 **Fix (TS):**
 
 ```ts
@@ -1883,6 +2171,10 @@ checkout.sessions.create is called without an idempotencyKey, so a retried reque
 ```
 
 **Why it matters.** Retries can create duplicate objects.
+
+**Counterevidence.** The SDK or a wrapper may add an idempotency key automatically.
+
+**Severity.** Fires on almost every project; retries create duplicates only under failure.
 
 **Fix (TS):**
 

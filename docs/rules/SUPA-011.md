@@ -12,6 +12,16 @@
 
 The security posture of the deployed function is unknown and can drift from the repository.
 
+## Severity and counterevidence
+
+**Why Medium.** The deployed function's security is unknown, so risk is unquantified rather than demonstrated.
+
+**Strongest case against a finding.** The function may live in an extension, or in a migration directory outside the scanned root.
+
+**Raise severity when:** The function name suggests it changes credits, plans or roles. Run scan --db-url to check it.
+
+**Lower severity, or dismiss, when:** The function is a built-in or extension function, or migrations are committed elsewhere.
+
 ## Standards mapping
 
 Nearest-fit mapping by the maintainers, based on `research/02`. No standard names these exact scenarios.
