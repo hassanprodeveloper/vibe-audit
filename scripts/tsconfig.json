@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "rootDir": "..", "outDir": "dist", "allowImportingTsExtensions": true, "emitDeclarationOnly": true, "declaration": true },
+  "include": ["*.ts", "../examples/examples.test.ts"],
+  "references": [{ "path": "../packages/core" }, { "path": "../packages/report" }]
+}

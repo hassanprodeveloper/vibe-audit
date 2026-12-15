@@ -188,6 +188,12 @@ importers:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
+      '@vibe-audit/core':
+        specifier: workspace:*
+        version: link:packages/core
+      '@vibe-audit/report':
+        specifier: workspace:*
+        version: link:packages/report
       tsdown:
         specifier: ^0.23.10
         version: 0.23.10(typescript@7.0.2)
