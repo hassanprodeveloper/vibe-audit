@@ -234,6 +234,9 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.45.0
         version: 2.120.0
+      commander:
+        specifier: ^15.1.0
+        version: 15.1.0
       stripe:
         specifier: ^17.0.0
         version: 17.7.0
