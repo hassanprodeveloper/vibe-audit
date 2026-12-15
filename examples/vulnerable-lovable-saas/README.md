@@ -26,9 +26,23 @@ The code shapes are recreated synthetically from the patterns catalogued in `res
 | PAY-006 price from the request body | `supabase/functions/create-checkout/index.ts` |
 | EDGE-001, EDGE-003, SUPA-007, RACE-001 | `supabase/functions/spend-credit/index.ts` |
 | LLM-001, LLM-002, LLM-003 | `supabase/functions/chat/index.ts` |
-| PAY-005 grant from the success page (rule not implemented yet) | `src/pages/CheckoutSuccess.tsx` |
-| AUTH-001 admin gate only in the browser (rule not implemented yet) | `src/pages/Admin.tsx` |
-| SEC-002, SEC-004 secret in a `VITE_` variable in a committed `.env` (rules not implemented yet) | `.env` |
+| SUPA-003 (second case), AUTH-001 data side: orders readable by any signed-in user | `supabase/migrations/20260101000200_admin.sql` |
+| AUTH-001 admin gate only in the browser | `src/pages/Admin.tsx` |
+| AUTH-002 client-side credential comparison | `src/pages/Login.tsx` |
+| PAY-005 grant from the success page (rule not implemented yet, so not detected) | `src/pages/CheckoutSuccess.tsx` |
+| PAY-007 hardcoded or `VITE_` webhook secret (Tier 3, off by default) | `src/lib/billing.ts` |
+| PAY-010 webhook environment chosen by a query parameter (Tier 3) | `supabase/functions/payments-webhook/index.ts` |
+| SEC-001 hardcoded Stripe key | `supabase/functions/_shared/legacy-stripe.ts`, `src/lib/billing.ts`, `.env` |
+| SEC-002 secret in a `VITE_` variable, SEC-004 committed secret-bearing `.env` | `.env` |
+| SEC-006 service-role token in a cron migration and an env backup | `supabase/migrations/20260101000100_nightly_digest.sql`, `.env.backup` |
+| NEXT-001 vulnerable Next.js version | `package.json` |
+| NEXT-002 auth only in middleware, NEXT-003 mass assignment | `middleware.ts`, `app/actions.ts`, `app/api/credits/route.ts`, `app/api/profile/route.ts` |
+| INPUT-001 no validation (Tier 3) | `app/api/notes/route.ts` |
+| PAY-002 body parsed before verification (Tier 3), PAY-004 no idempotency key (Tier 3) | `app/api/webhook/route.ts`, `supabase/functions/create-checkout/index.ts` |
+| RACE-002 deduction after the paid call (Tier 3) | `app/api/generate/route.ts` |
+| LLM-004 client-chosen model (Tier 3) | `app/api/assistant/route.ts` |
+
+The Next.js files (`middleware.ts`, `app/`, `lib/`) are a small admin console added next to the Vite app, so the Next.js rules have something to find. Tier 3 rules are off by default; the tests scan with all rules enabled. Not seeded: `DRIFT-*` (need a live database), `SUPPRESSION-001` (a tool rule), `SEC-005` (scans build output) and `RACE-004` (a fix template); see `examples/expected-findings.json`.
 
 The machine-readable list is `examples/expected-findings.json`. The fixed counterpart is `examples/fixed-lovable-saas/`.
 
@@ -36,7 +50,7 @@ The machine-readable list is `examples/expected-findings.json`. The fixed counte
 
 ```sh
 pnpm install && pnpm run build
-node packages/cli/dist/index.mjs scan examples/vulnerable-lovable-saas
+node packages/cli/dist/index.mjs scan examples/vulnerable-lovable-saas --all-rules
 ```
 
-`.env` is force-added to git on purpose, because the repository `.gitignore` ignores `.env` files. Its values are fake placeholders.
+`.env` and `.env.backup` are tracked on purpose (the repository `.gitignore` negates `examples/**/.env*`). Their values are fake: `X` padding and `FAKESIGNATURE`.
