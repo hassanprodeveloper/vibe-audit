@@ -178,7 +178,7 @@ const rows: Row[] = [
     "A client-side credential comparison or a localStorage auth flag.",
     "Anyone can edit the flag or read the credential in the bundle.",
     ["A07:2025"], ["CWE-602", "CWE-798"]],
-  ["INPUT-001", "No server-side validation", 3, "low", false,
+  ["INPUT-001", "No server-side validation", 3, "low", true,
     "Request JSON written straight to the database. Off by default because it is noisy.",
     "Unvalidated input can break invariants.",
     ["A06:2025"], ["CWE-20"], ["SSDF PW.5.1"]],
