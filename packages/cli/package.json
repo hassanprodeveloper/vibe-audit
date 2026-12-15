@@ -1,10 +1,46 @@
 {
   "name": "@vibe-audit/cli",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "CLI that statically scans Supabase-backed SaaS projects for entitlement, credit and access-control defects, with file and line evidence and fixes.",
+  "keywords": [
+    "security",
+    "audit",
+    "supabase",
+    "rls",
+    "stripe",
+    "lovable",
+    "bolt",
+    "nextjs",
+    "ai-generated-code",
+    "sast",
+    "ci",
+    "sarif",
+    "cli"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hassanprodeveloper/vibe-audit.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/hassanprodeveloper/vibe-audit#readme",
+  "bugs": {
+    "url": "https://github.com/hassanprodeveloper/vibe-audit/issues"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "bin": {
     "vibe-audit": "./dist/index.mjs"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.map"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsdown src/index.ts --format esm --no-clean"

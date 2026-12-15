@@ -1,13 +1,42 @@
 {
   "name": "@vibe-audit/live",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Opt-in read-only database introspection for vibe-audit, detecting drift between the live Postgres schema and the repository.",
+  "keywords": [
+    "supabase",
+    "postgres",
+    "rls",
+    "schema-drift",
+    "security"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hassanprodeveloper/vibe-audit.git",
+    "directory": "packages/live"
+  },
+  "homepage": "https://github.com/hassanprodeveloper/vibe-audit#readme",
+  "bugs": {
+    "url": "https://github.com/hassanprodeveloper/vibe-audit/issues"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.mjs"
     }
+  },
+  "files": [
+    "dist",
+    "vendor",
+    "!dist/**/*.test.*",
+    "!dist/**/*.map"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsdown src/index.ts --format esm --no-clean --dts"
@@ -19,9 +48,5 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.0",
     "@types/pg": "^8.11.0"
-  },
-  "files": [
-    "dist",
-    "vendor"
-  ]
+  }
 }
