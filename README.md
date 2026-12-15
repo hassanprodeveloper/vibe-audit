@@ -150,7 +150,7 @@ Each rule has a page under [`docs/rules/`](docs/rules/) with what it detects, wh
 | [PAY-006](docs/rules/PAY-006.md) | Price or amount taken from the request | 1 | Critical | Implemented | Moderate |
 | [PAY-009](docs/rules/PAY-009.md) | Webhook swallows errors or runs after responding | 1 | Medium | Implemented | Not rated in research/10 |
 | [PAY-008](docs/rules/PAY-008.md) | Paywall enforced only in client code | 1 | Medium | Implemented | Not rated in research/10 |
-| [PAY-005](docs/rules/PAY-005.md) | Entitlement granted from a success page | 1 | Medium | Planned | Not rated in research/10 |
+| [PAY-005](docs/rules/PAY-005.md) | Entitlement granted from a success page | 1 | Medium | Implemented | Not rated in research/10 |
 | [RACE-001](docs/rules/RACE-001.md) | Read-then-write balance update | 1 | High | Implemented | Moderate to strong (class) |
 | [RACE-005](docs/rules/RACE-005.md) | Unsafe credit handling in client code or RPC | 2 | High | Implemented | Not rated in research/10 |
 | [RACE-003](docs/rules/RACE-003.md) | No CHECK constraint on balance columns | 2 | Medium | Implemented | Weak to moderate |
@@ -207,7 +207,7 @@ From `research/11` (public repos read at pinned SHAs; hobby and template-derived
 
 - **Static analysis only.** It reads the repository. It does not test running services or a deployed database, and repository and deployment can differ.
 - **A clean scan is not proof of security.** Findings are evidence to confirm, not a guarantee in either direction. Race and paywall findings carry medium confidence.
-- **Not all rules exist yet.** Rules marked Planned report nothing, and one issue seeded in the example app (PAY-005) is not detected yet; the sample report lists it.
+- **Not all rules exist yet.** Rules marked Planned report nothing.
 - **Some rules are off by default.** Tier 3 rules are noisy or weakly evidenced and need `--all-rules`.
 - **Rule gaps are possible.** The example apps are written alongside the rules, so a safe or vulnerable shape nobody thought of can be mis-reported either way.
 - **Seeded recall is a regression check.** The example apps were written alongside the rules. They do not measure the false-positive rate on real projects.

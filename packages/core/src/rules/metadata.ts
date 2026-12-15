@@ -74,7 +74,7 @@ const rows: Row[] = [
     "A paywall or entitlement enforced in the browser while the paid data is readable through the Supabase client. Reported with medium confidence.",
     "Users can read paid data without paying by skipping the UI.",
     ["A01:2025", "API5:2023"], ["CWE-602", "CWE-862"]],
-  ["PAY-005", "Entitlement granted from a success page", 1, "medium", false,
+  ["PAY-005", "Entitlement granted from a success page", 1, "medium", true,
     "Entitlement granted from a checkout success page with no webhook confirmation or direct Stripe status check.",
     "A user can open the success URL without paying.",
     ["API6:2023", "ASVS V2.3.1", "A06:2025"], ["CWE-841", "CWE-345"], ["SSDF PW.1.1"]],

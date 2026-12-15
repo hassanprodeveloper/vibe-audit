@@ -4,17 +4,17 @@
 
 ## 1. Executive summary
 
-Scanning `examples/vulnerable-lovable-saas` reported **72 findings** from **38 distinct rules**, with a risk score of **435**. Scanning the fixed counterpart `examples/fixed-lovable-saas` reported **1 finding** (risk score 1).
+Scanning `examples/vulnerable-lovable-saas` reported **73 findings** from **39 distinct rules**, with a risk score of **437**. Scanning the fixed counterpart `examples/fixed-lovable-saas` reported **1 finding** (risk score 1).
 
-By severity in the vulnerable app: 24 critical, 35 high, 7 medium, 6 low.
+By severity in the vulnerable app: 24 critical, 35 high, 8 medium, 6 low.
 
-Rules that fired: AUTH-001 (Admin gating only in client code); AUTH-002 (Client-side credential comparison); EDGE-001 (Edge Function without JWT verification doing privileged work); EDGE-003 (Service-role client without auth check); INPUT-001 (No server-side validation); LLM-001 (Unauthenticated LLM route); LLM-002 (No rate limit on LLM route); LLM-003 (No per-user quota or input bound on LLM route); LLM-004 (Client-chosen model or parameters); NEXT-001 (Next.js version vulnerable to CVE-2025-29927); NEXT-002 (Auth only in middleware); NEXT-003 (Mass assignment with a service-role client); PAY-001 (Webhook does not verify the Stripe signature); PAY-002 (Body parsed before verification); PAY-003 (Grant path without event-level dedupe); PAY-004 (Stripe create without idempotencyKey); PAY-006 (Price or amount taken from the request); PAY-007 (Hardcoded or client-exposed webhook secret); PAY-008 (Paywall enforced only in client code); PAY-009 (Webhook swallows errors or runs after responding); PAY-010 (Webhook secret or environment chosen by request data); RACE-001 (Read-then-write balance update); RACE-002 (Deduction after the paid call); RACE-003 (No CHECK constraint on balance columns); RACE-005 (Unsafe credit handling in client code or RPC); SEC-001 (Stripe or Supabase secret in source or history); SEC-002 (Secret reaches the client bundle); SEC-004 (Secret-bearing .env committed); SEC-006 (Service-role secret in SQL migrations or backup env files); SUPA-001 (Table reachable without RLS); SUPA-002 (Permissive RLS policy); SUPA-003 (Policy checks only that the caller is authenticated); SUPA-005 (SECURITY DEFINER without pinned search_path); SUPA-007 (User id taken from the request body); SUPA-008 (Credit RPC callable by anyone); SUPA-009 (Owner-writable privileged column); SUPA-011 (RPC missing from committed SQL); SUPA-012 (Public SELECT on money or PII table).
+Rules that fired: AUTH-001 (Admin gating only in client code); AUTH-002 (Client-side credential comparison); EDGE-001 (Edge Function without JWT verification doing privileged work); EDGE-003 (Service-role client without auth check); INPUT-001 (No server-side validation); LLM-001 (Unauthenticated LLM route); LLM-002 (No rate limit on LLM route); LLM-003 (No per-user quota or input bound on LLM route); LLM-004 (Client-chosen model or parameters); NEXT-001 (Next.js version vulnerable to CVE-2025-29927); NEXT-002 (Auth only in middleware); NEXT-003 (Mass assignment with a service-role client); PAY-001 (Webhook does not verify the Stripe signature); PAY-002 (Body parsed before verification); PAY-003 (Grant path without event-level dedupe); PAY-004 (Stripe create without idempotencyKey); PAY-005 (Entitlement granted from a success page); PAY-006 (Price or amount taken from the request); PAY-007 (Hardcoded or client-exposed webhook secret); PAY-008 (Paywall enforced only in client code); PAY-009 (Webhook swallows errors or runs after responding); PAY-010 (Webhook secret or environment chosen by request data); RACE-001 (Read-then-write balance update); RACE-002 (Deduction after the paid call); RACE-003 (No CHECK constraint on balance columns); RACE-005 (Unsafe credit handling in client code or RPC); SEC-001 (Stripe or Supabase secret in source or history); SEC-002 (Secret reaches the client bundle); SEC-004 (Secret-bearing .env committed); SEC-006 (Service-role secret in SQL migrations or backup env files); SUPA-001 (Table reachable without RLS); SUPA-002 (Permissive RLS policy); SUPA-003 (Policy checks only that the caller is authenticated); SUPA-005 (SECURITY DEFINER without pinned search_path); SUPA-007 (User id taken from the request body); SUPA-008 (Credit RPC callable by anyone); SUPA-009 (Owner-writable privileged column); SUPA-011 (RPC missing from committed SQL); SUPA-012 (Public SELECT on money or PII table).
 
 ## 2. Risk score, before and after
 
 | App | Critical | High | Medium | Low | Total | Risk score |
 |---|---|---|---|---|---|---|
-| Vulnerable (before) | 24 | 35 | 7 | 6 | 72 | 435 |
+| Vulnerable (before) | 24 | 35 | 8 | 6 | 73 | 437 |
 | Fixed (after) | 0 | 0 | 0 | 1 | 1 | 1 |
 
 Risk score is a weighted sum (critical 10, high 5, medium 2, low 1 points per finding). It compares scans of one project; it is not a probability of loss.
@@ -83,24 +83,24 @@ Risk score is a weighted sum (critical 10, high 5, medium 2, low 1 points per fi
 | 58 | High | high | SUPA-003 | Policy checks only that the caller is authenticated | `supabase/migrations/20260101000000_init.sql:97` |
 | 59 | High | high | SUPA-003 | Policy checks only that the caller is authenticated | `supabase/migrations/20260101000200_admin.sql:5` |
 | 60 | Medium | high | SUPA-011 | RPC missing from committed SQL | `src/hooks/useCredits.ts:10` |
-| 61 | Medium | medium | PAY-008 | Paywall enforced only in client code | `src/pages/Premium.tsx:14` |
-| 62 | Medium | medium | PAY-010 | Webhook secret or environment chosen by request data | `supabase/functions/payments-webhook/index.ts:19` |
-| 63 | Medium | high | PAY-009 | Webhook swallows errors or runs after responding | `supabase/functions/stripe-webhook/index.ts:19` |
-| 64 | Medium | high | RACE-003 | No CHECK constraint on balance columns | `supabase/migrations/20260101000000_init.sql:6` |
-| 65 | Medium | high | RACE-003 | No CHECK constraint on balance columns | `supabase/migrations/20260101000000_init.sql:21` |
-| 66 | Medium | high | RACE-003 | No CHECK constraint on balance columns | `supabase/migrations/20260101000000_init.sql:39` |
-| 67 | Low | medium | LLM-004 | Client-chosen model or parameters | `app/api/assistant/route.ts:8` |
-| 68 | Low | medium | RACE-002 | Deduction after the paid call | `app/api/generate/route.ts:11` |
-| 69 | Low | medium | INPUT-001 | No server-side validation | `app/api/notes/route.ts:7` |
-| 70 | Low | medium | INPUT-001 | No server-side validation | `app/api/profile/route.ts:8` |
-| 71 | Low | high | PAY-002 | Body parsed before verification | `app/api/webhook/route.ts:7` |
-| 72 | Low | medium | PAY-004 | Stripe create without idempotencyKey | `supabase/functions/create-checkout/index.ts:9` |
+| 61 | Medium | medium | PAY-005 | Entitlement granted from a success page | `src/pages/CheckoutSuccess.tsx:9` |
+| 62 | Medium | medium | PAY-008 | Paywall enforced only in client code | `src/pages/Premium.tsx:14` |
+| 63 | Medium | medium | PAY-010 | Webhook secret or environment chosen by request data | `supabase/functions/payments-webhook/index.ts:19` |
+| 64 | Medium | high | PAY-009 | Webhook swallows errors or runs after responding | `supabase/functions/stripe-webhook/index.ts:19` |
+| 65 | Medium | high | RACE-003 | No CHECK constraint on balance columns | `supabase/migrations/20260101000000_init.sql:6` |
+| 66 | Medium | high | RACE-003 | No CHECK constraint on balance columns | `supabase/migrations/20260101000000_init.sql:21` |
+| 67 | Medium | high | RACE-003 | No CHECK constraint on balance columns | `supabase/migrations/20260101000000_init.sql:39` |
+| 68 | Low | medium | LLM-004 | Client-chosen model or parameters | `app/api/assistant/route.ts:8` |
+| 69 | Low | medium | RACE-002 | Deduction after the paid call | `app/api/generate/route.ts:11` |
+| 70 | Low | medium | INPUT-001 | No server-side validation | `app/api/notes/route.ts:7` |
+| 71 | Low | medium | INPUT-001 | No server-side validation | `app/api/profile/route.ts:8` |
+| 72 | Low | high | PAY-002 | Body parsed before verification | `app/api/webhook/route.ts:7` |
+| 73 | Low | medium | PAY-004 | Stripe create without idempotencyKey | `supabase/functions/create-checkout/index.ts:9` |
 
 ### Seeded but not detected yet
 
-These issues are seeded in the vulnerable app, but their rules are not implemented yet, so they do not appear above:
+None. Every seeded issue is covered by an implemented rule.
 
-- PAY-005 in `src/pages/CheckoutSuccess.tsx`: Rule not implemented yet (entitlement granted from a success page)
 
 ## 4. Evidence and fixes
 
@@ -1577,7 +1577,32 @@ revoke execute on function public.get_balance_summary from public, anon, authent
 grant execute on function public.get_balance_summary to service_role;
 ```
 
-### 4.61 PAY-008: Paywall enforced only in client code
+### 4.61 PAY-005: Entitlement granted from a success page
+
+- **Severity:** Medium (confidence: medium)
+- **Evidence:** `src/pages/CheckoutSuccess.tsx:9`
+
+The checkout success URL grants the plan or credits itself. Anyone can open the success URL without paying, so the grant trusts the redirect. Grant from the verified webhook, or confirm the Checkout Session with Stripe on the server first.
+
+```ts
+  9        await supabase.from("profiles").update({ plan: "pro" }).eq("id", data.user.id);
+ 10      });
+ 11    }, []);
+ 12    return <div>Thanks! Your plan is active.</div>;
+```
+
+**Why it matters.** A user can open the success URL without paying.
+
+**Fix (TS):**
+
+```ts
+// Do not grant anything from the success page. Show a pending state and let the verified webhook grant.
+// Or confirm with Stripe on the server before granting:
+const session = await stripe.checkout.sessions.retrieve(sessionId);
+if (session.payment_status !== "paid" || session.client_reference_id !== user.id) return new Response("not paid", { status: 402 });
+```
+
+### 4.62 PAY-008: Paywall enforced only in client code
 
 - **Severity:** Medium (confidence: medium)
 - **Evidence:** `src/pages/Premium.tsx:14`
@@ -1600,7 +1625,7 @@ create policy "Subscribers can read premium_reports" on public.premium_reports f
   using (exists (select 1 from public.subscriptions s where s.user_id = auth.uid() and s.status = 'active'));
 ```
 
-### 4.62 PAY-010: Webhook secret or environment chosen by request data
+### 4.63 PAY-010: Webhook secret or environment chosen by request data
 
 - **Severity:** Medium (confidence: medium)
 - **Evidence:** `supabase/functions/payments-webhook/index.ts:19`
@@ -1624,7 +1649,7 @@ The Stripe environment is chosen by the request (rawEnv from the query string) a
 await supabaseAdmin.from("subscriptions").upsert({ ...row, environment: env }, { onConflict: "stripe_subscription_id" });
 ```
 
-### 4.63 PAY-009: Webhook swallows errors or runs after responding
+### 4.64 PAY-009: Webhook swallows errors or runs after responding
 
 - **Severity:** Medium (confidence: high)
 - **Evidence:** `supabase/functions/stripe-webhook/index.ts:19`
@@ -1652,7 +1677,7 @@ try {
 return new Response("ok", { status: 200 });
 ```
 
-### 4.64 RACE-003: No CHECK constraint on balance columns
+### 4.65 RACE-003: No CHECK constraint on balance columns
 
 - **Severity:** Medium (confidence: high)
 - **Evidence:** `supabase/migrations/20260101000000_init.sql:6`
@@ -1674,7 +1699,7 @@ Column profiles.credits stores a balance but has no CHECK (credits >= 0). A race
 alter table public.profiles add constraint profiles_credits_nonneg check (credits >= 0);
 ```
 
-### 4.65 RACE-003: No CHECK constraint on balance columns
+### 4.66 RACE-003: No CHECK constraint on balance columns
 
 - **Severity:** Medium (confidence: high)
 - **Evidence:** `supabase/migrations/20260101000000_init.sql:21`
@@ -1696,7 +1721,7 @@ Column user_credits.credits_balance stores a balance but has no CHECK (credits_b
 alter table public.user_credits add constraint user_credits_credits_balance_nonneg check (credits_balance >= 0);
 ```
 
-### 4.66 RACE-003: No CHECK constraint on balance columns
+### 4.67 RACE-003: No CHECK constraint on balance columns
 
 - **Severity:** Medium (confidence: high)
 - **Evidence:** `supabase/migrations/20260101000000_init.sql:39`
@@ -1718,7 +1743,7 @@ Column wallets.balance stores a balance but has no CHECK (balance >= 0). A race 
 alter table public.wallets add constraint wallets_balance_nonneg check (balance >= 0);
 ```
 
-### 4.67 LLM-004: Client-chosen model or parameters
+### 4.68 LLM-004: Client-chosen model or parameters
 
 - **Severity:** Low (confidence: medium)
 - **Evidence:** `app/api/assistant/route.ts:8`
@@ -1742,7 +1767,7 @@ const model = tier === "smart" ? MODELS.smart : MODELS.fast; // the client sends
 await openai.chat.completions.create({ model, max_tokens: 500, messages });
 ```
 
-### 4.68 RACE-002: Deduction after the paid call
+### 4.69 RACE-002: Deduction after the paid call
 
 - **Severity:** Low (confidence: medium)
 - **Evidence:** `app/api/generate/route.ts:11`
@@ -1767,7 +1792,7 @@ if (error) return new Response("Insufficient credits", { status: 402 });
 try { /* paid LLM call */ } catch (e) { await supabase.rpc("refund_credits", { p_amount: cost }); throw e; }
 ```
 
-### 4.69 INPUT-001: No server-side validation
+### 4.70 INPUT-001: No server-side validation
 
 - **Severity:** Low (confidence: medium)
 - **Evidence:** `app/api/notes/route.ts:7`
@@ -1793,7 +1818,7 @@ if (!parsed.success) return new Response("Bad request", { status: 400 });
 await supabase.from("posts").insert(parsed.data);
 ```
 
-### 4.70 INPUT-001: No server-side validation
+### 4.71 INPUT-001: No server-side validation
 
 - **Severity:** Low (confidence: medium)
 - **Evidence:** `app/api/profile/route.ts:8`
@@ -1819,7 +1844,7 @@ if (!parsed.success) return new Response("Bad request", { status: 400 });
 await supabase.from("posts").insert(parsed.data);
 ```
 
-### 4.71 PAY-002: Body parsed before verification
+### 4.72 PAY-002: Body parsed before verification
 
 - **Severity:** Low (confidence: high)
 - **Evidence:** `app/api/webhook/route.ts:7`
@@ -1843,7 +1868,7 @@ const event = stripe.webhooks.constructEvent(raw, req.headers.get("stripe-signat
 // parse or use event.data only after verification
 ```
 
-### 4.72 PAY-004: Stripe create without idempotencyKey
+### 4.73 PAY-004: Stripe create without idempotencyKey
 
 - **Severity:** Low (confidence: medium)
 - **Evidence:** `supabase/functions/create-checkout/index.ts:9`
@@ -1872,9 +1897,9 @@ Findings are matched by fingerprint (rule, file, normalized message), so a moved
 
 ### Summary
 
-Risk score: 435 -> 1 (-434)
+Risk score: 437 -> 1 (-436)
 
-#### Resolved (72)
+#### Resolved (73)
 
 - **Critical** SEC-001: Supabase service_role JWT (eyJh...RE) is committed in .env. Anyone with repository access has it, so treat it as compromised. (`.env:5`)
 - **Critical** SEC-001: Stripe live secret key (sk_l...XX) is committed in .env. Anyone with repository access has it, so treat it as compromised. (`.env:6`)
@@ -1936,6 +1961,7 @@ Risk score: 435 -> 1 (-434)
 - **High** SUPA-003: Policy "Logged in users read documents" on public.documents lets any signed-in user select every row: it only checks that the caller is logged in, although the table has an owner column (owner_id). (`supabase/migrations/20260101000000_init.sql:97`)
 - **High** SUPA-003: Policy "Signed in users read orders" on public.orders lets any signed-in user select every row: it only checks that the caller is logged in, although the table has an owner column (user_id). (`supabase/migrations/20260101000200_admin.sql:5`)
 - **Medium** SUPA-011: Code calls supabase.rpc("get_balance_summary") (1 call site) but no committed migration defines public.get_balance_summary. Its access control is unknown and the database may have drifted from the repository. (`src/hooks/useCredits.ts:10`)
+- **Medium** PAY-005: The checkout success URL grants the plan or credits itself. Anyone can open the success URL without paying, so the grant trusts the redirect. Grant from the verified webhook, or confirm the Checkout Session with Stripe on the server first. (`src/pages/CheckoutSuccess.tsx:9`)
 - **Medium** PAY-008: Paywall check (profile?.plan !== "pro") runs only in the browser, but premium_reports is read directly through the Supabase client and its RLS policies do not look at the user's plan. Anyone can skip the UI and query the table. (`src/pages/Premium.tsx:14`)
 - **Medium** PAY-010: The Stripe environment is chosen by the request (rawEnv from the query string) and the grant that follows does not record or filter by it, so a webhook signed with a leaked sandbox secret can upgrade a live account. (`supabase/functions/payments-webhook/index.ts:19`)
 - **Medium** PAY-009: Webhook starts handleWebhookEvent() without awaiting it, so the response is sent first and failures are never reported to Stripe (fire-and-forget). Lost events are not retried. (`supabase/functions/stripe-webhook/index.ts:19`)

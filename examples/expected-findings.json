@@ -88,6 +88,10 @@
         "file": "supabase/functions/create-checkout/index.ts"
       },
       {
+        "ruleId": "PAY-005",
+        "file": "src/pages/CheckoutSuccess.tsx"
+      },
+      {
         "ruleId": "PAY-006",
         "file": "supabase/functions/create-checkout/index.ts"
       },
@@ -192,13 +196,7 @@
         "file": "supabase/migrations/20260101000000_init.sql"
       }
     ],
-    "pending": [
-      {
-        "ruleId": "PAY-005",
-        "file": "src/pages/CheckoutSuccess.tsx",
-        "reason": "Rule not implemented yet (entitlement granted from a success page)"
-      }
-    ],
+    "pending": [],
     "excluded": [
       {
         "ruleId": "DRIFT-001",
